@@ -37,17 +37,17 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-white/95 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-16">
-        <Link href="/" className="group flex items-center gap-3">
+    <header className="sticky top-0 z-50 border-b border-stone-200/90 bg-white/95 backdrop-blur-xl shadow-2xs">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-22 sm:h-28">
+        <Link href="/" className="group flex items-center shrink-0 py-1.5">
           <img
             src="/images/logo.png"
             alt="BuildToCite — Build, Explore, Cite"
-            className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+            className="h-16 sm:h-20 md:h-24 w-auto max-w-[240px] sm:max-w-[310px] object-contain transition-transform duration-200 group-hover:scale-[1.03]"
           />
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-2 text-sm font-semibold text-stone-600">
+        <nav className="flex items-center gap-1 sm:gap-2.5 text-xs sm:text-sm font-bold text-stone-700">
           <Link
             href="/projects"
             className="rounded-xl px-3 py-2 hover:bg-stone-100 hover:text-stone-950 transition"
@@ -70,7 +70,7 @@ export default function Navbar() {
             href="/saved"
             className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 hover:bg-stone-100 hover:text-stone-950 transition"
           >
-            <Bookmark className="h-3.5 w-3.5 text-[#0F294A]" />
+            <Bookmark className="h-4 w-4 text-[#0F294A]" />
             <span>Saved</span>
           </Link>
 
@@ -78,7 +78,7 @@ export default function Navbar() {
             <button
               onClick={handleSignOut}
               title={user.email || 'Sign out'}
-              className="ml-1 inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 hover:bg-stone-100 transition cursor-pointer"
+              className="ml-1 inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 hover:bg-stone-100 transition cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
@@ -86,7 +86,7 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="ml-1 rounded-xl bg-[#0F294A] px-4 py-2 text-xs font-bold text-white hover:bg-[#193d6b] transition shadow-sm"
+              className="ml-1 rounded-xl bg-[#0F294A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#193d6b] transition shadow-sm"
             >
               Sign In
             </Link>
