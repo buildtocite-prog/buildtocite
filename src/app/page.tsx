@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { STREAM_META, StreamCode, ALL_PROJECTS } from '@/data/projects';
-import { Search, ArrowRight, Sparkles, BookOpen, Compass, Cpu, FileCheck2, Layers } from 'lucide-react';
+import { Search, ArrowRight, Sparkles, Compass, Cpu, FileCheck2, Layers } from 'lucide-react';
 
 export default function HomePage() {
   const [query, setQuery] = useState('');
@@ -17,117 +17,108 @@ export default function HomePage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-20">
-      {/* Hero Section */}
-      <section className="animate-enter grid gap-12 lg:grid-cols-12 items-center pb-16 border-b border-stone-200/90">
-        <div className="lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-orange-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#C2410C] shadow-xs mb-6">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12">
+      {/* Hero Banner Section */}
+      <section className="animate-enter relative overflow-hidden rounded-3xl border border-slate-800/80 bg-[#08172E] shadow-xl mb-14">
+        <img
+          src="/images/hero-banner.png"
+          alt="BuildToCite Engineering Workbench Banner"
+          className="absolute inset-0 h-full w-full object-cover object-right opacity-95"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#071428]/95 via-[#071428]/80 to-[#071428]/15" />
+
+        <div className="relative z-10 px-6 py-12 sm:px-12 sm:py-16 lg:w-7/12">
+          <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/15 px-3.5 py-1.5 text-xs font-semibold text-orange-300 backdrop-blur-xs mb-5">
             <Sparkles className="h-3.5 w-3.5" />
             <span>125 Verified Blueprints · 25 Projects per Stream</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-stone-950 leading-[1.08]">
-            Build real hardware &amp; software.{' '}
-            <span className="bg-gradient-to-r from-[#0F294A] via-[#1E4E8C] to-[#C2410C] bg-clip-text text-transparent">
-              Publish work worth citing.
-            </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
+            Build Real Hardware &amp;{' '}
+            <span className="text-[#FF7A1A]">Publish with Confidence.</span>
           </h1>
 
-          <p className="mt-5 text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl">
-            Skip vague project titles. Explore 125 complete B.E. &amp; B.Tech engineering blueprints
-            with realistic INR Bills of Materials, 4-phase roadmaps, panel viva answers, and IEEE LaTeX starters.
+          <p className="mt-4 text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
+            Explore 125+ engineering blueprints across 5 streams with realistic INR Bills of
+            Materials, AI-verified 4-phase build trackers, and ready-to-cite IEEE LaTeX starters.
           </p>
 
-          <form onSubmit={handleSearch} className="mt-8 flex flex-col sm:flex-row gap-2.5 max-w-xl">
+          <form onSubmit={handleSearch} className="mt-7 flex flex-col sm:flex-row gap-2.5 max-w-xl">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-3.5 h-4 w-4 text-stone-400" />
+              <Search className="absolute left-4 top-3.5 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search 'STM32', 'RAG', 'Geopolymer', 'eBPF', 'E-Textile'..."
-                className="w-full rounded-2xl border border-stone-300 bg-white pl-11 pr-4 py-3 text-sm text-stone-900 placeholder-stone-400 shadow-xs focus:border-[#0F294A] focus:ring-2 focus:ring-[#0F294A]/15 focus:outline-none transition"
+                placeholder="Search 'ESP32-S3', 'STM32', 'RAG', 'Geopolymer'..."
+                className="w-full rounded-2xl border border-white/15 bg-white/95 pl-11 pr-4 py-3 text-sm text-stone-900 placeholder-stone-400 shadow-sm focus:border-orange-400 focus:outline-none transition"
               />
             </div>
             <button
               type="submit"
-              className="rounded-2xl bg-[#0F294A] px-6 py-3 text-sm font-bold text-white hover:bg-[#193d6b] shadow-sm transition cursor-pointer"
+              className="rounded-2xl bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] shadow-md transition cursor-pointer"
             >
-              Search 125 Projects
+              Explore Projects
             </button>
           </form>
 
-          <div className="mt-6 flex flex-wrap items-center gap-5 text-xs font-semibold">
+          <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-semibold">
             <Link
               href="/recommendations"
-              className="inline-flex items-center gap-2 rounded-xl bg-orange-500/10 px-3.5 py-2 text-[#C2410C] hover:bg-orange-500/15 transition"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-white hover:bg-white/20 backdrop-blur-xs transition"
             >
-              <Compass className="h-4 w-4" /> Match Projects to Your Interests →
+              <Compass className="h-4 w-4 text-orange-300" /> Match Projects to Your Interests →
             </Link>
-            <span className="text-stone-400 font-mono">₹0 Software &amp; Lab Hardware Tracks</span>
+            <span className="text-slate-300 font-mono">₹0 Software &amp; Lab Hardware Tracks</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Blueprint Anatomy Strip */}
+      <section className="animate-enter grid gap-4 sm:grid-cols-3 mb-14">
+        <div className="rounded-2xl border border-stone-200/90 bg-white p-5 flex gap-3.5 shadow-xs">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#0F294A]">
+            <Cpu className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-stone-950">Transparent INR BOM &amp; Stack</p>
+            <p className="text-xs text-stone-500 mt-1 leading-relaxed">
+              Filter ₹0 pure-software builds or realistic lab hardware budgets in Indian Rupees.
+            </p>
           </div>
         </div>
 
-        {/* Elevated Blueprint Preview Card */}
-        <div className="lg:col-span-5 rounded-3xl border border-stone-200/90 bg-white p-7 shadow-lg shadow-stone-900/5">
-          <div className="flex items-center justify-between border-b border-stone-100 pb-4 mb-5">
-            <div>
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#C2410C]">
-                Blueprint Anatomy
-              </span>
-              <p className="text-sm font-bold text-stone-900 mt-0.5">What is inside every project</p>
-            </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F294A]/10 text-[#0F294A]">
-              <BookOpen className="h-4 w-4" />
-            </div>
+        <div className="rounded-2xl border border-stone-200/90 bg-white p-5 flex gap-3.5 shadow-xs">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+            <Layers className="h-5 w-5" />
           </div>
+          <div>
+            <p className="text-sm font-bold text-stone-950">AI-Verified 4-Phase Tracker</p>
+            <p className="text-xs text-stone-500 mt-1 leading-relaxed">
+              Run tailored prompts per phase and unlock milestones with your acquired results.
+            </p>
+          </div>
+        </div>
 
-          <div className="space-y-5">
-            <div className="flex gap-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#0F294A]">
-                <Cpu className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-stone-900">Transparent INR BOM &amp; Stack</p>
-                <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-                  Filter ₹0 pure-software builds or realistic lab hardware budgets in Indian Rupees.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
-                <Layers className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-stone-900">4-Phase Engineering Execution</p>
-                <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-                  Baseline modeling, prototype integration, ablation metrics, and experimental validation.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#C2410C]">
-                <FileCheck2 className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-stone-900">IEEE Paper Novelty &amp; Viva Prep</p>
-                <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-                  Reviewer novelty framing, target conferences, and downloadable Overleaf .TEX starter.
-                </p>
-              </div>
-            </div>
+        <div className="rounded-2xl border border-stone-200/90 bg-white p-5 flex gap-3.5 shadow-xs">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#C2410C]">
+            <FileCheck2 className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-stone-950">IEEE Paper Novelty &amp; Viva Prep</p>
+            <p className="text-xs text-stone-500 mt-1 leading-relaxed">
+              Reviewer novelty framing, target conferences, and downloadable Overleaf .TEX starter.
+            </p>
           </div>
         </div>
       </section>
 
       {/* 5 Engineering Streams Grid */}
-      <section className="mt-14 animate-enter" style={{ animationDelay: '90ms' }}>
+      <section className="animate-enter" style={{ animationDelay: '90ms' }}>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
           <div>
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-              5 Core Disciplines
+              5 Core Disciplines + Community
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-1">
               Browse by Engineering Stream

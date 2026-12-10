@@ -37,26 +37,20 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-[#FAF8F5]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-16">
         <Link href="/" className="group flex items-center gap-3">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F294A] to-[#1E467A] font-mono text-xs font-bold text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
-            B2C
-          </span>
-          <div>
-            <span className="block text-base font-extrabold tracking-tight text-stone-950 leading-none">
-              BuildToCite
-            </span>
-            <span className="block font-mono text-[10px] tracking-wide text-stone-500 mt-1">
-              WORKBENCH &amp; PAPER INDEX
-            </span>
-          </div>
+          <img
+            src="/images/logo.png"
+            alt="BuildToCite — Build, Explore, Cite"
+            className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+          />
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-2 text-sm font-semibold text-stone-600">
           <Link
             href="/projects"
-            className="rounded-xl px-3 py-2 hover:bg-stone-200/70 hover:text-stone-950 transition"
+            className="rounded-xl px-3 py-2 hover:bg-stone-100 hover:text-stone-950 transition"
           >
             Explore <span className="hidden md:inline font-mono text-xs text-stone-400">(125)</span>
           </Link>
@@ -68,13 +62,13 @@ export default function Navbar() {
           </Link>
           <Link
             href="/community"
-            className="hidden sm:inline-block rounded-xl px-3 py-2 hover:bg-stone-200/70 hover:text-stone-950 transition"
+            className="hidden sm:inline-block rounded-xl px-3 py-2 hover:bg-stone-100 hover:text-stone-950 transition"
           >
             Community
           </Link>
           <Link
             href="/saved"
-            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 hover:bg-stone-200/70 hover:text-stone-950 transition"
+            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 hover:bg-stone-100 hover:text-stone-950 transition"
           >
             <Bookmark className="h-3.5 w-3.5 text-[#0F294A]" />
             <span>Saved</span>
