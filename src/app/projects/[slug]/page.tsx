@@ -1,23 +1,106 @@
 ﻿'use client';
 
-import { useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ALL_PROJECTS, STREAM_META } from '@/data/projects';
-import { ArrowLeft, Download, CheckCircle2 } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import type { User } from '@supabase/supabase-js';
+import { ArrowLeft, Download, CheckCircle2, Bookmark, BookmarkCheck, Square, CheckSquare } from 'lucide-react';
 
 export default function ProjectBlueprintPage() {
   const params = useParams();
+  const router = useRouter();
   const slug = params.slug as string;
   const project = ALL_PROJECTS.find((p) => p.slug === slug);
 
   const [tab, setTab] = useState<'overview' | 'phases' | 'paper'>('overview');
+  const [user, setUser] = useState<User | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [syncing, setSyncing] = useState(false);
+
+  useEffect(() => {
+    async function loadUserProgress() {
+      if (!supabase || !slug) return;
+      const { data: authData } = await supabase.auth.getUser();
+      const currentUser = authData.user ?? null;
+      setUser(currentUser);
+
+      if (currentUser) {
+        const { data } = await supabase
+          .from('saved_projects')
+          .select('completed_steps')
+          .eq('user_id', currentUser.id)
+          .eq('project_slug', slug)
+          .maybeSingle();
+
+        if (data) {
+          setIsSaved(true);
+          setCompletedSteps(Array.isArray(data.completed_steps) ? data.completed_steps : []);
+        }
+      }
+    }
+    loadUserProgress();
+  }, [slug]);
+
+  const handleToggleSave = async () => {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (!supabase) return;
+
+    setSyncing(true);
+    if (isSaved) {
+      await supabase
+        .from('saved_projects')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('project_slug', slug);
+      setIsSaved(false);
+      setCompletedSteps([]);
+    } else {
+      await supabase.from('saved_projects').upsert({
+        user_id: user.id,
+        project_slug: slug,
+        completed_steps: completedSteps,
+      });
+      setIsSaved(true);
+    }
+    setSyncing(false);
+  };
+
+  const handleToggleStep = async (stepNumber: number) => {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (!supabase) return;
+
+    const nextSteps = completedSteps.includes(stepNumber)
+      ? completedSteps.filter((s) => s !== stepNumber)
+      : [...completedSteps, stepNumber].sort();
+
+    setCompletedSteps(nextSteps);
+    setIsSaved(true);
+
+    await supabase.from('saved_projects').upsert(
+      {
+        user_id: user.id,
+        project_slug: slug,
+        completed_steps: nextSteps,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id,project_slug' }
+    );
+  };
 
   if (!project) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
         <h1 className="text-xl font-bold text-stone-900">Blueprint Not Found</h1>
-        <Link href="/projects" className="mt-3 inline-block text-sm text-[#1E3A5F] hover:underline">
+        <Link href="/projects" className="mt-3 inline-block text-sm text-[#0F294A] hover:underline">
           ← Return to 125-Project Explorer
         </Link>
       </div>
@@ -26,16 +109,40 @@ export default function ProjectBlueprintPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10 animate-enter">
-      <Link
-        href="/projects"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-900 mb-5 transition"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Project Directory
-      </Link>
+      <div className="flex items-center justify-between gap-4 mb-5">
+        <Link
+          href="/projects"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-900 transition"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Project Directory
+        </Link>
 
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 mb-6 shadow-xs">
+        <button
+          onClick={handleToggleSave}
+          disabled={syncing}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+            isSaved
+              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+              : 'bg-[#0F294A] text-white hover:bg-[#193d6b] shadow-xs'
+          }`}
+        >
+          {isSaved ? (
+            <>
+              <BookmarkCheck className="h-4 w-4 text-emerald-600" />
+              Saved to Workbench ({completedSteps.length}/4 Phases)
+            </>
+          ) : (
+            <>
+              <Bookmark className="h-4 w-4" />
+              {user ? 'Save Blueprint to Tracker' : 'Sign In to Save & Track'}
+            </>
+          )}
+        </button>
+      </div>
+
+      <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 mb-6 shadow-xs">
         <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-xs">
-          <span className="rounded-md bg-[#1E3A5F] px-2.5 py-0.5 text-white font-semibold">
+          <span className="rounded-md bg-[#0F294A] px-2.5 py-0.5 text-white font-semibold">
             {STREAM_META[project.stream].short}
           </span>
           {project.branches.map((b) => (
@@ -56,22 +163,22 @@ export default function ProjectBlueprintPage() {
           </span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-bold text-stone-900">{project.title}</h1>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-950">{project.title}</h1>
         <p className="mt-2 text-sm text-stone-600 leading-relaxed">{project.subtitle}</p>
       </div>
 
       <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
         {[
           { id: 'overview', label: '1. Overview, BOM & Viva' },
-          { id: 'phases', label: '2. 4-Phase Build Roadmap' },
+          { id: 'phases', label: `2. 4-Phase Build Tracker (${completedSteps.length}/4)` },
           { id: 'paper', label: '3. IEEE Publication Guide' },
         ].map((item) => (
           <button
             key={item.id}
             onClick={() => setTab(item.id as 'overview' | 'phases' | 'paper')}
-            className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ${
+            className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
               tab === item.id
-                ? 'bg-[#1E3A5F] text-white shadow-xs'
+                ? 'bg-[#0F294A] text-white shadow-xs'
                 : 'border border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900'
             }`}
           >
@@ -139,15 +246,52 @@ export default function ProjectBlueprintPage() {
 
       {tab === 'phases' && (
         <div className="space-y-4 animate-enter">
-          {project.phases.map((p) => (
-            <div key={p.step} className="rounded-2xl border border-stone-200 bg-white p-6">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#C2410C]">
-                {p.phase}
-              </span>
-              <h3 className="text-lg font-bold text-stone-900 mt-1">{p.title}</h3>
-              <p className="mt-2 text-sm text-stone-600 leading-relaxed">{p.details}</p>
-            </div>
-          ))}
+          <div className="rounded-2xl border border-stone-200 bg-white p-4 flex items-center justify-between text-xs">
+            <span className="font-semibold text-stone-700">
+              {user
+                ? 'Click any phase checkbox to sync your build progress to your Supabase account.'
+                : 'Sign in to save your phase progress across devices.'}
+            </span>
+            <span className="font-mono font-bold text-[#0F294A]">
+              {Math.round((completedSteps.length / 4) * 100)}% Complete
+            </span>
+          </div>
+
+          {project.phases.map((p) => {
+            const done = completedSteps.includes(p.step);
+            return (
+              <div
+                key={p.step}
+                onClick={() => handleToggleStep(p.step)}
+                className={`rounded-2xl border p-6 transition cursor-pointer flex items-start gap-4 ${
+                  done
+                    ? 'border-emerald-300 bg-emerald-50/40'
+                    : 'border-stone-200 bg-white hover:border-[#0F294A]'
+                }`}
+              >
+                <div className="mt-0.5 text-[#0F294A]">
+                  {done ? (
+                    <CheckSquare className="h-5 w-5 text-emerald-600" />
+                  ) : (
+                    <Square className="h-5 w-5 text-stone-400" />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
+                    {p.phase}
+                  </span>
+                  <h3
+                    className={`text-lg font-bold mt-1 ${
+                      done ? 'line-through text-stone-500' : 'text-stone-950'
+                    }`}
+                  >
+                    {p.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-stone-600 leading-relaxed">{p.details}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -165,7 +309,7 @@ export default function ProjectBlueprintPage() {
             <a
               href="/templates/buildtocite-ieee-template.tex"
               download="buildtocite-ieee-template.tex"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E3A5F] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#162c49] transition shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F294A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#193d6b] transition shrink-0"
             >
               <Download className="h-4 w-4" /> Download .TEX Template
             </a>

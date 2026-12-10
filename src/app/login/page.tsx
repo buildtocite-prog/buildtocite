@@ -2,57 +2,198 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabase';
+import { KeyRound, Mail, Sparkles } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [name, setName] = useState('');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'magic'>('signin');
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
 
-  const handleContinue = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    localStorage.setItem('b2c_user', JSON.stringify({ name, email }));
-    router.push('/recommendations');
+    if (!supabase) {
+      setMessage({ type: 'error', text: 'Supabase client is not configured.' });
+      return;
+    }
+
+    setLoading(true);
+    setMessage(null);
+
+    if (mode === 'magic') {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/saved`,
+        },
+      });
+      setLoading(false);
+      if (error) {
+        setMessage({ type: 'error', text: error.message });
+      } else {
+        setMessage({
+          type: 'success',
+          text: 'Magic sign-in link sent! Check your inbox to open your saved workbench.',
+        });
+      }
+      return;
+    }
+
+    if (mode === 'signup') {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName },
+          emailRedirectTo: `${window.location.origin}/saved`,
+        },
+      });
+      setLoading(false);
+      if (error) {
+        setMessage({ type: 'error', text: error.message });
+      } else if (data.session) {
+        router.push('/saved');
+        router.refresh();
+      } else {
+        setMessage({
+          type: 'success',
+          text: 'Account created! Check your email to verify, then sign in.',
+        });
+      }
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) {
+      setMessage({ type: 'error', text: error.message });
+    } else {
+      router.push('/saved');
+      router.refresh();
+    }
   };
 
   return (
     <div className="mx-auto max-w-md px-4 py-16 animate-enter">
-      <div className="rounded-2xl border border-stone-200 bg-white p-7 shadow-xs">
-        <p className="font-mono text-xs uppercase tracking-wider text-[#C2410C] font-semibold">
-          Builder Profile
-        </p>
-        <h1 className="text-xl font-bold text-stone-900 mt-1">Sign in to BuildToCite</h1>
-        <p className="text-xs text-stone-500 mt-1">
-          Save your engineering stream, interest tags, and shortlisted IEEE blueprints.
+      <div className="rounded-3xl border border-stone-200 bg-white p-7 sm:p-8 shadow-sm">
+        <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
+          <KeyRound className="h-3.5 w-3.5" /> Builder Account
+        </div>
+        <h1 className="text-2xl font-extrabold text-stone-950 mt-1">
+          {mode === 'signup'
+            ? 'Create Builder Account'
+            : mode === 'magic'
+            ? 'Passwordless Magic Link'
+            : 'Sign in to BuildToCite'}
+        </h1>
+        <p className="text-xs text-stone-500 mt-1 leading-relaxed">
+          Sync your shortlisted engineering blueprints, 4-phase build checklists, and lab notes across devices.
         </p>
 
-        <form onSubmit={handleContinue} className="mt-5 space-y-4">
+        <div className="mt-5 grid grid-cols-3 gap-1.5 rounded-xl bg-stone-100 p-1 text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => { setMode('signin'); setMessage(null); }}
+            className={`rounded-lg py-1.5 transition cursor-pointer ${
+              mode === 'signin' ? 'bg-white text-stone-950 shadow-xs' : 'text-stone-500'
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode('signup'); setMessage(null); }}
+            className={`rounded-lg py-1.5 transition cursor-pointer ${
+              mode === 'signup' ? 'bg-white text-stone-950 shadow-xs' : 'text-stone-500'
+            }`}
+          >
+            Sign Up
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode('magic'); setMessage(null); }}
+            className={`rounded-lg py-1.5 transition cursor-pointer ${
+              mode === 'magic' ? 'bg-white text-stone-950 shadow-xs' : 'text-stone-500'
+            }`}
+          >
+            Magic Link
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          {mode === 'signup' && (
+            <div>
+              <label className="block text-xs font-bold text-stone-700 mb-1">Full Name</label>
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="e.g., Bhavankumar D"
+                className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-[#0F294A] focus:outline-none"
+              />
+            </div>
+          )}
+
           <div>
-            <label className="block text-xs font-bold text-stone-700 mb-1">Full Name</label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Bhavankumar D"
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-stone-900"
-            />
+            <label className="block text-xs font-bold text-stone-700 mb-1">Email Address</label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-3 h-4 w-4 text-stone-400" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@college.edu.in"
+                className="w-full rounded-xl border border-stone-300 pl-10 pr-3.5 py-2.5 text-sm text-stone-900 focus:border-[#0F294A] focus:outline-none"
+              />
+            </div>
           </div>
-          <div>
-            <label className="block text-xs font-bold text-stone-700 mb-1">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@college.edu.in"
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-stone-900"
-            />
-          </div>
+
+          {mode !== 'magic' && (
+            <div>
+              <label className="block text-xs font-bold text-stone-700 mb-1">Password</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimum 6 characters"
+                className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-[#0F294A] focus:outline-none"
+              />
+            </div>
+          )}
+
+          {message && (
+            <div
+              className={`rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+                message.type === 'error'
+                  ? 'border-red-200 bg-red-50 text-red-800'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              }`}
+            >
+              {message.text}
+            </div>
+          )}
+
           <button
             type="submit"
-            className="w-full rounded-xl bg-[#1E3A5F] py-2.5 text-sm font-semibold text-white hover:bg-[#162c49] transition cursor-pointer"
+            disabled={loading}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F294A] py-2.5 text-sm font-bold text-white hover:bg-[#193d6b] transition cursor-pointer disabled:opacity-60"
           >
-            Continue to Personalized Recommendations
+            <Sparkles className="h-4 w-4" />
+            {loading
+              ? 'Please wait...'
+              : mode === 'signup'
+              ? 'Create Account & Open Workbench'
+              : mode === 'magic'
+              ? 'Send One-Click Sign-In Link'
+              : 'Sign In to Workbench'}
           </button>
         </form>
       </div>
