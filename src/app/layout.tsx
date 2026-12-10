@@ -29,17 +29,35 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LiveBlueprintBackground />
         <Navbar />
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-stone-200/90 bg-white/85 backdrop-blur-md py-8 mt-16">
-          <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 text-xs text-stone-500">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
-              <span className="font-bold text-stone-800">BuildToCite</span>
-              <span>·</span>
+        <footer className="border-t border-stone-200/90 bg-white/90 backdrop-blur-md py-8 mt-16">
+          <div className="mx-auto flex max-w-6xl flex-col md:flex-row items-center justify-between gap-4 px-4 sm:px-6 text-xs text-stone-500">
+            <div className="flex flex-col sm:flex-row items-center gap-2 text-center sm:text-left">
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="font-bold text-stone-900">BuildToCite</span>
+              </div>
+              <span className="hidden sm:inline">·</span>
               <span>125 Engineering Blueprints across 5 Core Streams</span>
             </div>
-            <p className="font-mono text-[11px] text-stone-400">
-              B.E. / B.Tech Prototypes → IEEE Publications
-            </p>
+
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 rounded-2xl border border-stone-200/80 bg-[#FAF8F5] px-4 py-2.5 text-center sm:text-left">
+              <div>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#C2410C] block">
+                  Designed By
+                </span>
+                <span className="font-bold text-stone-900">Bhavankumar D</span>{' '}
+                <span className="font-mono text-[11px] font-semibold text-[#0F294A]">BE-ECE</span>
+                <span className="mx-1.5 text-stone-300">|</span>
+                <span className="text-stone-600 font-medium">Freelance Technical Consultant</span>
+              </div>
+              <span className="hidden sm:inline text-stone-300">·</span>
+              <a
+                href="mailto:buildtocite@gmail.com"
+                className="font-mono text-[11px] font-semibold text-[#0F294A] hover:text-[#C2410C] underline-offset-2 hover:underline transition"
+              >
+                buildtocite@gmail.com
+              </a>
+            </div>
           </div>
         </footer>
       </body>
