@@ -1,13 +1,16 @@
 ﻿'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { KeyRound, Mail, Sparkles, ShieldCheck, CheckCircle2, ArrowLeft } from 'lucide-react';
 
-export default function LoginPage() {
+function LoginInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = searchParams.get('next') || '/projects';
+
   const [mode, setMode] = useState<'signin' | 'signup' | 'magic'>('signin');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -28,7 +31,7 @@ export default function LoginPage() {
     if (mode === 'magic') {
       const { error } = await supabase.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: `${window.location.origin}/saved` },
+        options: { emailRedirectTo: `${window.location.origin}${nextPath}` },
       });
       setLoading(false);
       if (error) setMessage({ type: 'error', text: error.message });
@@ -42,13 +45,13 @@ export default function LoginPage() {
         password,
         options: {
           data: { full_name: fullName },
-          emailRedirectTo: `${window.location.origin}/saved`,
+          emailRedirectTo: `${window.location.origin}${nextPath}`,
         },
       });
       setLoading(false);
       if (error) setMessage({ type: 'error', text: error.message });
       else if (data.session) {
-        router.push('/saved');
+        router.push(nextPath);
         router.refresh();
       } else {
         setMessage({ type: 'success', text: 'Account created! Check your email to verify, then sign in.' });
@@ -60,7 +63,7 @@ export default function LoginPage() {
     setLoading(false);
     if (error) setMessage({ type: 'error', text: error.message });
     else {
-      router.push('/saved');
+      router.push(nextPath);
       router.refresh();
     }
   };
@@ -98,15 +101,15 @@ export default function LoginPage() {
           <div className="relative z-10 mt-10 space-y-2.5 rounded-2xl border border-white/15 bg-[#071428]/75 p-4 backdrop-blur-md text-xs text-slate-200">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-              <span>Save &amp; sync blueprints across all 5 engineering streams</span>
+              <span>Unlock all 125 engineering blueprints across 5 streams</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-              <span>Store AI-verified deliverables across Phases 01–04</span>
+              <span>Access the personalized Recommendation Engine &amp; AI prompts</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-              <span>Publish custom projects to the Community Index</span>
+              <span>Share your builds and publish community blueprints</span>
             </div>
           </div>
         </div>
@@ -124,10 +127,10 @@ export default function LoginPage() {
               ? 'Create Builder Account'
               : mode === 'magic'
               ? 'Passwordless Magic Link'
-              : 'Sign in to BuildToCite'}
+              : 'Sign in to Continue'}
           </h1>
           <p className="text-xs text-stone-500 mt-1.5 leading-relaxed">
-            Access your personal engineering tracker, saved INR Bills of Materials, and Overleaf LaTeX workspace.
+            Sign in once to unlock all 5 engineering streams, personalized project matches, AI build trackers, and community submissions.
           </p>
 
           <div className="mt-6 grid grid-cols-3 gap-1.5 rounded-xl bg-stone-100 p-1 text-xs font-bold">
@@ -226,14 +229,22 @@ export default function LoginPage() {
               {loading
                 ? 'Please wait...'
                 : mode === 'signup'
-                ? 'Create Account & Open Workbench'
+                ? 'Create Account & Unlock Access'
                 : mode === 'magic'
                 ? 'Send One-Click Sign-In Link'
-                : 'Sign In to Workbench'}
+                : 'Sign In & Unlock Access'}
             </button>
           </form>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-5xl px-4 py-16 text-center text-xs text-stone-500">Loading login portal...</div>}>
+      <LoginInner />
+    </Suspense>
   );
 }
