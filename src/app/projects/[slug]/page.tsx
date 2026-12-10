@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ALL_PROJECTS, STREAM_META } from '@/data/projects';
+import { ALL_PROJECTS, STREAM_META, ProjectBlueprint, StreamCode } from '@/data/projects';
 import { supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
 import {
@@ -12,28 +12,223 @@ import {
   CheckCircle2,
   Bookmark,
   BookmarkCheck,
-  Square,
-  CheckSquare,
+  Lock,
   Sparkles,
   Copy,
   Check,
   ChevronDown,
   ChevronUp,
+  FileCheck,
+  AlertCircle,
 } from 'lucide-react';
+
+const PHASE_VERIFICATION_RULES: Record<
+  number,
+  {
+    placeholder: string;
+    requirementLabel: string;
+    keywords: RegExp;
+    hint: string;
+  }
+> = {
+  1: {
+    placeholder:
+      'Paste the cited IEEE/Scopus papers (with authors, venues, years/DOIs), governing equations, and baseline benchmark output generated from the Phase 01 AI prompts...',
+    requirementLabel: 'Requires cited literature (years/DOIs/authors) or baseline model & benchmark summary (min 150 chars)',
+    keywords: /(202[0-6]|doi\.org|ieee|scopus|baseline|equation|et al|benchmark|literature|abstract|journal|conference)/i,
+    hint: 'Paste the full AI literature review or baseline derivation including paper years/DOIs, venues, or baseline metrics.',
+  },
+  2: {
+    placeholder:
+      'Paste your generated hardware pinout/interface mapping, starter code/schema, or calibration/telemetry log output from the Phase 02 AI prompts...',
+    requirementLabel: 'Requires system architecture mapping, firmware/software code, or calibration protocol (min 150 chars)',
+    keywords: /(pin|gpio|uart|spi|i2c|api|schema|csv|json|log|calibrate|sensor|module|pipeline|function|void|def|import|architecture|block)/i,
+    hint: 'Include your system interface mapping, starter code, or calibration/troubleshooting output from your AI tool.',
+  },
+  3: {
+    placeholder:
+      'Paste your 3-condition ablation comparison table (Baseline vs. Proposed) and quantitative improvement metrics from the Phase 03 AI prompts...',
+    requirementLabel: 'Requires comparative ablation matrix or numerical benchmark results (min 150 chars)',
+    keywords: /(\d+(\.\d+)?\s*(%|ms|hz|db|mv|w|fps|kb|mb|mj|accuracy|latency|error|rmse|snr|yield|efficiency)|baseline|ablation|proposed|metric)/i,
+    hint: 'Include quantitative comparison metrics (e.g., %, ms, KB, accuracy, or Baseline vs. Proposed numbers) from your ablation prompt.',
+  },
+  4: {
+    placeholder:
+      'Paste your drafted IEEEtran Abstract/LaTeX snippet and reviewed panel viva responses from the Phase 04 AI prompts...',
+    requirementLabel: 'Requires IEEE abstract/LaTeX section draft or viva defense Q&A (min 150 chars)',
+    keywords: /(abstract|section|begin\{|cite\{|contribution|ieee|conclusion|viva|question|limitation|novelty|proposed)/i,
+    hint: 'Include your drafted IEEE abstract, LaTeX section text, or panel viva Q&A notes from your Phase 04 prompt.',
+  },
+};
+
+function buildCommunityProjectObject(row: {
+  id: string;
+  author_name: string;
+  author_role: string;
+  stream: string;
+  title: string;
+  subtitle: string;
+  hardware_stack: string;
+  novelty_angle: string;
+  cost_inr: number;
+  weeks: number;
+  tags: string[];
+}): ProjectBlueprint {
+  const validStream = (['CS_IT', 'ECE_EEE', 'MECH_AERO', 'CIVIL_ENV', 'CHEM_BIO_TEXTILE'].includes(
+    row.stream
+  )
+    ? row.stream
+    : 'ECE_EEE') as StreamCode;
+  const tags = Array.isArray(row.tags) && row.tags.length > 0 ? row.tags : ['Community', 'Prototype'];
+  const primaryTool = row.hardware_stack.split(',')[0]?.trim() || row.hardware_stack;
+
+  return {
+    id: `community-${row.id}`,
+    slug: `community-${row.id}`,
+    title: row.title,
+    subtitle: `${row.subtitle} (Submitted by ${row.author_name} · ${row.author_role})`,
+    stream: validStream,
+    branches: [STREAM_META[validStream].short, 'Community Build'],
+    tags,
+    difficulty: 'capstone',
+    costInr: Number(row.cost_inr) || 0,
+    weeks: Number(row.weeks) || 8,
+    problemStatement: `${row.subtitle} Contributed to the BuildToCite Community Index by ${row.author_name} (${row.author_role}). Uses ${row.hardware_stack} with core technical focus: ${row.novelty_angle}`,
+    bom: [
+      {
+        category: 'Community Hardware / Stack',
+        item: row.hardware_stack,
+        spec: 'Contributor-specified experimental setup',
+        costInr: Number(row.cost_inr) || 0,
+      },
+      {
+        category: 'Benchmarking & Typesetting',
+        item: 'Python Matplotlib + Overleaf pdfLaTeX',
+        spec: 'Publication-grade figure generation',
+        costInr: 0,
+      },
+    ],
+    phases: [
+      {
+        step: 1,
+        phase: 'Phase 01 · Literature & Baseline',
+        title: 'Define Mathematical Model & Baseline Benchmark',
+        details: `Survey 5–8 recent IEEE/Scopus papers on ${tags[0]} and implement a baseline reference model using ${primaryTool}.`,
+        aiPrompts: [
+          {
+            platform: 'Perplexity / Consensus / Google Scholar',
+            purpose: 'Find 6–8 real IEEE/Scopus baseline papers & benchmark metrics',
+            prompt: `Find 6 peer-reviewed IEEE or Scopus papers published between 2022 and 2026 on "${row.title}" focusing on ${tags.join(', ')}. For each paper, list: (1) exact title, authors, venue, and year, (2) hardware/simulation setup, (3) quantitative evaluation metrics used, and (4) the key technical limitation or bottleneck that my proposed approach ("${row.novelty_angle}") can improve upon. Do not invent citations.`,
+          },
+          {
+            platform: 'Claude / ChatGPT / Gemini',
+            purpose: 'Derive mathematical model & generate minimal baseline code',
+            prompt: `Act as a senior engineering research mentor. I am building "${row.title}" using ${row.hardware_stack}. Write: (1) the core governing equations and system block diagram description for a standard baseline implementation, and (2) starter code for ${primaryTool} to reproduce a conventional baseline benchmark before adding my novelty ("${row.novelty_angle}").`,
+          },
+        ],
+      },
+      {
+        step: 2,
+        phase: 'Phase 02 · Core Architecture',
+        title: 'Build Prototype & Integrate Data Pipeline',
+        details: `Assemble and configure ${row.hardware_stack}. Log raw time-series or experimental outputs with deterministic timestamps.`,
+        aiPrompts: [
+          {
+            platform: 'Cursor / Claude / GitHub Copilot',
+            purpose: 'Generate full system architecture, wiring/pinout & data logger',
+            prompt: `Design the complete end-to-end prototype architecture for "${row.title}" using ${row.hardware_stack}. Provide: (1) module-by-module interface mapping, (2) a deterministic data-acquisition and CSV/JSON logging pipeline with timestamps, and (3) a pre-flight calibration checklist.`,
+          },
+        ],
+      },
+      {
+        step: 3,
+        phase: 'Phase 03 · Optimization & Ablation',
+        title: 'Validate Novelty & Run Ablation Studies',
+        details: `${row.novelty_angle} Compare proposed method against the Phase 01 baseline across at least 3 operating conditions.`,
+        aiPrompts: [
+          {
+            platform: 'Claude / ChatGPT / Python Copilot',
+            purpose: 'Design 3-regime ablation test matrix & 300-DPI IEEE plots',
+            prompt: `My project "${row.title}" introduces: "${row.novelty_angle}". Design a 3-condition ablation experiment comparing Conventional Baseline vs. Full Proposed System using ${row.hardware_stack}, and provide a Python Matplotlib script to plot 300-DPI comparative figures.`,
+          },
+        ],
+      },
+      {
+        step: 4,
+        phase: 'Phase 04 · IEEE Manuscript',
+        title: 'Generate Vector Plots & Compile Double-Column Paper',
+        details: `Export 300-DPI comparative charts, populate the BuildToCite IEEEtran LaTeX template, and rehearse panel viva questions.`,
+        aiPrompts: [
+          {
+            platform: 'Claude / ChatGPT / Gemini',
+            purpose: 'Draft IEEEtran Abstract & rehearse external viva questions',
+            prompt: `Using IEEEtran conference style, draft the Abstract (180 words) and Section I contributions for "${row.title}" (Hardware/Stack = ${row.hardware_stack}; Novelty = ${row.novelty_angle}), followed by 5 challenging external viva questions and model answers.`,
+          },
+        ],
+      },
+    ],
+    noveltyAngle: row.novelty_angle,
+    targetVenues: [
+      'IEEE International Conference (INDICON / TENCON / ICCCNT)',
+      'IEEE Access / Domain Track',
+    ],
+    metrics: [
+      `Baseline vs. Proposed performance comparison (${tags.join(', ')})`,
+      'Latency, efficiency, or accuracy sensitivity across operating regimes',
+    ],
+    viva: [
+      {
+        q: 'What is the primary scientific contribution of this community blueprint?',
+        a: row.novelty_angle,
+      },
+    ],
+  };
+}
 
 export default function ProjectBlueprintPage() {
   const params = useParams();
   const router = useRouter();
   const slug = params.slug as string;
-  const project = ALL_PROJECTS.find((p) => p.slug === slug);
 
-  const [tab, setTab] = useState<'overview' | 'phases' | 'paper'>('overview');
+  const builtInProject = ALL_PROJECTS.find((p) => p.slug === slug) || null;
+  const [project, setProject] = useState<ProjectBlueprint | null>(builtInProject);
+  const [loadingProject, setLoadingProject] = useState(!builtInProject);
+
+  const [tab, setTab] = useState<'overview' | 'phases' | 'paper'>('phases');
   const [user, setUser] = useState<User | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [phaseOutputs, setPhaseOutputs] = useState<Record<string, string>>({});
+  const [draftOutputs, setDraftOutputs] = useState<Record<number, string>>({});
+  const [phaseErrors, setPhaseErrors] = useState<Record<number, string>>({});
+  const [verifyingStep, setVerifyingStep] = useState<number | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [openPromptStep, setOpenPromptStep] = useState<number | null>(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadCommunityBlueprintIfNeeded() {
+      if (builtInProject) {
+        setProject(builtInProject);
+        setLoadingProject(false);
+        return;
+      }
+      if (slug?.startsWith('community-') && supabase) {
+        const rawId = slug.replace(/^community-/, '');
+        const { data } = await supabase
+          .from('community_blueprints')
+          .select('*')
+          .eq('id', rawId)
+          .maybeSingle();
+
+        if (data) {
+          setProject(buildCommunityProjectObject(data));
+        }
+      }
+      setLoadingProject(false);
+    }
+    loadCommunityBlueprintIfNeeded();
+  }, [slug, builtInProject]);
 
   useEffect(() => {
     async function loadUserProgress() {
@@ -45,14 +240,26 @@ export default function ProjectBlueprintPage() {
       if (currentUser) {
         const { data } = await supabase
           .from('saved_projects')
-          .select('completed_steps')
+          .select('completed_steps, phase_outputs')
           .eq('user_id', currentUser.id)
           .eq('project_slug', slug)
           .maybeSingle();
 
         if (data) {
           setIsSaved(true);
-          setCompletedSteps(Array.isArray(data.completed_steps) ? data.completed_steps : []);
+          const steps = Array.isArray(data.completed_steps) ? data.completed_steps : [];
+          const outputs =
+            data.phase_outputs && typeof data.phase_outputs === 'object'
+              ? (data.phase_outputs as Record<string, string>)
+              : {};
+          setCompletedSteps(steps);
+          setPhaseOutputs(outputs);
+
+          const initialDrafts: Record<number, string> = {};
+          Object.entries(outputs).forEach(([k, v]) => {
+            initialDrafts[Number(k)] = v;
+          });
+          setDraftOutputs(initialDrafts);
         }
       }
     }
@@ -75,40 +282,84 @@ export default function ProjectBlueprintPage() {
         .eq('project_slug', slug);
       setIsSaved(false);
       setCompletedSteps([]);
+      setPhaseOutputs({});
+      setDraftOutputs({});
     } else {
       await supabase.from('saved_projects').upsert({
         user_id: user.id,
         project_slug: slug,
         completed_steps: completedSteps,
+        phase_outputs: phaseOutputs,
       });
       setIsSaved(true);
     }
     setSyncing(false);
   };
 
-  const handleToggleStep = async (stepNumber: number) => {
+  const handleVerifyDeliverable = async (stepNumber: number) => {
     if (!user) {
       router.push('/login');
       return;
     }
     if (!supabase) return;
 
+    const rawText = (draftOutputs[stepNumber] || '').trim();
+    const rule = PHASE_VERIFICATION_RULES[stepNumber];
+
+    if (rawText.length < 150) {
+      setPhaseErrors((prev) => ({
+        ...prev,
+        [stepNumber]: `Result too short (${rawText.length}/150 characters minimum). Paste the full technical result acquired from the AI prompt above.`,
+      }));
+      return;
+    }
+
+    if (rule && !rule.keywords.test(rawText)) {
+      setPhaseErrors((prev) => ({
+        ...prev,
+        [stepNumber]: rule.hint,
+      }));
+      return;
+    }
+
+    setPhaseErrors((prev) => {
+      const next = { ...prev };
+      delete next[stepNumber];
+      return next;
+    });
+
+    setVerifyingStep(stepNumber);
+
     const nextSteps = completedSteps.includes(stepNumber)
-      ? completedSteps.filter((s) => s !== stepNumber)
+      ? completedSteps
       : [...completedSteps, stepNumber].sort();
 
-    setCompletedSteps(nextSteps);
-    setIsSaved(true);
+    const nextOutputs = {
+      ...phaseOutputs,
+      [String(stepNumber)]: rawText,
+    };
 
-    await supabase.from('saved_projects').upsert(
+    const { error } = await supabase.from('saved_projects').upsert(
       {
         user_id: user.id,
         project_slug: slug,
         completed_steps: nextSteps,
+        phase_outputs: nextOutputs,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'user_id,project_slug' }
     );
+
+    setVerifyingStep(null);
+
+    if (!error) {
+      setCompletedSteps(nextSteps);
+      setPhaseOutputs(nextOutputs);
+      setIsSaved(true);
+      if (stepNumber < 4) {
+        setOpenPromptStep(stepNumber + 1);
+      }
+    }
   };
 
   const handleCopyPrompt = async (e: React.MouseEvent, id: string, promptText: string) => {
@@ -118,16 +369,24 @@ export default function ProjectBlueprintPage() {
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
     } catch {
-      // fallback ignored
+      // ignore
     }
   };
+
+  if (loadingProject) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-20 text-center text-sm text-stone-500">
+        Loading blueprint...
+      </div>
+    );
+  }
 
   if (!project) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
         <h1 className="text-xl font-bold text-stone-900">Blueprint Not Found</h1>
         <Link href="/projects" className="mt-3 inline-block text-sm text-[#0F294A] hover:underline">
-          ← Return to 125-Project Explorer
+          ← Return to Project Explorer
         </Link>
       </div>
     );
@@ -155,7 +414,7 @@ export default function ProjectBlueprintPage() {
           {isSaved ? (
             <>
               <BookmarkCheck className="h-4 w-4 text-emerald-600" />
-              Saved to Workbench ({completedSteps.length}/4 Phases)
+              Saved ({completedSteps.length}/4 Verified)
             </>
           ) : (
             <>
@@ -171,6 +430,11 @@ export default function ProjectBlueprintPage() {
           <span className="rounded-md bg-[#0F294A] px-2.5 py-0.5 text-white font-semibold">
             {STREAM_META[project.stream].short}
           </span>
+          {project.slug.startsWith('community-') && (
+            <span className="rounded-md bg-orange-100 border border-orange-200 px-2.5 py-0.5 text-[#C2410C] font-bold">
+              COMMUNITY BLUEPRINT
+            </span>
+          )}
           {project.branches.map((b) => (
             <span
               key={b}
@@ -195,8 +459,8 @@ export default function ProjectBlueprintPage() {
 
       <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
         {[
-          { id: 'overview', label: '1. Overview, BOM & Viva' },
-          { id: 'phases', label: `2. 4-Phase Build Tracker & AI Prompts (${completedSteps.length}/4)` },
+          { id: 'phases', label: `1. AI-Verified Build Tracker (${completedSteps.length}/4)` },
+          { id: 'overview', label: '2. Overview, BOM & Viva' },
           { id: 'paper', label: '3. IEEE Publication Guide' },
         ].map((item) => (
           <button
@@ -212,6 +476,181 @@ export default function ProjectBlueprintPage() {
           </button>
         ))}
       </div>
+
+      {tab === 'phases' && (
+        <div className="space-y-5 animate-enter">
+          <div className="rounded-2xl border border-stone-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-stone-700">
+              Progress updates automatically when you run a phase&apos;s AI prompt and paste your acquired result below.
+            </span>
+            <span className="font-mono font-bold text-[#0F294A] shrink-0">
+              {Math.round((completedSteps.length / 4) * 100)}% Verified ({completedSteps.length}/4)
+            </span>
+          </div>
+
+          {project.phases.map((p) => {
+            const done = completedSteps.includes(p.step);
+            const isPromptsOpen = openPromptStep === p.step;
+            const rule = PHASE_VERIFICATION_RULES[p.step];
+            const draftValue = draftOutputs[p.step] ?? '';
+            const errorMsg = phaseErrors[p.step];
+
+            return (
+              <div
+                key={p.step}
+                className={`rounded-2xl border p-6 transition ${
+                  done
+                    ? 'border-emerald-300 bg-emerald-50/25'
+                    : 'border-stone-200 bg-white'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
+                      {p.phase}
+                    </span>
+                    {done ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                        <CheckCircle2 className="h-3 w-3" /> Result Verified &amp; Completed
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-stone-600">
+                        <Lock className="h-3 w-3" /> Awaiting Prompt Output
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setOpenPromptStep(isPromptsOpen ? null : p.step)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-[#C2410C] hover:bg-orange-100 transition cursor-pointer"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    <span>{isPromptsOpen ? 'Hide AI Prompts' : `Show AI Prompts (${p.aiPrompts?.length || 0})`}</span>
+                    {isPromptsOpen ? (
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+
+                <h3 className="text-lg font-bold mt-1.5 text-stone-950">{p.title}</h3>
+                <p className="mt-1.5 text-sm text-stone-600 leading-relaxed">{p.details}</p>
+
+                {isPromptsOpen && p.aiPrompts && p.aiPrompts.length > 0 && (
+                  <div className="mt-4 pt-4 border-t border-stone-200/80 space-y-3">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                      Step 1 · Copy &amp; Run Prompt in Recommended AI Tool
+                    </p>
+                    {p.aiPrompts.map((item, idx) => {
+                      const promptId = `${p.step}-${idx}`;
+                      const isCopied = copiedId === promptId;
+
+                      return (
+                        <div
+                          key={promptId}
+                          className="rounded-xl border border-stone-200 bg-[#FAF8F5] p-4"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-md bg-[#0F294A] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                                {item.platform}
+                              </span>
+                              <span className="text-xs font-bold text-stone-800">
+                                {item.purpose}
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={(e) => handleCopyPrompt(e, promptId, item.prompt)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-bold text-stone-700 hover:border-[#0F294A] hover:text-[#0F294A] transition cursor-pointer"
+                            >
+                              {isCopied ? (
+                                <>
+                                  <Check className="h-3 w-3 text-emerald-600" />
+                                  <span className="text-emerald-700">Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3 w-3" />
+                                  <span>Copy Prompt</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+
+                          <pre className="whitespace-pre-wrap font-mono text-xs text-stone-700 leading-relaxed bg-white border border-stone-200/80 rounded-lg p-3">
+                            {item.prompt}
+                          </pre>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="mt-4 pt-4 border-t border-stone-200/80">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <label className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0F294A]">
+                      Step 2 · Paste Acquired Prompt Result to Complete Phase 0{p.step}
+                    </label>
+                    <span className="font-mono text-[10px] text-stone-400">
+                      {draftValue.trim().length} / 150+ chars
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-stone-500 mb-2">{rule?.requirementLabel}</p>
+
+                  <textarea
+                    rows={5}
+                    value={draftValue}
+                    onChange={(e) =>
+                      setDraftOutputs((prev) => ({ ...prev, [p.step]: e.target.value }))
+                    }
+                    placeholder={rule?.placeholder}
+                    className="w-full rounded-xl border border-stone-300 bg-stone-50/70 p-3 font-mono text-xs text-stone-900 placeholder-stone-400 focus:border-[#0F294A] focus:bg-white focus:outline-none transition"
+                  />
+
+                  {errorMsg && (
+                    <div className="mt-2 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                      <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+                      <span>{errorMsg}</span>
+                    </div>
+                  )}
+
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-[11px] text-stone-500">
+                      {done
+                        ? 'Verified deliverable saved to your Supabase workbench.'
+                        : 'Phase unlocks automatically upon passing result verification.'}
+                    </span>
+
+                    <button
+                      type="button"
+                      disabled={verifyingStep === p.step}
+                      onClick={() => handleVerifyDeliverable(p.step)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                        done
+                          ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                          : 'bg-[#0F294A] text-white hover:bg-[#193d6b]'
+                      }`}
+                    >
+                      <FileCheck className="h-3.5 w-3.5" />
+                      {verifyingStep === p.step
+                        ? 'Verifying & Saving...'
+                        : done
+                        ? 'Update Verified Result'
+                        : user
+                        ? `Verify Result & Complete Phase 0${p.step}`
+                        : 'Sign In to Verify & Save'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {tab === 'overview' && (
         <div className="space-y-6 animate-enter">
@@ -267,134 +706,6 @@ export default function ProjectBlueprintPage() {
               ))}
             </div>
           </section>
-        </div>
-      )}
-
-      {tab === 'phases' && (
-        <div className="space-y-4 animate-enter">
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-stone-700">
-              {user
-                ? 'Check off completed phases to sync to your account, or copy the AI prompts below each phase.'
-                : 'Copy any ready-to-use AI prompt below to accelerate each build phase, or sign in to save progress.'}
-            </span>
-            <span className="font-mono font-bold text-[#0F294A] shrink-0">
-              {Math.round((completedSteps.length / 4) * 100)}% Complete
-            </span>
-          </div>
-
-          {project.phases.map((p) => {
-            const done = completedSteps.includes(p.step);
-            const isPromptsOpen = openPromptStep === p.step;
-
-            return (
-              <div
-                key={p.step}
-                className={`rounded-2xl border p-6 transition ${
-                  done
-                    ? 'border-emerald-300 bg-emerald-50/30'
-                    : 'border-stone-200 bg-white'
-                }`}
-              >
-                <div className="flex items-start gap-4">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleStep(p.step)}
-                    title={done ? 'Mark phase incomplete' : 'Mark phase complete'}
-                    className="mt-0.5 text-[#0F294A] cursor-pointer shrink-0"
-                  >
-                    {done ? (
-                      <CheckSquare className="h-5 w-5 text-emerald-600" />
-                    ) : (
-                      <Square className="h-5 w-5 text-stone-400 hover:text-[#0F294A]" />
-                    )}
-                  </button>
-
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-                        {p.phase}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setOpenPromptStep(isPromptsOpen ? null : p.step)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-[#C2410C] hover:bg-orange-100 transition cursor-pointer"
-                      >
-                        <Sparkles className="h-3 w-3" />
-                        <span>AI Tool Prompts ({p.aiPrompts?.length || 0})</span>
-                        {isPromptsOpen ? (
-                          <ChevronUp className="h-3.5 w-3.5" />
-                        ) : (
-                          <ChevronDown className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                    </div>
-
-                    <h3
-                      className={`text-lg font-bold mt-1 ${
-                        done ? 'line-through text-stone-500' : 'text-stone-950'
-                      }`}
-                    >
-                      {p.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-stone-600 leading-relaxed">{p.details}</p>
-
-                    {isPromptsOpen && p.aiPrompts && p.aiPrompts.length > 0 && (
-                      <div className="mt-4 pt-4 border-t border-stone-200/80 space-y-3">
-                        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                          Ready-to-Paste Prompts for Recommended AI Tools
-                        </p>
-                        {p.aiPrompts.map((item, idx) => {
-                          const promptId = `${p.step}-${idx}`;
-                          const isCopied = copiedId === promptId;
-
-                          return (
-                            <div
-                              key={promptId}
-                              className="rounded-xl border border-stone-200 bg-[#FAF8F5] p-4"
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="rounded-md bg-[#0F294A] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                                    {item.platform}
-                                  </span>
-                                  <span className="text-xs font-bold text-stone-800">
-                                    {item.purpose}
-                                  </span>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  onClick={(e) => handleCopyPrompt(e, promptId, item.prompt)}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-bold text-stone-700 hover:border-[#0F294A] hover:text-[#0F294A] transition cursor-pointer"
-                                >
-                                  {isCopied ? (
-                                    <>
-                                      <Check className="h-3 w-3 text-emerald-600" />
-                                      <span className="text-emerald-700">Copied</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Copy className="h-3 w-3" />
-                                      <span>Copy Prompt</span>
-                                    </>
-                                  )}
-                                </button>
-                              </div>
-
-                              <pre className="whitespace-pre-wrap font-mono text-xs text-stone-700 leading-relaxed bg-white border border-stone-200/80 rounded-lg p-3">
-                                {item.prompt}
-                              </pre>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
         </div>
       )}
 
