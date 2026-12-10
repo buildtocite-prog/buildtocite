@@ -14,11 +14,18 @@ export interface BomItem {
   costInr: number;
 }
 
+export interface AiPromptItem {
+  platform: string;
+  purpose: string;
+  prompt: string;
+}
+
 export interface BuildPhase {
   step: number;
   phase: string;
   title: string;
   details: string;
+  aiPrompts: AiPromptItem[];
 }
 
 export interface ProjectBlueprint {
@@ -1547,24 +1554,72 @@ export const ALL_PROJECTS: ProjectBlueprint[] = (
           phase: 'Phase 01 · Literature & Baseline',
           title: 'Define Mathematical Model & Baseline Benchmark',
           details: `Survey 5–8 recent IEEE/Scopus papers on ${item.tags[0]} and implement a baseline reference model using ${item.hardware.split(',')[0].trim()}.`,
+          aiPrompts: [
+            {
+              platform: 'Perplexity / Consensus / Google Scholar',
+              purpose: 'Find 6–8 real IEEE/Scopus baseline papers & benchmark metrics',
+              prompt: `Find 6 peer-reviewed IEEE or Scopus papers published between 2022 and 2026 on "${item.title}" focusing on ${item.tags.join(', ')}. For each paper, list: (1) exact title, authors, venue, and year, (2) hardware/simulation setup, (3) quantitative evaluation metrics used, and (4) the key technical limitation or bottleneck that my proposed approach ("${item.novelty}") can improve upon. Do not invent citations.`,
+            },
+            {
+              platform: 'Claude / ChatGPT / Gemini',
+              purpose: 'Derive mathematical model & generate minimal baseline code',
+              prompt: `Act as a senior ${item.branches[0]} research mentor. I am building "${item.title}" using ${item.hardware}. Write: (1) the core governing equations and system block diagram description for a standard baseline implementation, and (2) clean, well-commented starter code/script for ${item.hardware.split(',')[0].trim()} to reproduce a conventional baseline benchmark before adding my novelty ("${item.novelty}").`,
+            },
+          ],
         },
         {
           step: 2,
           phase: 'Phase 02 · Core Architecture',
           title: 'Build Prototype & Integrate Data Pipeline',
           details: `Assemble and configure ${item.hardware}. Log raw time-series or experimental outputs with deterministic timestamps.`,
+          aiPrompts: [
+            {
+              platform: 'Cursor / Claude / GitHub Copilot',
+              purpose: 'Generate full system architecture, wiring/pinout & data logger',
+              prompt: `Design the complete end-to-end prototype architecture for "${item.title}" using ${item.hardware}. Provide: (1) module-by-module interface mapping (pins, protocols, or API schemas), (2) a deterministic data-acquisition and CSV/JSON logging pipeline with timestamps and error handling, and (3) a pre-flight calibration checklist to prevent sensor drift, memory leaks, or numerical instability.`,
+            },
+            {
+              platform: 'ChatGPT / Gemini',
+              purpose: 'Failure-mode & edge-case troubleshooting protocol',
+              prompt: `List the top 5 hardware, firmware, or simulation failure modes when integrating ${item.hardware} for "${item.title}" (${item.tags.join(', ')}). For each failure mode, give the exact symptom in raw logs, root cause, and step-by-step fix.`,
+            },
+          ],
         },
         {
           step: 3,
           phase: 'Phase 03 · Optimization & Ablation',
           title: 'Validate Novelty & Run Ablation Studies',
           details: `${item.novelty} Compare proposed method against the Phase 01 baseline across at least 3 operating conditions.`,
+          aiPrompts: [
+            {
+              platform: 'Claude / ChatGPT',
+              purpose: 'Design 3-regime ablation test matrix & implement novelty',
+              prompt: `My project "${item.title}" introduces this core technical contribution: "${item.novelty}". Design a rigorous 3-condition ablation experiment comparing: (A) Conventional Baseline, (B) Proposed Method without optimization, and (C) Full Proposed System using ${item.hardware}. Specify exact independent variables, sample sizes, and control parameters.`,
+            },
+            {
+              platform: 'Python / MATLAB Copilot (ChatGPT / Gemini)',
+              purpose: 'Generate 300-DPI IEEE comparative plots & statistical summary',
+              prompt: `Write a publication-grade Python (Matplotlib/Seaborn) script that loads experimental CSV results for "${item.title}" (Baseline vs. Proposed across 3 operating regimes) and generates 300-DPI, colorblind-safe IEEE double-column figures with error bars, mean ± SD tables, and percentage improvement annotations.`,
+            },
+          ],
         },
         {
           step: 4,
           phase: 'Phase 04 · IEEE Manuscript',
           title: 'Generate Vector Plots & Compile Double-Column Paper',
           details: `Export 300-DPI comparative charts, populate the BuildToCite IEEEtran LaTeX template, and rehearse panel viva questions.`,
+          aiPrompts: [
+            {
+              platform: 'Claude / ChatGPT (with Overleaf)',
+              purpose: 'Draft IEEEtran Abstract, Introduction & Methodology in LaTeX',
+              prompt: `Using IEEEtran conference style, draft the Abstract (180 words), Section I (Introduction with 3 bulleted contributions), and Section II (System Architecture) for my paper titled "${item.title}". Ground the text strictly in these facts: Hardware/Stack = ${item.hardware}; Core Novelty = ${item.novelty}; Target Metrics = ${item.tags.join(', ')}. Leave [\\cite{b1}] placeholders where I will insert my verified Phase 01 references.`,
+            },
+            {
+              platform: 'Gemini / ChatGPT',
+              purpose: 'Simulate tough IEEE peer reviewer & external viva panel',
+              prompt: `Act as a strict IEEE peer reviewer and final-year ${item.branches[0]} external examiner evaluating "${item.title}" (${item.novelty}). Ask me 7 challenging technical questions covering theoretical assumptions, hardware/computational bottlenecks, statistical validity, and scalability—and provide concise, defensible model answers for each.`,
+            },
+          ],
         },
       ],
       noveltyAngle: item.novelty,
@@ -1595,3 +1650,4 @@ export const ALL_PROJECTS: ProjectBlueprint[] = (
     };
   })
 );
+

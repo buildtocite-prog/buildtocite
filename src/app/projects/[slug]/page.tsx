@@ -6,7 +6,20 @@ import Link from 'next/link';
 import { ALL_PROJECTS, STREAM_META } from '@/data/projects';
 import { supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
-import { ArrowLeft, Download, CheckCircle2, Bookmark, BookmarkCheck, Square, CheckSquare } from 'lucide-react';
+import {
+  ArrowLeft,
+  Download,
+  CheckCircle2,
+  Bookmark,
+  BookmarkCheck,
+  Square,
+  CheckSquare,
+  Sparkles,
+  Copy,
+  Check,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 
 export default function ProjectBlueprintPage() {
   const params = useParams();
@@ -19,6 +32,8 @@ export default function ProjectBlueprintPage() {
   const [isSaved, setIsSaved] = useState(false);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [syncing, setSyncing] = useState(false);
+  const [openPromptStep, setOpenPromptStep] = useState<number | null>(1);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadUserProgress() {
@@ -96,6 +111,17 @@ export default function ProjectBlueprintPage() {
     );
   };
 
+  const handleCopyPrompt = async (e: React.MouseEvent, id: string, promptText: string) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(promptText);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      // fallback ignored
+    }
+  };
+
   if (!project) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
@@ -170,7 +196,7 @@ export default function ProjectBlueprintPage() {
       <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
         {[
           { id: 'overview', label: '1. Overview, BOM & Viva' },
-          { id: 'phases', label: `2. 4-Phase Build Tracker (${completedSteps.length}/4)` },
+          { id: 'phases', label: `2. 4-Phase Build Tracker & AI Prompts (${completedSteps.length}/4)` },
           { id: 'paper', label: '3. IEEE Publication Guide' },
         ].map((item) => (
           <button
@@ -246,48 +272,125 @@ export default function ProjectBlueprintPage() {
 
       {tab === 'phases' && (
         <div className="space-y-4 animate-enter">
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 flex items-center justify-between text-xs">
+          <div className="rounded-2xl border border-stone-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-stone-700">
               {user
-                ? 'Click any phase checkbox to sync your build progress to your Supabase account.'
-                : 'Sign in to save your phase progress across devices.'}
+                ? 'Check off completed phases to sync to your account, or copy the AI prompts below each phase.'
+                : 'Copy any ready-to-use AI prompt below to accelerate each build phase, or sign in to save progress.'}
             </span>
-            <span className="font-mono font-bold text-[#0F294A]">
+            <span className="font-mono font-bold text-[#0F294A] shrink-0">
               {Math.round((completedSteps.length / 4) * 100)}% Complete
             </span>
           </div>
 
           {project.phases.map((p) => {
             const done = completedSteps.includes(p.step);
+            const isPromptsOpen = openPromptStep === p.step;
+
             return (
               <div
                 key={p.step}
-                onClick={() => handleToggleStep(p.step)}
-                className={`rounded-2xl border p-6 transition cursor-pointer flex items-start gap-4 ${
+                className={`rounded-2xl border p-6 transition ${
                   done
-                    ? 'border-emerald-300 bg-emerald-50/40'
-                    : 'border-stone-200 bg-white hover:border-[#0F294A]'
+                    ? 'border-emerald-300 bg-emerald-50/30'
+                    : 'border-stone-200 bg-white'
                 }`}
               >
-                <div className="mt-0.5 text-[#0F294A]">
-                  {done ? (
-                    <CheckSquare className="h-5 w-5 text-emerald-600" />
-                  ) : (
-                    <Square className="h-5 w-5 text-stone-400" />
-                  )}
-                </div>
-                <div className="flex-1">
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-                    {p.phase}
-                  </span>
-                  <h3
-                    className={`text-lg font-bold mt-1 ${
-                      done ? 'line-through text-stone-500' : 'text-stone-950'
-                    }`}
+                <div className="flex items-start gap-4">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleStep(p.step)}
+                    title={done ? 'Mark phase incomplete' : 'Mark phase complete'}
+                    className="mt-0.5 text-[#0F294A] cursor-pointer shrink-0"
                   >
-                    {p.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-stone-600 leading-relaxed">{p.details}</p>
+                    {done ? (
+                      <CheckSquare className="h-5 w-5 text-emerald-600" />
+                    ) : (
+                      <Square className="h-5 w-5 text-stone-400 hover:text-[#0F294A]" />
+                    )}
+                  </button>
+
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
+                        {p.phase}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setOpenPromptStep(isPromptsOpen ? null : p.step)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-[#C2410C] hover:bg-orange-100 transition cursor-pointer"
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        <span>AI Tool Prompts ({p.aiPrompts?.length || 0})</span>
+                        {isPromptsOpen ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+
+                    <h3
+                      className={`text-lg font-bold mt-1 ${
+                        done ? 'line-through text-stone-500' : 'text-stone-950'
+                      }`}
+                    >
+                      {p.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-stone-600 leading-relaxed">{p.details}</p>
+
+                    {isPromptsOpen && p.aiPrompts && p.aiPrompts.length > 0 && (
+                      <div className="mt-4 pt-4 border-t border-stone-200/80 space-y-3">
+                        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                          Ready-to-Paste Prompts for Recommended AI Tools
+                        </p>
+                        {p.aiPrompts.map((item, idx) => {
+                          const promptId = `${p.step}-${idx}`;
+                          const isCopied = copiedId === promptId;
+
+                          return (
+                            <div
+                              key={promptId}
+                              className="rounded-xl border border-stone-200 bg-[#FAF8F5] p-4"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="rounded-md bg-[#0F294A] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                                    {item.platform}
+                                  </span>
+                                  <span className="text-xs font-bold text-stone-800">
+                                    {item.purpose}
+                                  </span>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleCopyPrompt(e, promptId, item.prompt)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-bold text-stone-700 hover:border-[#0F294A] hover:text-[#0F294A] transition cursor-pointer"
+                                >
+                                  {isCopied ? (
+                                    <>
+                                      <Check className="h-3 w-3 text-emerald-600" />
+                                      <span className="text-emerald-700">Copied</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="h-3 w-3" />
+                                      <span>Copy Prompt</span>
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+
+                              <pre className="whitespace-pre-wrap font-mono text-xs text-stone-700 leading-relaxed bg-white border border-stone-200/80 rounded-lg p-3">
+                                {item.prompt}
+                              </pre>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             );
