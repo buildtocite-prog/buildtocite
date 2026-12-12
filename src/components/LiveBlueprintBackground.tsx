@@ -39,7 +39,7 @@ export default function LiveBlueprintBackground() {
         vy: horizontal ? 0 : speed,
         radius: 2 + Math.random() * 1.4,
         isAccent: i % 4 === 0,
-        alpha: 0.35 + Math.random() * 0.45,
+        alpha: 0.38 + Math.random() * 0.45,
       };
     });
 
@@ -61,12 +61,13 @@ export default function LiveBlueprintBackground() {
 
     const render = () => {
       tick += 0.015;
+      const isDark = document.documentElement.classList.contains('dark');
       ctx.clearRect(0, 0, width, height);
 
       const orb1X = width * 0.16 + Math.sin(tick * 0.6) * 60;
       const orb1Y = height * 0.22 + Math.cos(tick * 0.5) * 45;
       const grad1 = ctx.createRadialGradient(orb1X, orb1Y, 20, orb1X, orb1Y, 360);
-      grad1.addColorStop(0, 'rgba(15, 41, 74, 0.065)');
+      grad1.addColorStop(0, isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(15, 41, 74, 0.065)');
       grad1.addColorStop(1, 'rgba(15, 41, 74, 0)');
       ctx.fillStyle = grad1;
       ctx.fillRect(0, 0, width, height);
@@ -74,12 +75,12 @@ export default function LiveBlueprintBackground() {
       const orb2X = width * 0.84 + Math.cos(tick * 0.55) * 70;
       const orb2Y = height * 0.68 + Math.sin(tick * 0.45) * 55;
       const grad2 = ctx.createRadialGradient(orb2X, orb2Y, 20, orb2X, orb2Y, 380);
-      grad2.addColorStop(0, 'rgba(234, 88, 12, 0.06)');
+      grad2.addColorStop(0, isDark ? 'rgba(251, 146, 60, 0.11)' : 'rgba(234, 88, 12, 0.06)');
       grad2.addColorStop(1, 'rgba(234, 88, 12, 0)');
       ctx.fillStyle = grad2;
       ctx.fillRect(0, 0, width, height);
 
-      ctx.strokeStyle = 'rgba(15, 41, 74, 0.045)';
+      ctx.strokeStyle = isDark ? 'rgba(125, 211, 252, 0.07)' : 'rgba(15, 41, 74, 0.045)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let x = 0; x <= width; x += gridSize) {
@@ -92,7 +93,7 @@ export default function LiveBlueprintBackground() {
       }
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(15, 41, 74, 0.11)';
+      ctx.fillStyle = isDark ? 'rgba(125, 211, 252, 0.18)' : 'rgba(15, 41, 74, 0.11)';
       for (let x = 0; x <= width; x += gridSize * 3) {
         for (let y = 0; y <= height; y += gridSize * 3) {
           ctx.fillRect(x - 1, y - 1, 2, 2);
@@ -129,11 +130,11 @@ export default function LiveBlueprintBackground() {
         const ty = p.y - Math.sign(p.vy) * trailLen;
         const trailGrad = ctx.createLinearGradient(tx, ty, p.x, p.y);
         if (p.isAccent) {
-          trailGrad.addColorStop(0, 'rgba(234, 88, 12, 0)');
-          trailGrad.addColorStop(1, `rgba(234, 88, 12, ${p.alpha})`);
+          trailGrad.addColorStop(0, 'rgba(251, 146, 60, 0)');
+          trailGrad.addColorStop(1, isDark ? `rgba(251, 146, 60, ${p.alpha + 0.15})` : `rgba(234, 88, 12, ${p.alpha})`);
         } else {
-          trailGrad.addColorStop(0, 'rgba(15, 41, 74, 0)');
-          trailGrad.addColorStop(1, `rgba(15, 41, 74, ${p.alpha * 0.85})`);
+          trailGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+          trailGrad.addColorStop(1, isDark ? `rgba(56, 189, 248, ${p.alpha + 0.12})` : `rgba(15, 41, 74, ${p.alpha * 0.85})`);
         }
 
         ctx.strokeStyle = trailGrad;
@@ -146,7 +147,11 @@ export default function LiveBlueprintBackground() {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fillStyle = p.isAccent
-          ? `rgba(234, 88, 12, ${p.alpha + 0.15})`
+          ? isDark
+            ? `rgba(251, 146, 60, ${p.alpha + 0.2})`
+            : `rgba(234, 88, 12, ${p.alpha + 0.15})`
+          : isDark
+          ? `rgba(56, 189, 248, ${p.alpha + 0.2})`
           : `rgba(15, 41, 74, ${p.alpha + 0.1})`;
         ctx.fill();
 
@@ -154,7 +159,7 @@ export default function LiveBlueprintBackground() {
         const dy = mouse.y - p.y;
         const dist = Math.hypot(dx, dy);
         if (dist < 140) {
-          ctx.strokeStyle = `rgba(234, 88, 12, ${(1 - dist / 140) * 0.35})`;
+          ctx.strokeStyle = `rgba(251, 146, 60, ${(1 - dist / 140) * 0.4})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);

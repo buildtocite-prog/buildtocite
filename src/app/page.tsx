@@ -17,6 +17,8 @@ import {
   Layers,
   CheckCircle2,
   Lock,
+  AlertTriangle,
+  X,
 } from 'lucide-react';
 
 const STREAM_BANNERS: Record<StreamCode, string> = {
@@ -33,6 +35,7 @@ export default function HomePage() {
   const [userStream, setUserStream] = useState<string | null>(null);
   const [userName, setUserName] = useState<string | null>(null);
   const [userDesignation, setUserDesignation] = useState<string | null>(null);
+  const [roleWarning, setRoleWarning] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -54,14 +57,6 @@ export default function HomePage() {
     }
     loadProfile();
   }, []);
-
-  const handleSwitchRoleAccount = async () => {
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
-    router.replace('/login');
-    router.refresh();
-  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,7 +84,11 @@ export default function HomePage() {
             <Sparkles className="h-3.5 w-3.5" />
             <span>
               {userName
-                ? `${userName} · ${accountRole === 'professional' ? userDesignation || 'Professional Account' : 'Student Account'}`
+                ? `${userName} · ${
+                    accountRole === 'professional'
+                      ? userDesignation || 'Professional Account'
+                      : 'Student Account'
+                  }`
                 : 'BuildToCite Workbench'}
             </span>
           </div>
@@ -130,8 +129,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Role-Locked Dual-Track Selector Bar */}
-      <section className="animate-enter mb-10">
+      {/* Role-Locked Dual-Track Selector Bar with Inline Warning Note */}
+      <section className="animate-enter mb-10 space-y-3">
         <div className="rounded-3xl border border-stone-200/90 bg-white p-4 sm:p-5 shadow-xs">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="grid grid-cols-2 gap-2 sm:w-auto">
@@ -139,14 +138,13 @@ export default function HomePage() {
                 type="button"
                 onClick={() => {
                   if (accountRole === 'professional') {
-                    handleSwitchRoleAccount();
+                    setRoleWarning(
+                      'Note: You are currently signed in with a Professional account. The "For Students" workflow is reserved for Student credentials—if you wish to use the Student workspace, please sign out from the top bar and register/login with a separate Student Mail ID.'
+                    );
+                  } else {
+                    setRoleWarning(null);
                   }
                 }}
-                title={
-                  accountRole === 'professional'
-                    ? 'Sign out and login with a Student account'
-                    : 'Active Student Workspace'
-                }
                 className={`flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
                   accountRole === 'student'
                     ? 'bg-[#0F294A] text-white shadow-sm'
@@ -162,14 +160,13 @@ export default function HomePage() {
                 type="button"
                 onClick={() => {
                   if (accountRole === 'student') {
-                    handleSwitchRoleAccount();
+                    setRoleWarning(
+                      'Note: You are currently signed in with a Student account. The "For Professionals" workflow is reserved for Professional credentials—if you wish to access the Professional workspace, please sign out from the top bar and register/login with a separate Professional Mail ID.'
+                    );
+                  } else {
+                    setRoleWarning(null);
                   }
                 }}
-                title={
-                  accountRole === 'student'
-                    ? 'Sign out and login with a Professional account'
-                    : 'Active Professional Workspace'
-                }
                 className={`flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
                   accountRole === 'professional'
                     ? 'bg-[#C2410C] text-white shadow-sm'
@@ -185,25 +182,56 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-stone-600">
               {accountRole === 'student' ? (
                 <>
-                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">1. Stream</span>
+                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">
+                    1. Stream
+                  </span>
                   <span>→</span>
-                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">2. Blueprint</span>
+                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">
+                    2. Blueprint
+                  </span>
                   <span>→</span>
-                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">3. 4-Phase Builder</span>
+                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">
+                    3. 4-Phase Builder
+                  </span>
                   <span>→</span>
-                  <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">4. AI Report, PPT &amp; Paper</span>
+                  <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">
+                    4. AI Report, PPT &amp; Paper
+                  </span>
                 </>
               ) : (
                 <>
-                  <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">1. Browse by Job</span>
+                  <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">
+                    1. Browse by Job
+                  </span>
                   <span>→</span>
-                  <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">2. Career Learning Path</span>
+                  <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">
+                    2. Career Learning Path
+                  </span>
                   <span>→</span>
-                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">3. AI ATS Resume Builder</span>
+                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">
+                    3. AI ATS Resume Builder
+                  </span>
                 </>
               )}
             </div>
           </div>
+
+          {roleWarning && (
+            <div className="mt-4 flex items-start justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/95 px-4 py-3 text-xs text-amber-950">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                <p className="leading-relaxed font-medium">{roleWarning}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRoleWarning(null)}
+                aria-label="Dismiss note"
+                className="text-amber-700 hover:text-amber-950 cursor-pointer shrink-0"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
