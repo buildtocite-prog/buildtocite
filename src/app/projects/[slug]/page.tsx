@@ -5,6 +5,11 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ALL_PROJECTS, STREAM_META, ProjectBlueprint, StreamCode } from '@/data/projects';
 import { supabase } from '@/lib/supabase';
+import {
+  downloadIeeeConferencePaperDocx,
+  downloadIeeeBrandedReportDocx,
+  downloadIeeePresentationPptx,
+} from '@/lib/ieeeGenerators';
 import type { User } from '@supabase/supabase-js';
 import {
   ArrowLeft,
@@ -20,6 +25,9 @@ import {
   ChevronUp,
   FileCheck,
   AlertCircle,
+  FileText,
+  Presentation,
+  BookOpen,
 } from 'lucide-react';
 
 const PHASE_VERIFICATION_RULES: Record<
@@ -34,29 +42,37 @@ const PHASE_VERIFICATION_RULES: Record<
   1: {
     placeholder:
       'Paste the cited IEEE/Scopus papers (with authors, venues, years/DOIs), governing equations, and baseline benchmark output generated from the Phase 01 AI prompts...',
-    requirementLabel: 'Requires cited literature (years/DOIs/authors) or baseline model & benchmark summary (min 150 chars)',
-    keywords: /(202[0-6]|doi\.org|ieee|scopus|baseline|equation|et al|benchmark|literature|abstract|journal|conference)/i,
+    requirementLabel:
+      'Requires cited literature (years/DOIs/authors) or baseline model & benchmark summary (min 150 chars)',
+    keywords:
+      /(202[0-6]|doi\.org|ieee|scopus|baseline|equation|et al|benchmark|literature|abstract|journal|conference)/i,
     hint: 'Paste the full AI literature review or baseline derivation including paper years/DOIs, venues, or baseline metrics.',
   },
   2: {
     placeholder:
       'Paste your generated hardware pinout/interface mapping, starter code/schema, or calibration/telemetry log output from the Phase 02 AI prompts...',
-    requirementLabel: 'Requires system architecture mapping, firmware/software code, or calibration protocol (min 150 chars)',
-    keywords: /(pin|gpio|uart|spi|i2c|api|schema|csv|json|log|calibrate|sensor|module|pipeline|function|void|def|import|architecture|block)/i,
+    requirementLabel:
+      'Requires system architecture mapping, firmware/software code, or calibration protocol (min 150 chars)',
+    keywords:
+      /(pin|gpio|uart|spi|i2c|api|schema|csv|json|log|calibrate|sensor|module|pipeline|function|void|def|import|architecture|block)/i,
     hint: 'Include your system interface mapping, starter code, or calibration/troubleshooting output from your AI tool.',
   },
   3: {
     placeholder:
       'Paste your 3-condition ablation comparison table (Baseline vs. Proposed) and quantitative improvement metrics from the Phase 03 AI prompts...',
-    requirementLabel: 'Requires comparative ablation matrix or numerical benchmark results (min 150 chars)',
-    keywords: /(\d+(\.\d+)?\s*(%|ms|hz|db|mv|w|fps|kb|mb|mj|accuracy|latency|error|rmse|snr|yield|efficiency)|baseline|ablation|proposed|metric)/i,
+    requirementLabel:
+      'Requires comparative ablation matrix or numerical benchmark results (min 150 chars)',
+    keywords:
+      /(\d+(\.\d+)?\s*(%|ms|hz|db|mv|w|fps|kb|mb|mj|accuracy|latency|error|rmse|snr|yield|efficiency)|baseline|ablation|proposed|metric)/i,
     hint: 'Include quantitative comparison metrics (e.g., %, ms, KB, accuracy, or Baseline vs. Proposed numbers) from your ablation prompt.',
   },
   4: {
     placeholder:
       'Paste your drafted IEEEtran Abstract/LaTeX snippet and reviewed panel viva responses from the Phase 04 AI prompts...',
-    requirementLabel: 'Requires IEEE abstract/LaTeX section draft or viva defense Q&A (min 150 chars)',
-    keywords: /(abstract|section|begin\{|cite\{|contribution|ieee|conclusion|viva|question|limitation|novelty|proposed)/i,
+    requirementLabel:
+      'Requires IEEE abstract/LaTeX section draft or viva defense Q&A (min 150 chars)',
+    keywords:
+      /(abstract|section|begin\{|cite\{|contribution|ieee|conclusion|viva|question|limitation|novelty|proposed)/i,
     hint: 'Include your drafted IEEE abstract, LaTeX section text, or panel viva Q&A notes from your Phase 04 prompt.',
   },
 };
@@ -79,7 +95,8 @@ function buildCommunityProjectObject(row: {
   )
     ? row.stream
     : 'ECE_EEE') as StreamCode;
-  const tags = Array.isArray(row.tags) && row.tags.length > 0 ? row.tags : ['Community', 'Prototype'];
+  const tags =
+    Array.isArray(row.tags) && row.tags.length > 0 ? row.tags : ['Community', 'Prototype'];
   const primaryTool = row.hardware_stack.split(',')[0]?.trim() || row.hardware_stack;
 
   return {
@@ -206,6 +223,14 @@ export default function ProjectBlueprintPage() {
   const [openPromptStep, setOpenPromptStep] = useState<number | null>(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  const [authorName, setAuthorName] = useState('Bhavankumar D');
+  const [department, setDepartment] = useState('Dept. of Electronics & Communication Engineering');
+  const [organization, setOrganization] = useState('BuildToCite Research Workbench');
+  const [cityCountry, setCityCountry] = useState('Erode, India');
+  const [authorEmail, setAuthorEmail] = useState('buildtocite@gmail.com');
+  const [coAuthors, setCoAuthors] = useState('');
+  const [generatingDoc, setGeneratingDoc] = useState<string | null>(null);
+
   useEffect(() => {
     async function loadCommunityBlueprintIfNeeded() {
       if (builtInProject) {
@@ -238,6 +263,11 @@ export default function ProjectBlueprintPage() {
       setUser(currentUser);
 
       if (currentUser) {
+        if (currentUser.email) setAuthorEmail(currentUser.email);
+        if (currentUser.user_metadata?.full_name) {
+          setAuthorName(currentUser.user_metadata.full_name);
+        }
+
         const { data } = await supabase
           .from('saved_projects')
           .select('completed_steps, phase_outputs')
@@ -358,6 +388,8 @@ export default function ProjectBlueprintPage() {
       setIsSaved(true);
       if (stepNumber < 4) {
         setOpenPromptStep(stepNumber + 1);
+      } else if (nextSteps.length === 4) {
+        setTab('paper');
       }
     }
   };
@@ -391,6 +423,16 @@ export default function ProjectBlueprintPage() {
       </div>
     );
   }
+
+  const allFourPhasesDone = completedSteps.length >= 4;
+  const authorMeta = {
+    authorName,
+    department,
+    organization,
+    cityCountry,
+    email: authorEmail,
+    coAuthors,
+  };
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10 animate-enter">
@@ -461,7 +503,12 @@ export default function ProjectBlueprintPage() {
         {[
           { id: 'phases', label: `1. AI-Verified Build Tracker (${completedSteps.length}/4)` },
           { id: 'overview', label: '2. Overview, BOM & Viva' },
-          { id: 'paper', label: '3. IEEE Publication Guide' },
+          {
+            id: 'paper',
+            label: allFourPhasesDone
+              ? '3. AI IEEE Paper, Report & PPT Studio (Unlocked)'
+              : '3. AI IEEE Paper, Report & PPT Studio',
+          },
         ].map((item) => (
           <button
             key={item.id}
@@ -481,7 +528,7 @@ export default function ProjectBlueprintPage() {
         <div className="space-y-5 animate-enter">
           <div className="rounded-2xl border border-stone-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-stone-700">
-              Progress updates automatically when you run a phase&apos;s AI prompt and paste your acquired result below.
+              Complete all 4 phases with your AI prompt outputs to unlock automated generation of your IEEE Paper (.docx), Branded A4 Report (.docx), and IEEE Presentation (.pptx).
             </span>
             <span className="font-mono font-bold text-[#0F294A] shrink-0">
               {Math.round((completedSteps.length / 4) * 100)}% Verified ({completedSteps.length}/4)
@@ -499,9 +546,7 @@ export default function ProjectBlueprintPage() {
               <div
                 key={p.step}
                 className={`rounded-2xl border p-6 transition ${
-                  done
-                    ? 'border-emerald-300 bg-emerald-50/25'
-                    : 'border-stone-200 bg-white'
+                  done ? 'border-emerald-300 bg-emerald-50/25' : 'border-stone-200 bg-white'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -526,7 +571,11 @@ export default function ProjectBlueprintPage() {
                     className="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-[#C2410C] hover:bg-orange-100 transition cursor-pointer"
                   >
                     <Sparkles className="h-3 w-3" />
-                    <span>{isPromptsOpen ? 'Hide AI Prompts' : `Show AI Prompts (${p.aiPrompts?.length || 0})`}</span>
+                    <span>
+                      {isPromptsOpen
+                        ? 'Hide AI Prompts'
+                        : `Show AI Prompts (${p.aiPrompts?.length || 0})`}
+                    </span>
                     {isPromptsOpen ? (
                       <ChevronUp className="h-3.5 w-3.5" />
                     ) : (
@@ -621,7 +670,7 @@ export default function ProjectBlueprintPage() {
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-[11px] text-stone-500">
                       {done
-                        ? 'Verified deliverable saved to your Supabase workbench.'
+                        ? 'Verified deliverable saved and ready for IEEE Paper/Report/PPT synthesis.'
                         : 'Phase unlocks automatically upon passing result verification.'}
                     </span>
 
@@ -710,11 +759,223 @@ export default function ProjectBlueprintPage() {
       )}
 
       {tab === 'paper' && (
-        <div className="space-y-5 animate-enter">
+        <div className="space-y-6 animate-enter">
+          <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
+                AI Deliverable Synthesis Engine
+              </span>
+              {allFourPhasesDone ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 font-mono text-xs font-bold text-emerald-800">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> All 4 Phases Verified · Exports Unlocked
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 font-mono text-xs font-bold text-amber-900">
+                  <Lock className="h-3.5 w-3.5" /> {completedSteps.length}/4 Phases Verified — Complete All 4 to Unlock
+                </span>
+              )}
+            </div>
+
+            <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+              Generate Standard IEEE Paper, Branded A4 Report &amp; Presentation Deck
+            </h2>
+            <p className="mt-1.5 text-xs sm:text-sm text-stone-600 leading-relaxed">
+              Synthesizes your pasted Phase 01 (Literature), Phase 02 (Architecture), Phase 03 (Ablation Metrics), and Phase 04 (Abstract &amp; Viva) deliverables directly into official IEEE-formatted documents.
+            </p>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-3 rounded-2xl border border-stone-200 bg-[#FAF8F5] p-4">
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+                  1st Author / Presenter Name
+                </label>
+                <input
+                  type="text"
+                  value={authorName}
+                  onChange={(e) => setAuthorName(e.target.value)}
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+                  Department
+                </label>
+                <input
+                  type="text"
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+                  Organization / College
+                </label>
+                <input
+                  type="text"
+                  value={organization}
+                  onChange={(e) => setOrganization(e.target.value)}
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+                  City, Country
+                </label>
+                <input
+                  type="text"
+                  value={cityCountry}
+                  onChange={(e) => setCityCountry(e.target.value)}
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+                  Author Email / ORCID
+                </label>
+                <input
+                  type="text"
+                  value={authorEmail}
+                  onChange={(e) => setAuthorEmail(e.target.value)}
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+                  Co-Authors (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={coAuthors}
+                  onChange={(e) => setCoAuthors(e.target.value)}
+                  placeholder="e.g., Krishnakumar A, Guide Name"
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900"
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
+                <div>
+                  <div className="flex items-center gap-2 text-[#0F294A] font-bold text-sm">
+                    <FileText className="h-4 w-4" />
+                    <span>IEEE Conference Paper (US Letter .DOCX)</span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
+                    Formatted to standard <code className="font-mono">conference-template-letter</code> specs: Times New Roman, centered author header, italic Abstract/Keywords, two-column sections, and numbered <code className="font-mono">[1]</code> IEEE citations.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={!allFourPhasesDone || generatingDoc === 'paper'}
+                  onClick={async () => {
+                    setGeneratingDoc('paper');
+                    await downloadIeeeConferencePaperDocx(project, phaseOutputs, authorMeta);
+                    setGeneratingDoc(null);
+                  }}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F294A] py-2.5 text-xs font-bold text-white hover:bg-[#193d6b] transition disabled:opacity-45 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {allFourPhasesDone
+                    ? generatingDoc === 'paper'
+                      ? 'Building IEEE Paper...'
+                      : 'Download IEEE Conference Paper (.docx)'
+                    : 'Complete All 4 Phases to Unlock'}
+                </button>
+              </div>
+
+              <div className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
+                <div>
+                  <div className="flex items-center gap-2 text-[#006272] font-bold text-sm">
+                    <BookOpen className="h-4 w-4" />
+                    <span>IEEE Branded Technical Report (A4 .DOCX)</span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
+                    Formatted to <code className="font-mono">Branded_Report_Template_A4</code>: IEEE Navy header bar, presenter metadata, Table of Contents, INR BOM table, and complete 4-phase verified execution log.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={!allFourPhasesDone || generatingDoc === 'report'}
+                  onClick={async () => {
+                    setGeneratingDoc('report');
+                    await downloadIeeeBrandedReportDocx(project, phaseOutputs, authorMeta);
+                    setGeneratingDoc(null);
+                  }}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#006272] py-2.5 text-xs font-bold text-white hover:bg-[#004d59] transition disabled:opacity-45 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {allFourPhasesDone
+                    ? generatingDoc === 'report'
+                      ? 'Building A4 Report...'
+                      : 'Download IEEE Technical Report (.docx)'
+                    : 'Complete All 4 Phases to Unlock'}
+                </button>
+              </div>
+
+              <div className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
+                <div>
+                  <div className="flex items-center gap-2 text-[#002855] font-bold text-sm">
+                    <Presentation className="h-4 w-4" />
+                    <span>IEEE Presentation Deck — Blue Version (.PPTX)</span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
+                    16:9 widescreen PowerPoint matching <code className="font-mono">IEEE-Presentation-Template-Blue-Version</code> with IEEE Navy slides, tagline footer, BOM table, and ablation benchmarks.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={!allFourPhasesDone || generatingDoc === 'ppt-blue'}
+                  onClick={async () => {
+                    setGeneratingDoc('ppt-blue');
+                    await downloadIeeePresentationPptx(project, phaseOutputs, authorMeta, 'blue');
+                    setGeneratingDoc(null);
+                  }}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#002855] py-2.5 text-xs font-bold text-white hover:bg-[#001d3d] transition disabled:opacity-45 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {allFourPhasesDone
+                    ? generatingDoc === 'ppt-blue'
+                      ? 'Building Blue PPTX...'
+                      : 'Download IEEE Blue Presentation (.pptx)'
+                    : 'Complete All 4 Phases to Unlock'}
+                </button>
+              </div>
+
+              <div className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
+                <div>
+                  <div className="flex items-center gap-2 text-[#006272] font-bold text-sm">
+                    <Presentation className="h-4 w-4" />
+                    <span>IEEE Presentation Deck — Teal Version (.PPTX)</span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
+                    16:9 widescreen PowerPoint matching <code className="font-mono">IEEE-Presentation-Template-Teal-Version</code> with IEEE Teal master chrome and all 4 verified phase summaries.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={!allFourPhasesDone || generatingDoc === 'ppt-teal'}
+                  onClick={async () => {
+                    setGeneratingDoc('ppt-teal');
+                    await downloadIeeePresentationPptx(project, phaseOutputs, authorMeta, 'teal');
+                    setGeneratingDoc(null);
+                  }}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C2410C] py-2.5 text-xs font-bold text-white hover:bg-[#9a3412] transition disabled:opacity-45 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {allFourPhasesDone
+                    ? generatingDoc === 'ppt-teal'
+                      ? 'Building Teal PPTX...'
+                      : 'Download IEEE Teal Presentation (.pptx)'
+                    : 'Complete All 4 Phases to Unlock'}
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div className="rounded-2xl border border-stone-200 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-bold text-stone-900">
-                IEEE Double-Column LaTeX Starter
+                IEEE Double-Column LaTeX Starter (.TEX)
               </h2>
               <p className="text-xs text-stone-600 mt-1">
                 Ready for Overleaf (pdfLaTeX) with IEEEtran formatting, tables, and references.
@@ -723,45 +984,10 @@ export default function ProjectBlueprintPage() {
             <a
               href="/templates/buildtocite-ieee-template.tex"
               download="buildtocite-ieee-template.tex"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F294A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#193d6b] transition shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-bold text-stone-800 hover:border-[#0F294A] transition shrink-0"
             >
-              <Download className="h-4 w-4" /> Download .TEX Template
+              <Download className="h-4 w-4" /> Download Raw .TEX Starter
             </a>
-          </div>
-
-          <div className="rounded-2xl border border-stone-200 bg-white p-6">
-            <h3 className="text-sm font-bold text-stone-900 mb-2">
-              Framing Novelty for Peer Reviewers
-            </h3>
-            <p className="text-sm text-stone-700 leading-relaxed">{project.noveltyAngle}</p>
-          </div>
-
-          <div className="rounded-2xl border border-stone-200 bg-white p-6">
-            <h3 className="text-sm font-bold text-stone-900 mb-3">
-              Required Experimental Plots &amp; Metrics
-            </h3>
-            <ul className="space-y-2">
-              {project.metrics.map((m, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-sm text-stone-700">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>{m}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-2xl border border-stone-200 bg-white p-6">
-            <h3 className="text-sm font-bold text-stone-900 mb-3">Recommended Venues</h3>
-            <div className="flex flex-wrap gap-2">
-              {project.targetVenues.map((v, idx) => (
-                <span
-                  key={idx}
-                  className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1 font-mono text-xs text-stone-700"
-                >
-                  {v}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
       )}
