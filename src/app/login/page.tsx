@@ -45,11 +45,15 @@ export default function LoginPage() {
       return;
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
     setLoading(true);
     setMessage(null);
 
     if (mode === 'signin') {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
       setLoading(false);
       if (error) {
         setMessage({ type: 'error', text: error.message });
@@ -57,6 +61,24 @@ export default function LoginPage() {
         router.replace('/');
         router.refresh();
       }
+      return;
+    }
+
+    // Check if Mail ID is already registered under Student or Professional
+    const { data: existingProfile } = await supabase
+      .from('profiles')
+      .select('role')
+      .ilike('email', normalizedEmail)
+      .maybeSingle();
+
+    if (existingProfile) {
+      setLoading(false);
+      const registeredRole =
+        existingProfile.role === 'professional' ? 'Professional' : 'Student';
+      setMessage({
+        type: 'error',
+        text: `This Mail ID (${normalizedEmail}) is already registered as a ${registeredRole} account. One Mail ID cannot be used for both Student and Professional roles. Please switch to Login or use a different Mail ID.`,
+      });
       return;
     }
 
@@ -106,23 +128,40 @@ export default function LoginPage() {
           };
 
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: normalizedEmail,
       password,
       options: { data: metadataPayload },
     });
 
     if (error) {
       setLoading(false);
-      setMessage({ type: 'error', text: error.message });
+      if (error.message.toLowerCase().includes('already registered')) {
+        setMessage({
+          type: 'error',
+          text: `This Mail ID (${normalizedEmail}) is already registered. Each Mail ID can only belong to one role (Student or Professional). Please sign in via Login.`,
+        });
+      } else {
+        setMessage({ type: 'error', text: error.message });
+      }
       return;
     }
 
     if (data.user) {
-      await supabase.from('profiles').upsert({
+      const { error: profileErr } = await supabase.from('profiles').upsert({
         id: data.user.id,
-        email,
+        email: normalizedEmail,
         ...metadataPayload,
       });
+
+      if (profileErr && profileErr.code === '23505') {
+        await supabase.auth.signOut();
+        setLoading(false);
+        setMessage({
+          type: 'error',
+          text: `This Mail ID (${normalizedEmail}) is already bound to another account role. Use a separate Mail ID for Student vs. Professional accounts.`,
+        });
+        return;
+      }
     }
 
     setLoading(false);
@@ -131,14 +170,17 @@ export default function LoginPage() {
       router.replace('/');
       router.refresh();
     } else {
-      const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
       if (!signInErr) {
         router.replace('/');
         router.refresh();
       } else {
         setMessage({
           type: 'success',
-          text: 'Account created! Please switch to Login and enter your Mail ID & Password.',
+          text: 'Account created! Switch to Login and sign in with your Mail ID & Password.',
         });
         setMode('signin');
       }
@@ -158,23 +200,23 @@ export default function LoginPage() {
 
           <div className="relative z-10">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/30 bg-orange-500/15 px-3 py-1 font-mono text-[11px] font-bold text-orange-300 backdrop-blur-xs">
-              <ShieldCheck className="h-3.5 w-3.5" /> DUAL-TRACK WORKFLOW
+              <ShieldCheck className="h-3.5 w-3.5" /> ROLE-VERIFIED ACCESS
             </span>
             <h2 className="mt-4 text-2xl sm:text-3xl font-extrabold leading-tight text-white">
-              Built for <span className="text-[#FF7A1A]">Students</span> &amp;{' '}
+              Dedicated Workspaces for <span className="text-[#FF7A1A]">Students</span> &amp;{' '}
               <span className="text-sky-300">Professionals.</span>
             </h2>
           </div>
 
           <div className="relative z-10 mt-10 space-y-3 rounded-2xl border border-white/15 bg-[#071428]/80 p-4 backdrop-blur-md text-xs text-slate-200">
             <div>
-              <p className="font-bold text-orange-300 mb-1">For Students:</p>
+              <p className="font-bold text-orange-300 mb-1">Student Track (1 Mail ID):</p>
               <p className="text-[11px] leading-relaxed">
                 Stream Explorer → Project Blueprint → 4-Phase Builder → AI IEEE Report, Presentation &amp; Paper.
               </p>
             </div>
             <div className="border-t border-white/10 pt-2.5">
-              <p className="font-bold text-sky-300 mb-1">For Professionals:</p>
+              <p className="font-bold text-sky-300 mb-1">Professional Track (Separate Mail ID):</p>
               <p className="text-[11px] leading-relaxed">
                 Browse by Job Role → Career Learning Path → AI ATS Resume Builder with Resume Upload.
               </p>
@@ -209,7 +251,7 @@ export default function LoginPage() {
 
           <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
             <KeyRound className="h-3.5 w-3.5" />
-            {mode === 'signin' ? 'Member Login' : 'Create Account (Instant Access)'}
+            {mode === 'signin' ? 'Member Login' : 'Create Role-Locked Account'}
           </div>
           <h1 className="text-2xl font-extrabold text-stone-950 mt-0.5">
             {mode === 'signin' ? 'Sign in with Mail ID & Password' : 'Register as Student or Professional'}
@@ -469,7 +511,7 @@ export default function LoginPage() {
             >
               <Sparkles className="h-4 w-4 text-orange-300" />
               {loading
-                ? 'Setting up your workspace...'
+                ? 'Verifying & setting up workspace...'
                 : mode === 'signin'
                 ? 'Login & Enter Homepage'
                 : 'Complete Sign Up & Enter Homepage'}

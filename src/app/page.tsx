@@ -16,6 +16,7 @@ import {
   FileText,
   Layers,
   CheckCircle2,
+  Lock,
 } from 'lucide-react';
 
 const STREAM_BANNERS: Record<StreamCode, string> = {
@@ -28,10 +29,10 @@ const STREAM_BANNERS: Record<StreamCode, string> = {
 
 export default function HomePage() {
   const [query, setQuery] = useState('');
-  const [activeWorkflow, setActiveWorkflow] = useState<'student' | 'professional'>('student');
+  const [accountRole, setAccountRole] = useState<'student' | 'professional'>('student');
   const [userStream, setUserStream] = useState<string | null>(null);
   const [userName, setUserName] = useState<string | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userDesignation, setUserDesignation] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -40,13 +41,13 @@ export default function HomePage() {
       const { data } = await supabase.auth.getUser();
       const user = data.user;
       if (user) {
-        setIsLoggedIn(true);
         const meta = user.user_metadata || {};
         if (meta.full_name) setUserName(meta.full_name);
+        if (meta.designation) setUserDesignation(meta.designation);
         if (meta.role === 'professional') {
-          setActiveWorkflow('professional');
+          setAccountRole('professional');
         } else {
-          setActiveWorkflow('student');
+          setAccountRole('student');
         }
         if (meta.stream) setUserStream(meta.stream);
       }
@@ -54,10 +55,18 @@ export default function HomePage() {
     loadProfile();
   }, []);
 
+  const handleSwitchRoleAccount = async () => {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    router.replace('/login');
+    router.refresh();
+  };
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
-    if (activeWorkflow === 'professional') {
+    if (accountRole === 'professional') {
       router.push(trimmed ? `/careers?q=${encodeURIComponent(trimmed)}` : '/careers');
     } else {
       router.push(trimmed ? `/projects?q=${encodeURIComponent(trimmed)}` : '/projects');
@@ -79,9 +88,9 @@ export default function HomePage() {
           <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/15 px-3.5 py-1.5 text-xs font-semibold text-orange-300 backdrop-blur-xs mb-4">
             <Sparkles className="h-3.5 w-3.5" />
             <span>
-              {isLoggedIn && userName
-                ? `Welcome back, ${userName}`
-                : '125 Engineering Blueprints · 5 In-Demand Career Roadmaps'}
+              {userName
+                ? `${userName} · ${accountRole === 'professional' ? userDesignation || 'Professional Account' : 'Student Account'}`
+                : 'BuildToCite Workbench'}
             </span>
           </div>
 
@@ -91,7 +100,9 @@ export default function HomePage() {
           </h1>
 
           <p className="mt-3.5 text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
-            One unified workbench: Students build prototypes and auto-generate IEEE Papers, Reports &amp; Decks; Professionals master high-demand job roadmaps and ATS resumes.
+            {accountRole === 'professional'
+              ? 'Your Professional Workspace: Explore high-demand career roadmaps, free industry certifications, and our inbuilt AI ATS Resume Builder.'
+              : 'Your Student Workspace: Explore 125 engineering blueprints, complete AI-verified build phases, and auto-generate IEEE Papers, Reports & Decks.'}
           </p>
 
           <form onSubmit={handleSearch} className="mt-6 flex flex-col sm:flex-row gap-2.5 max-w-xl">
@@ -102,7 +113,7 @@ export default function HomePage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
-                  activeWorkflow === 'student'
+                  accountRole === 'student'
                     ? "Search projects: 'ESP32-S3', 'STM32', 'RAG', 'Geopolymer'..."
                     : "Search job tracks: 'AI Engineer', 'Cybersecurity', 'EV', 'Cloud'..."
                 }
@@ -113,58 +124,66 @@ export default function HomePage() {
               type="submit"
               className="rounded-2xl bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] shadow-md transition cursor-pointer"
             >
-              {activeWorkflow === 'student' ? 'Explore Projects' : 'Explore Job Paths'}
+              {accountRole === 'student' ? 'Explore Projects' : 'Explore Job Paths'}
             </button>
           </form>
-
-          {!isLoggedIn && (
-            <div className="mt-5 flex flex-wrap items-center gap-3 text-xs font-semibold">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-white hover:bg-white/20 backdrop-blur-xs transition"
-              >
-                Login / Sign Up (Student or Professional) →
-              </Link>
-            </div>
-          )}
         </div>
       </section>
 
-      {/* Dual-Track Workflow Selector Bar */}
+      {/* Role-Locked Dual-Track Selector Bar */}
       <section className="animate-enter mb-10">
         <div className="rounded-3xl border border-stone-200/90 bg-white p-4 sm:p-5 shadow-xs">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="grid grid-cols-2 gap-2 sm:w-auto">
               <button
                 type="button"
-                onClick={() => setActiveWorkflow('student')}
+                onClick={() => {
+                  if (accountRole === 'professional') {
+                    handleSwitchRoleAccount();
+                  }
+                }}
+                title={
+                  accountRole === 'professional'
+                    ? 'Sign out and login with a Student account'
+                    : 'Active Student Workspace'
+                }
                 className={`flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
-                  activeWorkflow === 'student'
+                  accountRole === 'student'
                     ? 'bg-[#0F294A] text-white shadow-sm'
-                    : 'bg-stone-100 text-stone-600 hover:text-stone-950'
+                    : 'bg-stone-100 text-stone-600 hover:bg-blue-50 hover:text-[#0F294A]'
                 }`}
               >
                 <GraduationCap className="h-4 w-4" />
                 <span>For Students</span>
+                {accountRole === 'professional' && <Lock className="h-3 w-3 text-stone-400" />}
               </button>
 
               <button
                 type="button"
-                onClick={() => setActiveWorkflow('professional')}
+                onClick={() => {
+                  if (accountRole === 'student') {
+                    handleSwitchRoleAccount();
+                  }
+                }}
+                title={
+                  accountRole === 'student'
+                    ? 'Sign out and login with a Professional account'
+                    : 'Active Professional Workspace'
+                }
                 className={`flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
-                  activeWorkflow === 'professional'
+                  accountRole === 'professional'
                     ? 'bg-[#C2410C] text-white shadow-sm'
-                    : 'bg-stone-100 text-stone-600 hover:text-stone-950'
+                    : 'bg-stone-100 text-stone-600 hover:bg-orange-50 hover:text-[#C2410C]'
                 }`}
               >
                 <Briefcase className="h-4 w-4" />
                 <span>For Professionals</span>
+                {accountRole === 'student' && <Lock className="h-3 w-3 text-stone-400" />}
               </button>
             </div>
 
-            {/* Visual Step Pipeline Pill */}
             <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-stone-600">
-              {activeWorkflow === 'student' ? (
+              {accountRole === 'student' ? (
                 <>
                   <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">1. Stream</span>
                   <span>→</span>
@@ -188,8 +207,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* WORKFLOW A: FOR STUDENTS (Browse by Engineering Stream) */}
-      {activeWorkflow === 'student' && (
+      {/* WORKFLOW A: FOR STUDENTS */}
+      {accountRole === 'student' && (
         <section className="animate-enter">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
             <div>
@@ -261,7 +280,6 @@ export default function HomePage() {
               }
             )}
 
-            {/* Smart Recommendation Engine Card */}
             <Link
               href="/recommendations"
               className="card-tactile group rounded-2xl border border-orange-200 bg-gradient-to-br from-[#0F294A] to-[#1A3F6E] p-6 text-white shadow-md flex flex-col justify-between"
@@ -285,8 +303,8 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* WORKFLOW B: FOR PROFESSIONALS (Browse by Job Field -> Learning Path -> ATS Resume Builder) */}
-      {activeWorkflow === 'professional' && (
+      {/* WORKFLOW B: FOR PROFESSIONALS */}
+      {accountRole === 'professional' && (
         <section className="animate-enter">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
             <div>
@@ -353,7 +371,6 @@ export default function HomePage() {
               </div>
             ))}
 
-            {/* Direct AI ATS Resume Builder Card */}
             <Link
               href="/resume"
               className="card-tactile group rounded-2xl border border-orange-200 bg-gradient-to-br from-[#0F294A] to-[#1A3F6E] p-6 text-white shadow-md flex flex-col justify-between"
