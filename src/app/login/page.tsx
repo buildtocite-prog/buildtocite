@@ -1,8 +1,7 @@
 ﻿'use client';
 
-import { Suspense, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { STREAM_META, StreamCode } from '@/data/projects';
 import {
@@ -10,35 +9,28 @@ import {
   Mail,
   Sparkles,
   ShieldCheck,
-  CheckCircle2,
-  ArrowLeft,
   GraduationCap,
   Briefcase,
   Upload,
 } from 'lucide-react';
 
-function LoginInner() {
+export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const nextParam = searchParams.get('next');
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [userType, setUserType] = useState<'student' | 'professional'>('student');
 
-  // Shared Name & Credentials
   const [firstName, setFirstName] = useState('');
   const [middleName, setMiddleName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Student Fields
   const [education, setEducation] = useState('B.E. / B.Tech');
   const [college, setCollege] = useState('');
   const [studyYear, setStudyYear] = useState('Final Year');
   const [stream, setStream] = useState<StreamCode>('ECE_EEE');
 
-  // Professional Fields
   const [designation, setDesignation] = useState('');
   const [experienceYears, setExperienceYears] = useState('2');
   const [resumeFile, setResumeFile] = useState<File | null>(null);
@@ -62,13 +54,12 @@ function LoginInner() {
       if (error) {
         setMessage({ type: 'error', text: error.message });
       } else {
-        router.push(nextParam || '/');
+        router.replace('/');
         router.refresh();
       }
       return;
     }
 
-    // Sign Up Flow (No verification code required when Confirm Email is disabled in Supabase)
     const fullName = [firstName.trim(), middleName.trim(), lastName.trim()]
       .filter(Boolean)
       .join(' ');
@@ -137,19 +128,17 @@ function LoginInner() {
     setLoading(false);
 
     if (data.session) {
-      // Route straight to Homepage (or intended target) with role workflow active
-      router.push(nextParam || '/');
+      router.replace('/');
       router.refresh();
     } else {
-      // Fallback if Confirm Email is still enabled in Supabase dashboard
       const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
       if (!signInErr) {
-        router.push(nextParam || '/');
+        router.replace('/');
         router.refresh();
       } else {
         setMessage({
           type: 'success',
-          text: 'Account created! Please sign in with your Email ID and Password.',
+          text: 'Account created! Please switch to Login and enter your Mail ID & Password.',
         });
         setMode('signin');
       }
@@ -158,17 +147,7 @@ function LoginInner() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-12 animate-enter">
-      <div className="mb-4">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-950 transition"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Homepage
-        </Link>
-      </div>
-
       <div className="grid overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-xl lg:grid-cols-12">
-        {/* Left Banner Showcase */}
         <div className="relative flex flex-col justify-between bg-[#08172E] p-7 sm:p-10 text-white lg:col-span-5 overflow-hidden">
           <img
             src="/images/login-banner.jpg"
@@ -203,7 +182,6 @@ function LoginInner() {
           </div>
         </div>
 
-        {/* Right Sign In / Sign Up Panel */}
         <div className="p-6 sm:p-9 lg:col-span-7 flex flex-col justify-center">
           <div className="flex items-center justify-between gap-3 mb-4">
             <img src="/images/logo.png" alt="BuildToCite" className="h-11 w-auto object-contain" />
@@ -240,7 +218,6 @@ function LoginInner() {
           <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
             {mode === 'signup' && (
               <>
-                {/* First, Middle (Optional), Last Name */}
                 <div className="grid gap-2.5 sm:grid-cols-3">
                   <div>
                     <label className="block text-[11px] font-bold text-stone-700 mb-1">
@@ -282,7 +259,6 @@ function LoginInner() {
                   </div>
                 </div>
 
-                {/* Role Switch: Student vs Professional */}
                 <div>
                   <label className="block text-[11px] font-bold text-stone-700 mb-1.5">
                     Select Your Profile Track <span className="text-red-500">*</span>
@@ -313,7 +289,6 @@ function LoginInner() {
                   </div>
                 </div>
 
-                {/* Conditional Student Fields */}
                 {userType === 'student' ? (
                   <div className="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-3.5 space-y-2.5">
                     <div className="grid gap-2.5 sm:grid-cols-2">
@@ -385,7 +360,6 @@ function LoginInner() {
                     </div>
                   </div>
                 ) : (
-                  /* Conditional Professional Fields */
                   <div className="rounded-2xl border border-orange-200/80 bg-orange-50/40 p-3.5 space-y-2.5">
                     <div className="grid gap-2.5 sm:grid-cols-3">
                       <div className="sm:col-span-2">
@@ -442,7 +416,6 @@ function LoginInner() {
               </>
             )}
 
-            {/* Mail ID & Password */}
             <div className="grid gap-2.5 sm:grid-cols-2">
               <div>
                 <label className="block text-[11px] font-bold text-stone-700 mb-1">
@@ -498,20 +471,12 @@ function LoginInner() {
               {loading
                 ? 'Setting up your workspace...'
                 : mode === 'signin'
-                ? 'Login to BuildToCite'
+                ? 'Login & Enter Homepage'
                 : 'Complete Sign Up & Enter Homepage'}
             </button>
           </form>
         </div>
       </div>
     </div>
-  );
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense fallback={<div className="mx-auto max-w-5xl px-4 py-16 text-center text-xs text-stone-500">Loading login portal...</div>}>
-      <LoginInner />
-    </Suspense>
   );
 }

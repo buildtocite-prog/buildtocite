@@ -2,6 +2,7 @@
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import LiveBlueprintBackground from '@/components/LiveBlueprintBackground';
+import AuthGate from '@/components/AuthGate';
 import './globals.css';
 
 const sans = Plus_Jakarta_Sans({
@@ -19,7 +20,7 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'BuildToCite — Engineering Blueprints & IEEE Publication Workbench',
   description:
-    '125 structured B.E. & B.Tech engineering projects across 5 streams, personalized recommendations, INR BOMs, and IEEE paper templates.',
+    '125 structured B.E. & B.Tech engineering projects across 5 streams, career roadmaps, INR BOMs, and AI IEEE paper/report/presentation studio.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -28,7 +29,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen flex flex-col font-sans text-stone-900 bg-[#FAF8F5]/75 antialiased selection:bg-[#0F294A] selection:text-white">
         <LiveBlueprintBackground />
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1">
+          <AuthGate>{children}</AuthGate>
+        </main>
         <footer className="border-t border-stone-200/90 bg-white/90 backdrop-blur-md py-8 mt-16">
           <div className="mx-auto flex max-w-6xl flex-col md:flex-row items-center justify-between gap-4 px-4 sm:px-6 text-xs text-stone-500">
             <div className="flex flex-col sm:flex-row items-center gap-2 text-center sm:text-left">

@@ -1,21 +1,20 @@
 ﻿'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [authorized, setAuthorized] = useState(false);
+  const [status, setStatus] = useState<'checking' | 'authed' | 'guest'>('checking');
 
   useEffect(() => {
     let active = true;
 
     async function checkSession() {
       if (!supabase) {
-        if (active) setAuthorized(true);
+        if (active) setStatus('authed');
         return;
       }
 
@@ -23,11 +22,15 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
       if (!active) return;
 
       if (data.session?.user) {
-        setAuthorized(true);
+        setStatus('authed');
+        if (pathname === '/login') {
+          router.replace('/');
+        }
       } else {
-        const qs = searchParams.toString();
-        const target = qs ? `${pathname}?${qs}` : pathname;
-        router.replace(`/login?next=${encodeURIComponent(target)}`);
+        setStatus('guest');
+        if (pathname !== '/login') {
+          router.replace('/login');
+        }
       }
     }
 
@@ -36,9 +39,15 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     const sub = supabase?.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       if (session?.user) {
-        setAuthorized(true);
+        setStatus('authed');
+        if (pathname === '/login') {
+          router.replace('/');
+        }
       } else {
-        router.replace('/login');
+        setStatus('guest');
+        if (pathname !== '/login') {
+          router.replace('/login');
+        }
       }
     });
 
@@ -46,17 +55,25 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
       active = false;
       sub?.data.subscription.unsubscribe();
     };
-  }, [pathname, searchParams, router]);
+  }, [pathname, router]);
 
-  if (!authorized) {
+  if (status === 'checking') {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-24 text-center">
+      <div className="min-h-[60vh] flex items-center justify-center px-4">
         <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 font-mono text-xs text-stone-600 shadow-2xs">
           <span className="h-2 w-2 rounded-full bg-[#C2410C] animate-pulse" />
-          Checking builder session...
+          Loading BuildToCite...
         </div>
       </div>
     );
+  }
+
+  if (status === 'guest' && pathname !== '/login') {
+    return null;
+  }
+
+  if (status === 'authed' && pathname === '/login') {
+    return null;
   }
 
   return <>{children}</>;
