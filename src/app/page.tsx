@@ -1,10 +1,22 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { STREAM_META, StreamCode, ALL_PROJECTS } from '@/data/projects';
-import { Search, ArrowRight, Sparkles, Compass, Cpu, FileCheck2, Layers } from 'lucide-react';
+import { CAREER_ROADMAPS } from '@/data/careers';
+import { supabase } from '@/lib/supabase';
+import {
+  Search,
+  ArrowRight,
+  Sparkles,
+  Compass,
+  GraduationCap,
+  Briefcase,
+  FileText,
+  Layers,
+  CheckCircle2,
+} from 'lucide-react';
 
 const STREAM_BANNERS: Record<StreamCode, string> = {
   CS_IT: '/images/stream-cs.jpg',
@@ -16,49 +28,84 @@ const STREAM_BANNERS: Record<StreamCode, string> = {
 
 export default function HomePage() {
   const [query, setQuery] = useState('');
+  const [activeWorkflow, setActiveWorkflow] = useState<'student' | 'professional'>('student');
+  const [userStream, setUserStream] = useState<string | null>(null);
+  const [userName, setUserName] = useState<string | null>(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    async function loadProfile() {
+      if (!supabase) return;
+      const { data } = await supabase.auth.getUser();
+      const user = data.user;
+      if (user) {
+        setIsLoggedIn(true);
+        const meta = user.user_metadata || {};
+        if (meta.full_name) setUserName(meta.full_name);
+        if (meta.role === 'professional') {
+          setActiveWorkflow('professional');
+        } else {
+          setActiveWorkflow('student');
+        }
+        if (meta.stream) setUserStream(meta.stream);
+      }
+    }
+    loadProfile();
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
-    router.push(trimmed ? `/projects?q=${encodeURIComponent(trimmed)}` : '/projects');
+    if (activeWorkflow === 'professional') {
+      router.push(trimmed ? `/careers?q=${encodeURIComponent(trimmed)}` : '/careers');
+    } else {
+      router.push(trimmed ? `/projects?q=${encodeURIComponent(trimmed)}` : '/projects');
+    }
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
       {/* Main Hero Banner Section */}
-      <section className="animate-enter relative overflow-hidden rounded-3xl border border-slate-800/80 bg-[#08172E] shadow-xl mb-14">
+      <section className="animate-enter relative overflow-hidden rounded-3xl border border-slate-800/80 bg-[#08172E] shadow-xl mb-10">
         <img
           src="/images/hero-banner.jpg"
-          alt="BuildToCite Engineering Workbench Banner"
+          alt="BuildToCite Engineering & Career Workbench Banner"
           className="absolute inset-0 h-full w-full object-cover object-right opacity-95"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#071428]/95 via-[#071428]/80 to-[#071428]/15" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#071428]/95 via-[#071428]/82 to-[#071428]/15" />
 
-        <div className="relative z-10 px-6 py-12 sm:px-12 sm:py-16 lg:w-7/12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/15 px-3.5 py-1.5 text-xs font-semibold text-orange-300 backdrop-blur-xs mb-5">
+        <div className="relative z-10 px-6 py-10 sm:px-12 sm:py-14 lg:w-7/12">
+          <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/15 px-3.5 py-1.5 text-xs font-semibold text-orange-300 backdrop-blur-xs mb-4">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>125 Verified Blueprints · 25 Projects per Stream</span>
+            <span>
+              {isLoggedIn && userName
+                ? `Welcome back, ${userName}`
+                : '125 Engineering Blueprints · 5 In-Demand Career Roadmaps'}
+            </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
-            Build Real Hardware &amp;{' '}
-            <span className="text-[#FF7A1A]">Publish with Confidence.</span>
+            Build Real Projects &amp;{' '}
+            <span className="text-[#FF7A1A]">Launch Your Career.</span>
           </h1>
 
-          <p className="mt-4 text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
-            Explore 125+ engineering blueprints across 5 streams with realistic INR Bills of
-            Materials, AI-verified 4-phase build trackers, and ready-to-cite IEEE LaTeX starters.
+          <p className="mt-3.5 text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
+            One unified workbench: Students build prototypes and auto-generate IEEE Papers, Reports &amp; Decks; Professionals master high-demand job roadmaps and ATS resumes.
           </p>
 
-          <form onSubmit={handleSearch} className="mt-7 flex flex-col sm:flex-row gap-2.5 max-w-xl">
+          <form onSubmit={handleSearch} className="mt-6 flex flex-col sm:flex-row gap-2.5 max-w-xl">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-3.5 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search 'ESP32-S3', 'STM32', 'RAG', 'Geopolymer'..."
+                placeholder={
+                  activeWorkflow === 'student'
+                    ? "Search projects: 'ESP32-S3', 'STM32', 'RAG', 'Geopolymer'..."
+                    : "Search job tracks: 'AI Engineer', 'Cybersecurity', 'EV', 'Cloud'..."
+                }
                 className="w-full rounded-2xl border border-white/15 bg-white/95 pl-11 pr-4 py-3 text-sm text-stone-900 placeholder-stone-400 shadow-sm focus:border-orange-400 focus:outline-none transition"
               />
             </div>
@@ -66,156 +113,273 @@ export default function HomePage() {
               type="submit"
               className="rounded-2xl bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] shadow-md transition cursor-pointer"
             >
-              Explore Projects
+              {activeWorkflow === 'student' ? 'Explore Projects' : 'Explore Job Paths'}
             </button>
           </form>
 
-          <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-semibold">
+          {!isLoggedIn && (
+            <div className="mt-5 flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-white hover:bg-white/20 backdrop-blur-xs transition"
+              >
+                Login / Sign Up (Student or Professional) →
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Dual-Track Workflow Selector Bar */}
+      <section className="animate-enter mb-10">
+        <div className="rounded-3xl border border-stone-200/90 bg-white p-4 sm:p-5 shadow-xs">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="grid grid-cols-2 gap-2 sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setActiveWorkflow('student')}
+                className={`flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                  activeWorkflow === 'student'
+                    ? 'bg-[#0F294A] text-white shadow-sm'
+                    : 'bg-stone-100 text-stone-600 hover:text-stone-950'
+                }`}
+              >
+                <GraduationCap className="h-4 w-4" />
+                <span>For Students</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveWorkflow('professional')}
+                className={`flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                  activeWorkflow === 'professional'
+                    ? 'bg-[#C2410C] text-white shadow-sm'
+                    : 'bg-stone-100 text-stone-600 hover:text-stone-950'
+                }`}
+              >
+                <Briefcase className="h-4 w-4" />
+                <span>For Professionals</span>
+              </button>
+            </div>
+
+            {/* Visual Step Pipeline Pill */}
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-stone-600">
+              {activeWorkflow === 'student' ? (
+                <>
+                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">1. Stream</span>
+                  <span>→</span>
+                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">2. Blueprint</span>
+                  <span>→</span>
+                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">3. 4-Phase Builder</span>
+                  <span>→</span>
+                  <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">4. AI Report, PPT &amp; Paper</span>
+                </>
+              ) : (
+                <>
+                  <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">1. Browse by Job</span>
+                  <span>→</span>
+                  <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">2. Career Learning Path</span>
+                  <span>→</span>
+                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">3. AI ATS Resume Builder</span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* WORKFLOW A: FOR STUDENTS (Browse by Engineering Stream) */}
+      {activeWorkflow === 'student' && (
+        <section className="animate-enter">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
+            <div>
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
+                Student Workflow · Step 1
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-1">
+                Browse by Engineering Stream
+              </h2>
+            </div>
             <Link
-              href="/recommendations"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-white hover:bg-white/20 backdrop-blur-xs transition"
+              href="/projects"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F294A] hover:underline"
             >
-              <Compass className="h-4 w-4 text-orange-300" /> Match Projects to Your Interests →
+              Open Full Project Explorer ({ALL_PROJECTS.length}) <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-            <span className="text-slate-300 font-mono">₹0 Software &amp; Lab Hardware Tracks</span>
           </div>
-        </div>
-      </section>
 
-      {/* Blueprint Anatomy Strip */}
-      <section className="animate-enter grid gap-4 sm:grid-cols-3 mb-14">
-        <div className="rounded-2xl border border-stone-200/90 bg-white p-5 flex gap-3.5 shadow-xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#0F294A]">
-            <Cpu className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-bold text-stone-950">Transparent INR BOM &amp; Stack</p>
-            <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-              Filter ₹0 pure-software builds or realistic lab hardware budgets in Indian Rupees.
-            </p>
-          </div>
-        </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {(Object.entries(STREAM_META) as [StreamCode, (typeof STREAM_META)[StreamCode]][]).map(
+              ([code, meta]) => {
+                const count = ALL_PROJECTS.filter((p) => p.stream === code).length;
+                const isUserStream = userStream === code;
 
-        <div className="rounded-2xl border border-stone-200/90 bg-white p-5 flex gap-3.5 shadow-xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
-            <Layers className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-bold text-stone-950">AI-Verified 4-Phase Tracker</p>
-            <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-              Run tailored prompts per phase and unlock milestones with your acquired results.
-            </p>
-          </div>
-        </div>
+                return (
+                  <Link
+                    key={code}
+                    href={`/projects?stream=${code}`}
+                    className={`card-tactile group overflow-hidden rounded-2xl border bg-white flex flex-col justify-between transition ${
+                      isUserStream
+                        ? 'border-[#C2410C] ring-2 ring-orange-500/20'
+                        : 'border-stone-200/90 hover:border-[#0F294A]'
+                    }`}
+                  >
+                    <div>
+                      <div className="relative h-40 w-full overflow-hidden bg-[#08172E]">
+                        <img
+                          src={STREAM_BANNERS[code]}
+                          alt={meta.label}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#08172E]/85 via-[#08172E]/20 to-transparent" />
+                        <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
+                          <span className="font-mono text-[11px] font-bold text-orange-300">
+                            {isUserStream ? '★ YOUR STREAM' : `STREAM ${meta.code}`}
+                          </span>
+                          <span className="rounded-full bg-white/15 backdrop-blur-xs px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+                            {count} Projects
+                          </span>
+                        </div>
+                      </div>
 
-        <div className="rounded-2xl border border-stone-200/90 bg-white p-5 flex gap-3.5 shadow-xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#C2410C]">
-            <FileCheck2 className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-bold text-stone-950">IEEE Paper Novelty &amp; Viva Prep</p>
-            <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-              Reviewer novelty framing, target conferences, and downloadable Overleaf .TEX starter.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 5 Engineering Streams Grid with Custom Banners */}
-      <section className="animate-enter" style={{ animationDelay: '90ms' }}>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
-          <div>
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-              5 Core Disciplines + Community
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-1">
-              Browse by Engineering Stream
-            </h2>
-          </div>
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F294A] hover:underline"
-          >
-            View All {ALL_PROJECTS.length} Projects <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {(Object.entries(STREAM_META) as [StreamCode, (typeof STREAM_META)[StreamCode]][]).map(
-            ([code, meta]) => {
-              const count = ALL_PROJECTS.filter((p) => p.stream === code).length;
-              return (
-                <Link
-                  key={code}
-                  href={`/projects?stream=${code}`}
-                  className="card-tactile group overflow-hidden rounded-2xl border border-stone-200/90 bg-white flex flex-col justify-between hover:border-[#0F294A]"
-                >
-                  <div>
-                    <div className="relative h-40 w-full overflow-hidden bg-[#08172E]">
-                      <img
-                        src={STREAM_BANNERS[code]}
-                        alt={meta.label}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#08172E]/85 via-[#08172E]/20 to-transparent" />
-                      <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-                        <span className="font-mono text-[11px] font-bold text-orange-300">
-                          STREAM {meta.code}
-                        </span>
-                        <span className="rounded-full bg-white/15 backdrop-blur-xs px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
-                          {count} Projects
-                        </span>
+                      <div className="p-5">
+                        <h3 className="text-lg font-extrabold text-stone-950 group-hover:text-[#0F294A] transition">
+                          {meta.label}
+                        </h3>
+                        <p className="mt-1.5 text-xs text-stone-500 leading-relaxed">{meta.desc}</p>
                       </div>
                     </div>
 
-                    <div className="p-5">
-                      <h3 className="text-lg font-extrabold text-stone-950 group-hover:text-[#0F294A] transition">
-                        {meta.label}
-                      </h3>
-                      <p className="mt-1.5 text-xs text-stone-500 leading-relaxed">{meta.desc}</p>
+                    <div className="px-5 pb-5">
+                      <div className="pt-3.5 border-t border-stone-100 inline-flex items-center gap-1.5 text-xs font-bold text-[#0F294A]">
+                        Explore stream{' '}
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                      </div>
                     </div>
-                  </div>
+                  </Link>
+                );
+              }
+            )}
 
-                  <div className="px-5 pb-5">
-                    <div className="pt-3.5 border-t border-stone-100 inline-flex items-center gap-1.5 text-xs font-bold text-[#0F294A]">
-                      Explore stream{' '}
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                    </div>
-                  </div>
-                </Link>
-              );
-            }
-          )}
-
-          {/* Recommendation Engine Card */}
-          <Link
-            href="/recommendations"
-            className="card-tactile group rounded-2xl border border-orange-200 bg-gradient-to-br from-[#0F294A] to-[#1A3F6E] p-6 text-white shadow-md flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-orange-300">
-                  SMART MATCHER
-                </span>
-                <Compass className="h-5 w-5 text-orange-300" />
+            {/* Smart Recommendation Engine Card */}
+            <Link
+              href="/recommendations"
+              className="card-tactile group rounded-2xl border border-orange-200 bg-gradient-to-br from-[#0F294A] to-[#1A3F6E] p-6 text-white shadow-md flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-orange-300">SMART MATCHER</span>
+                  <Compass className="h-5 w-5 text-orange-300" />
+                </div>
+                <h3 className="mt-5 text-xl font-extrabold text-white">Not sure what to build?</h3>
+                <p className="mt-2.5 text-xs text-slate-200 leading-relaxed">
+                  Filter by branch, INR budget, and tools to find your ideal capstone blueprint and auto-generate your IEEE paper &amp; presentation.
+                </p>
               </div>
-              <h3 className="mt-5 text-xl font-extrabold text-white">
-                Not sure what to build?
-              </h3>
-              <p className="mt-2.5 text-xs text-slate-200 leading-relaxed">
-                Pick your engineering branch, budget ceiling, and favorite tools to get ranked project
-                matches tailored to your interests.
-              </p>
+              <div className="mt-6 pt-4 border-t border-white/15 inline-flex items-center gap-1.5 text-xs font-bold text-orange-300">
+                Open Recommendation Engine{' '}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* WORKFLOW B: FOR PROFESSIONALS (Browse by Job Field -> Learning Path -> ATS Resume Builder) */}
+      {activeWorkflow === 'professional' && (
+        <section className="animate-enter">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
+            <div>
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
+                Professional Workflow · Step 1
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-1">
+                Browse by In-Demand Job Field
+              </h2>
             </div>
-            <div className="mt-6 pt-4 border-t border-white/15 inline-flex items-center gap-1.5 text-xs font-bold text-orange-300">
-              Open Recommendation Engine{' '}
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </div>
-          </Link>
-        </div>
-      </section>
+            <Link
+              href="/resume"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F294A] hover:underline"
+            >
+              Jump Directly to AI ATS Resume Builder <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {CAREER_ROADMAPS.map((track) => (
+              <div
+                key={track.id}
+                className="card-tactile rounded-2xl border border-stone-200/90 bg-white p-6 flex flex-col justify-between hover:border-[#C2410C]"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-mono text-xs font-bold text-[#C2410C]">
+                      {track.trackCode}
+                    </span>
+                    <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                      Free Upskilling
+                    </span>
+                  </div>
+
+                  <h3 className="text-lg font-extrabold text-stone-950">{track.title}</h3>
+                  <p className="mt-2 text-xs text-stone-600 leading-relaxed">{track.tagline}</p>
+
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {track.roles.slice(0, 3).map((r) => (
+                      <span
+                        key={r}
+                        className="rounded-md border border-stone-200 bg-[#FAF8F5] px-2 py-0.5 text-[11px] font-semibold text-stone-800"
+                      >
+                        {r}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-2 text-xs font-bold">
+                  <Link
+                    href={`/careers?track=${track.id}`}
+                    className="inline-flex items-center gap-1 text-[#0F294A] hover:underline"
+                  >
+                    <Layers className="h-3.5 w-3.5" /> Learning Path
+                  </Link>
+                  <Link
+                    href={`/resume?track=${track.id}`}
+                    className="inline-flex items-center gap-1 text-[#C2410C] hover:underline"
+                  >
+                    <FileText className="h-3.5 w-3.5" /> ATS Resume →
+                  </Link>
+                </div>
+              </div>
+            ))}
+
+            {/* Direct AI ATS Resume Builder Card */}
+            <Link
+              href="/resume"
+              className="card-tactile group rounded-2xl border border-orange-200 bg-gradient-to-br from-[#0F294A] to-[#1A3F6E] p-6 text-white shadow-md flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-orange-300">
+                    INBUILT AI RESUME STUDIO
+                  </span>
+                  <CheckCircle2 className="h-5 w-5 text-orange-300" />
+                </div>
+                <h3 className="mt-5 text-xl font-extrabold text-white">
+                  AI ATS Resume &amp; LaTeX Builder
+                </h3>
+                <p className="mt-2.5 text-xs text-slate-200 leading-relaxed">
+                  Auto-hydrates your uploaded resume, designation, and experience—scoring keyword match and exporting an Overleaf-ready .TEX file.
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-white/15 inline-flex items-center gap-1.5 text-xs font-bold text-orange-300">
+                Open ATS Resume Builder{' '}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
-
-

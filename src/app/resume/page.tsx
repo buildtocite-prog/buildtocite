@@ -88,7 +88,15 @@ function ResumeBuilderInner() {
       if (!user) return;
 
       if (user.email) setEmail(user.email);
-      if (user.user_metadata?.full_name) setFullName(user.user_metadata.full_name);
+      const meta = user.user_metadata || {};
+      if (meta.full_name) setFullName(meta.full_name);
+      if (meta.designation) {
+        setRoleHeadline(
+          meta.experience_years
+            ? `${meta.designation} (${meta.experience_years} Yrs Experience)`
+            : meta.designation
+        );
+      }
 
       const { data: savedRows } = await supabase
         .from('saved_projects')
@@ -642,3 +650,4 @@ export default function ResumePage() {
     </Suspense>
   );
 }
+
