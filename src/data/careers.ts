@@ -28,6 +28,7 @@ export interface CareerRoadmap {
   atsKeywords: string[];
   stages: RoadmapStage[];
   freeCourses: CareerResource[];
+  freeResources: CareerResource[];
 }
 
 interface RoleSeed {
@@ -365,6 +366,14 @@ export const CAREER_ROADMAPS: CareerRoadmap[] = ROLE_SEEDS.map((r, idx) => ({
       deliverable: `ATS-scored resume targeting ${r.roles[0]} roles with quantified impact bullets.`,
     },
   ],
+  freeResources: [
+    {
+      title: r.courseTitle,
+      provider: r.courseProvider,
+      url: r.courseUrl,
+      isFree: true,
+    },
+  ],
   freeCourses: [
     {
       title: r.courseTitle,
@@ -374,3 +383,4 @@ export const CAREER_ROADMAPS: CareerRoadmap[] = ROLE_SEEDS.map((r, idx) => ({
     },
   ],
 }));
+

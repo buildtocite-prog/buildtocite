@@ -44,7 +44,7 @@ export interface ProjectBlueprint {
   stream: StreamCode;
   branches: string[];
   tags: string[];
-  difficulty: 'foundational' | 'intermediate' | 'capstone';
+  difficulty: 'foundational' | 'intermediate' | 'capstone' | 'research_grade';
   costInr: number;
   weeks: number;
   problemStatement: string;
@@ -584,3 +584,4 @@ function buildProject(stream: StreamCode, index: number, t: SeedSpec['topics'][n
 export const ALL_PROJECTS: ProjectBlueprint[] = STREAM_SEEDS.flatMap((seed) =>
   seed.topics.map((topic, idx) => buildProject(seed.stream, idx, topic))
 );
+
