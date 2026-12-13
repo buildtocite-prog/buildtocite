@@ -45,7 +45,7 @@ function ExplorerInner() {
   const [newSubtitle, setNewSubtitle] = useState('');
   const [newAuthor, setNewAuthor] = useState('');
   const [newRole, setNewRole] = useState('');
-  const [newStream, setNewStream] = useState<StreamCode>('ECE_EEE');
+  const [newStream, setNewStream] = useState<StreamCode>('ECE');
   const [newStack, setNewStack] = useState('');
   const [newNovelty, setNewNovelty] = useState('');
   const [newCost, setNewCost] = useState<number>(2500);
@@ -546,3 +546,4 @@ export default function ProjectsPage() {
     </Suspense>
   );
 }
+

@@ -1,365 +1,376 @@
-﻿export interface FreeResource {
+﻿export type CareerCategory = 'tech_digital' | 'core_industrial';
+
+export interface CareerResource {
   title: string;
   provider: string;
-  cost: string;
   url: string;
+  isFree: boolean;
+}
+
+export interface RoadmapStage {
+  stage: string;
+  duration: string;
   focus: string;
+  skills: string[];
+  deliverable: string;
 }
 
 export interface CareerRoadmap {
   id: string;
   trackCode: string;
+  category: CareerCategory;
   title: string;
   tagline: string;
+  salaryRangeInr: string;
+  demandGrowth: string;
   roles: string[];
-  whyGrowing: string;
   coreSkills: string[];
-  matchedStream: string;
-  matchedStreamLabel: string;
-  sampleKeywords: string[];
-  stages: {
-    step: string;
-    duration: string;
-    title: string;
-    deliverable: string;
-  }[];
-  freeResources: FreeResource[];
+  atsKeywords: string[];
+  stages: RoadmapStage[];
+  freeCourses: CareerResource[];
 }
 
-export const CAREER_ROADMAPS: CareerRoadmap[] = [
+interface RoleSeed {
+  id: string;
+  category: CareerCategory;
+  title: string;
+  tagline: string;
+  salary: string;
+  growth: string;
+  roles: string[];
+  skills: string[];
+  keywords: string[];
+  courseTitle: string;
+  courseProvider: string;
+  courseUrl: string;
+}
+
+const ROLE_SEEDS: RoleSeed[] = [
+  // 1–10: Tech, Data & Digital Engineering
   {
-    id: 'ai-ml-data',
-    trackCode: 'TRACK 01',
-    title: 'AI, Machine Learning & Agentic Data Systems',
-    tagline: 'Move from notebook tutorials to production RAG pipelines, Edge-AI models, and autonomous workflows.',
-    roles: [
-      'AI / Machine Learning Engineer',
-      'Agentic AI & LLM Developer',
-      'Data Scientist',
-      'Data & BI Analyst',
-    ],
-    whyGrowing:
-      'Enterprises across India and global markets are automating workflows with multi-agent LLM systems, retrieval-augmented generation (RAG), and predictive telemetry.',
-    coreSkills: ['Python', 'SQL', 'PyTorch / TensorFlow', 'LLMs & RAG', 'Vector DBs', 'Docker & Cloud Deployment'],
-    matchedStream: 'CS_IT',
-    matchedStreamLabel: 'CS & IT Blueprints',
-    sampleKeywords: ['Python', 'RAG', 'LLM', 'TensorFlow', 'SQL', 'Quantization', 'Classification', 'Transformer'],
-    stages: [
-      {
-        step: 'Stage 01',
-        duration: 'Weeks 1–3',
-        title: 'Foundations: Python, SQL & Classical ML',
-        deliverable: 'Clean exploratory data pipeline with SQL aggregations and baseline Scikit-Learn evaluation.',
-      },
-      {
-        step: 'Stage 02',
-        duration: 'Weeks 4–7',
-        title: 'Deep Learning, Embeddings & RAG Architecture',
-        deliverable: 'Build a hybrid BM25 + dense vector retrieval pipeline with hallucination guardrails.',
-      },
-      {
-        step: 'Stage 03',
-        duration: 'Weeks 8–11',
-        title: 'Proof-of-Work: BuildToCite Capstone + Benchmark',
-        deliverable: 'Complete a BuildToCite AI/ML blueprint with ablation tables and an IEEE paper draft.',
-      },
-      {
-        step: 'Stage 04',
-        duration: 'Weeks 12–14',
-        title: 'API Packaging, Containerization & ATS Resume',
-        deliverable: 'Deploy FastAPI inference endpoint in Docker and publish quantified latency/accuracy metrics.',
-      },
-    ],
-    freeResources: [
-      {
-        title: 'Practical Deep Learning & LLM Course',
-        provider: 'Hugging Face Learn',
-        cost: '100% Free',
-        url: 'https://huggingface.co/learn',
-        focus: 'Transformers, Agents, Fine-tuning & RAG',
-      },
-      {
-        title: 'Intro to Machine Learning, SQL & GenAI',
-        provider: 'Kaggle Learn',
-        cost: 'Free + Certificates',
-        url: 'https://www.kaggle.com/learn',
-        focus: 'Hands-on Python, Pandas, Feature Engineering',
-      },
-      {
-        title: 'NPTEL Data Science & Deep Learning Tracks',
-        provider: 'NPTEL / SWAYAM (IIT Madras)',
-        cost: 'Free Audit',
-        url: 'https://nptel.ac.in',
-        focus: 'Mathematical foundations & academic credit',
-      },
-    ],
+    id: 'ai-ml-engineer',
+    category: 'tech_digital',
+    title: 'AI / Machine Learning Engineer',
+    tagline: 'Builds and deploys machine learning, LLM, and agentic AI models across tech, fintech, and enterprise products.',
+    salary: '₹8 LPA – ₹36 LPA',
+    growth: '+42% YoY Demand',
+    roles: ['AI / ML Engineer', 'LLM & Agentic AI Engineer', 'Applied Scientist'],
+    skills: ['PyTorch', 'Transformers / LoRA', 'GraphRAG', 'vLLM / ONNX', 'FastAPI', 'Docker'],
+    keywords: ['PyTorch', 'LLM Fine-Tuning', 'RAG Architecture', 'Model Quantization', 'MLOps', 'REST API Deployment'],
+    courseTitle: 'Machine Learning & Deep Learning Specialization',
+    courseProvider: 'DeepLearning.AI / Hugging Face NLP Course',
+    courseUrl: 'https://huggingface.co/learn/nlp-course',
   },
   {
-    id: 'cloud-cybersecurity',
-    trackCode: 'TRACK 02',
-    title: 'Cloud Computing, DevOps & Cybersecurity',
-    tagline: 'Architect resilient cloud-native clusters, zero-trust networks, and automated threat detection.',
-    roles: [
-      'Cloud Solutions Architect',
-      'DevOps / Platform Engineer',
-      'Cybersecurity / SOC Analyst',
-      'Network Security Engineer',
-    ],
-    whyGrowing:
-      'Rapid cloud migration, Kubernetes adoption, and rising enterprise cyber threats make infrastructure security and automated CI/CD critical priorities.',
-    coreSkills: ['Linux Administration', 'AWS / Azure / GCP', 'Docker & Kubernetes', 'Cisco Routing & VLANs', 'SIEM & Incident Response', 'Zero-Trust IAM'],
-    matchedStream: 'CS_IT',
-    matchedStreamLabel: 'CS & IT + Networking Blueprints',
-    sampleKeywords: ['Kubernetes', 'Docker', 'Zero-Trust', 'Security', 'Cloud', 'Network', 'Intrusion', 'Linux'],
-    stages: [
-      {
-        step: 'Stage 01',
-        duration: 'Weeks 1–3',
-        title: 'Linux Internals, Networking & Packet Analysis',
-        deliverable: 'Configure VLANs, OSPF routing, ACL firewalls, and Wireshark packet inspection labs.',
-      },
-      {
-        step: 'Stage 02',
-        duration: 'Weeks 4–7',
-        title: 'Containers, Kubernetes & Infrastructure-as-Code',
-        deliverable: 'Deploy multi-service workloads on Docker/Kubernetes with automated CI/CD pipelines.',
-      },
-      {
-        step: 'Stage 03',
-        duration: 'Weeks 8–11',
-        title: 'Proof-of-Work: Security / Cloud Blueprint',
-        deliverable: 'Implement an intrusion detection, zero-trust, or cloud telemetry blueprint from BuildToCite.',
-      },
-      {
-        step: 'Stage 04',
-        duration: 'Weeks 12–14',
-        title: 'Threat Modeling & Cloud Certification Prep',
-        deliverable: 'Document incident-response runbooks and complete free Linux Foundation & Cisco badges.',
-      },
-    ],
-    freeResources: [
-      {
-        title: 'Introduction to Linux (LFS101) & Kubernetes (LFS158)',
-        provider: 'The Linux Foundation',
-        cost: 'Free + Verified Badge',
-        url: 'https://training.linuxfoundation.org/resources/?_sft_content_type=free-course',
-        focus: 'Enterprise Linux CLI, Containers & K8s',
-      },
-      {
-        title: 'Networking Essentials & Cybersecurity Pathway',
-        provider: 'Cisco Networking Academy',
-        cost: 'Free + Digital Badges',
-        url: 'https://www.netacad.com',
-        focus: 'Routing, Switching, Packet Tracer & Cyber Defense',
-      },
-      {
-        title: 'AWS Educate Cloud Foundations & Security',
-        provider: 'Amazon Web Services',
-        cost: 'Free Cloud Labs',
-        url: 'https://aws.amazon.com/education/awseducate/',
-        focus: 'IAM, VPC, EC2, S3 & Serverless',
-      },
-    ],
+    id: 'data-scientist',
+    category: 'tech_digital',
+    title: 'Data Scientist',
+    tagline: 'Analyzes complex datasets and builds predictive, causal, and statistical models to guide business decisions.',
+    salary: '₹7.5 LPA – ₹30 LPA',
+    growth: '+34% YoY Demand',
+    roles: ['Data Scientist', 'Quantitative Analyst', 'Decision Scientist'],
+    skills: ['Python', 'SQL', 'Scikit-Learn / XGBoost', 'Causal Inference', 'A/B Testing', 'SHAP'],
+    keywords: ['Predictive Modeling', 'Hypothesis Testing', 'Feature Engineering', 'XGBoost', 'Bayesian Statistics', 'SQL Analytics'],
+    courseTitle: 'Foundations of Data Science & Statistical Learning',
+    courseProvider: 'Kaggle Learn & Stanford Online',
+    courseUrl: 'https://www.kaggle.com/learn',
   },
   {
-    id: 'healthcare-healthtech',
-    trackCode: 'TRACK 03',
-    title: 'Healthcare, Biomedical & Telemedicine Tech',
-    tagline: 'Bridge clinical care and engineering with wearable diagnostics, medical imaging AI, and hospital analytics.',
-    roles: [
-      'Health-Tech & Biomedical Engineer',
-      'Clinical Data & Telemedicine Analyst',
-      'Medical IoT Firmware Developer',
-      'Healthcare Operations & Informatics Specialist',
-    ],
-    whyGrowing:
-      'Aging populations, preventive wellness tracking, and India’s digital health mission are accelerating demand for clinical telemetry and diagnostic tech.',
-    coreSkills: ['Biomedical Signal Processing (ECG/PPG)', 'Wearable Sensors & Microfluidics', 'Medical Image Segmentation', 'HL7/FHIR Health Data', 'HIPAA / Data Privacy'],
-    matchedStream: 'CHEM_BIO_TEXTILE',
-    matchedStreamLabel: 'Bio, Chem & Medical Blueprints',
-    sampleKeywords: ['Biomedical', 'Microfluidics', 'Wearable', 'Diagnostic', 'Biosensor', 'Health', 'ECG', 'Medical'],
-    stages: [
-      {
-        step: 'Stage 01',
-        duration: 'Weeks 1–3',
-        title: 'Physiological Signals & Clinical Workflows',
-        deliverable: 'Acquire and filter clean ECG/PPG or biosensor waveforms with noise-rejection metrics.',
-      },
-      {
-        step: 'Stage 02',
-        duration: 'Weeks 4–7',
-        title: 'Diagnostic Classification & Telemetry Dashboard',
-        deliverable: 'Build a real-time vitals anomaly detector or microfluidic assay readout prototype.',
-      },
-      {
-        step: 'Stage 03',
-        duration: 'Weeks 8–11',
-        title: 'Proof-of-Work: BuildToCite Bio/Health Blueprint',
-        deliverable: 'Validate sensitivity, specificity, and latency across benchmark datasets or lab trials.',
-      },
-      {
-        step: 'Stage 04',
-        duration: 'Weeks 12–14',
-        title: 'Clinical Safety Framing & IEEE EMBC Draft',
-        deliverable: 'Prepare regulatory/ethics summary and IEEE-formatted experimental report.',
-      },
-    ],
-    freeResources: [
-      {
-        title: 'Signal Processing & Machine Learning Onramps',
-        provider: 'MathWorks Training',
-        cost: 'Free + Certificate',
-        url: 'https://matlabacademy.mathworks.com',
-        focus: 'Biomedical filtering, FFT & feature extraction',
-      },
-      {
-        title: 'Digital Health & Telemedicine Fundamentals',
-        provider: 'WHO / OpenWHO',
-        cost: 'Free + Certificate',
-        url: 'https://openwho.org',
-        focus: 'Global health systems, clinical informatics & triage',
-      },
-      {
-        title: 'NPTEL Biomedical Signal & Instrumentation Courses',
-        provider: 'NPTEL / SWAYAM',
-        cost: 'Free Audit',
-        url: 'https://nptel.ac.in',
-        focus: 'Medical devices, biosensors & imaging',
-      },
-    ],
+    id: 'data-engineer',
+    category: 'tech_digital',
+    title: 'Data Engineer',
+    tagline: 'Designs high-throughput data pipelines, lakehouses, and streaming warehouses for analytics and AI.',
+    salary: '₹7 LPA – ₹28 LPA',
+    growth: '+36% YoY Demand',
+    roles: ['Data Engineer', 'Analytics Engineer', 'Big Data Architect'],
+    skills: ['Apache Spark', 'Kafka', 'Airflow / dbt', 'Snowflake / ClickHouse', 'Python', 'SQL'],
+    keywords: ['ETL / ELT Pipelines', 'Apache Spark', 'Apache Kafka', 'Data Warehousing', 'dbt', 'Data Modeling'],
+    courseTitle: 'Data Engineering Zoomcamp (Spark, Kafka, dbt)',
+    courseProvider: 'DataTalks.Club (Open Source)',
+    courseUrl: 'https://github.com/DataTalksClub/data-engineering-zoomcamp',
   },
   {
-    id: 'renewable-manufacturing',
-    trackCode: 'TRACK 04',
-    title: 'Renewable Energy, EV & Smart Manufacturing',
-    tagline: 'Engineer solar/wind microgrids, EV powertrains, predictive maintenance, and Industry 4.0 robotics.',
-    roles: [
-      'Renewable Energy / Microgrid Engineer',
-      'Embedded & EV Powertrain Engineer',
-      'Robotics & Industrial Automation Engineer',
-      'Supply Chain & Smart Manufacturing Analyst',
-    ],
-    whyGrowing:
-      'Clean-energy grid expansion, EV adoption, and PLI-backed smart manufacturing hubs across India require engineers fluent in both hardware and telemetry.',
-    coreSkills: ['Embedded C / STM32 / ESP32', 'MPPT Solar & BMS Control', 'FOC Motor Control & CAN Bus', 'MATLAB / Simulink', 'Predictive Maintenance & IIoT'],
-    matchedStream: 'ECE_EEE',
-    matchedStreamLabel: 'ECE/EEE & Mech/Aero Blueprints',
-    sampleKeywords: ['ESP32', 'STM32', 'Solar', 'MPPT', 'Battery', 'EV', 'Motor', 'Robotics', 'Grid'],
-    stages: [
-      {
-        step: 'Stage 01',
-        duration: 'Weeks 1–3',
-        title: 'Embedded Firmware, Protocols & Power Electronics',
-        deliverable: 'Implement deterministic UART/SPI/CAN drivers and closed-loop PID/MPPT simulation.',
-      },
-      {
-        step: 'Stage 02',
-        duration: 'Weeks 4–7',
-        title: 'Hardware-in-the-Loop & Edge Telemetry',
-        deliverable: 'Log real-time voltage, current, vibration, or kinematic telemetry from physical sensors.',
-      },
-      {
-        step: 'Stage 03',
-        duration: 'Weeks 8–11',
-        title: 'Proof-of-Work: BuildToCite ECE/Mech Capstone',
-        deliverable: 'Complete a physical or Simulink hardware benchmark (efficiency %, latency ms, RMSE).',
-      },
-      {
-        step: 'Stage 04',
-        duration: 'Weeks 12–14',
-        title: 'BOM Cost Optimization & Core Engineering Resume',
-        deliverable: 'Document INR bill of materials, PCB/wiring architecture, and quantified test results.',
-      },
-    ],
-    freeResources: [
-      {
-        title: 'Simulink, Power Electronics & Control Design Onramps',
-        provider: 'MathWorks Training',
-        cost: 'Free + Certificate',
-        url: 'https://matlabacademy.mathworks.com',
-        focus: 'EV battery modeling, MPPT & motor control',
-      },
-      {
-        title: '5G Primer & Wireless Edge Connectivity',
-        provider: 'Qualcomm Academy',
-        cost: 'Free + Certificate',
-        url: 'https://academy.qualcomm.com',
-        focus: 'Industrial IoT connectivity & cellular edge',
-      },
-      {
-        title: 'NPTEL Electric Vehicles & Renewable Energy Systems',
-        provider: 'NPTEL / SWAYAM (IITs)',
-        cost: 'Free Audit',
-        url: 'https://nptel.ac.in',
-        focus: 'Grid integration, BMS & industrial automation',
-      },
-    ],
+    id: 'software-engineer',
+    category: 'tech_digital',
+    title: 'Software Engineer (Full Stack / Backend / Frontend)',
+    tagline: 'Develops and maintains scalable web applications, distributed APIs, and responsive user-facing software.',
+    salary: '₹6 LPA – ₹32 LPA',
+    growth: 'Core High-Volume Hiring',
+    roles: ['Full Stack Engineer', 'Backend Systems Engineer', 'Frontend Engineer'],
+    skills: ['TypeScript', 'React / Next.js', 'Node.js / Go / Java', 'PostgreSQL', 'Redis', 'Docker'],
+    keywords: ['REST & GraphQL APIs', 'System Design', 'PostgreSQL Optimization', 'Next.js', 'Microservices', 'Unit & Integration Testing'],
+    courseTitle: 'Full Stack Open — Modern Web & TypeScript Engineering',
+    courseProvider: 'University of Helsinki',
+    courseUrl: 'https://fullstackopen.com/en/',
   },
   {
-    id: 'product-software-growth',
-    trackCode: 'TRACK 05',
-    title: 'Product Software Engineering & AI-Driven Growth',
-    tagline: 'Ship full-stack AI web applications, SaaS platforms, and data-backed digital growth engines.',
-    roles: [
-      'Full-Stack / Product Software Engineer',
-      'AI-Integrated Web & App Developer',
-      'Performance & Growth Marketing Analyst',
-      'Technical Product Analyst',
-    ],
-    whyGrowing:
-      'Startups and global product teams prioritize builders who can ship end-to-end TypeScript/Next.js apps with AI copilots and measure funnel conversion.',
-    coreSkills: ['TypeScript & Next.js / React', 'PostgreSQL & Supabase', 'REST/GraphQL APIs', 'Technical SEO & Analytics', 'A/B Funnel Experimentation'],
-    matchedStream: 'CS_IT',
-    matchedStreamLabel: 'CS & IT Product Blueprints',
-    sampleKeywords: ['Web', 'Full-Stack', 'Database', 'API', 'Recommendation', 'Analytics', 'Distributed'],
-    stages: [
-      {
-        step: 'Stage 01',
-        duration: 'Weeks 1–3',
-        title: 'Modern Full-Stack Architecture & SQL Modeling',
-        deliverable: 'Build a responsive Next.js + PostgreSQL app with authentication and row-level security.',
-      },
-      {
-        step: 'Stage 02',
-        duration: 'Weeks 4–7',
-        title: 'AI Feature Integration & Search/Recommendation',
-        deliverable: 'Add semantic search, personalization ranking, or automated content workflows.',
-      },
-      {
-        step: 'Stage 03',
-        duration: 'Weeks 8–11',
-        title: 'Production Deployment, SEO & Core Web Vitals',
-        deliverable: 'Deploy live on Vercel with structured metadata, sitemaps, and sub-second page loads.',
-      },
-      {
-        step: 'Stage 04',
-        duration: 'Weeks 12–14',
-        title: 'Conversion Analytics & Portfolio Case Study',
-        deliverable: 'Instrument user funnel metrics and publish live demo URLs on your ATS resume.',
-      },
-    ],
-    freeResources: [
-      {
-        title: 'Full Stack Open (React, Node, GraphQL, TypeScript)',
-        provider: 'University of Helsinki',
-        cost: 'Free + University Certificate',
-        url: 'https://fullstackopen.com/en/',
-        focus: 'Production full-stack engineering & testing',
-      },
-      {
-        title: 'Google Digital Marketing & Analytics Academy',
-        provider: 'Google Skillshop',
-        cost: 'Free + Certificates',
-        url: 'https://skillshop.withgoogle.com',
-        focus: 'GA4, Search Ads, attribution & conversion CRO',
-      },
-      {
-        title: 'Next.js App Router & PostgreSQL Foundations',
-        provider: 'Vercel Learn',
-        cost: '100% Free',
-        url: 'https://nextjs.org/learn',
-        focus: 'SSR, caching, auth & full-stack deployment',
-      },
-    ],
+    id: 'software-architect',
+    category: 'tech_digital',
+    title: 'Software Architect',
+    tagline: 'Designs large-scale distributed system architecture, high availability, and security across engineering teams.',
+    salary: '₹22 LPA – ₹55 LPA',
+    growth: 'Senior Leadership Track',
+    roles: ['Principal Software Architect', 'Solutions Architect', 'Staff Distributed Systems Engineer'],
+    skills: ['Distributed Consensus', 'Event-Driven Architecture', 'Domain-Driven Design', 'High Availability', 'Zero-Trust'],
+    keywords: ['Distributed Systems', 'Event Sourcing', 'Multi-Region Failover', 'API Governance', 'System Reliability', 'Technical Roadmap'],
+    courseTitle: 'Distributed Systems & Architecture Lectures',
+    courseProvider: 'MIT 6.5840 OpenCourseWare',
+    courseUrl: 'https://pdos.csail.mit.edu/6.824/',
+  },
+  {
+    id: 'cloud-engineer',
+    category: 'tech_digital',
+    title: 'Cloud Engineer / Cloud Architect',
+    tagline: 'Manages multi-region cloud infrastructure, Kubernetes scalability, and IaC deployments on AWS, Azure, or GCP.',
+    salary: '₹7.5 LPA – ₹32 LPA',
+    growth: '+33% YoY Demand',
+    roles: ['Cloud Infrastructure Engineer', 'Cloud Solutions Architect', 'Platform Engineer'],
+    skills: ['AWS / Azure / GCP', 'Terraform', 'Kubernetes (EKS/GKE)', 'IAM & VPC Networking', 'FinOps'],
+    keywords: ['Terraform IaC', 'Kubernetes Cluster Management', 'AWS VPC & IAM', 'Cloud Security', 'Cost Optimization', 'Multi-Region HA'],
+    courseTitle: 'AWS Cloud Practitioner & Solutions Architect Essentials',
+    courseProvider: 'AWS Skill Builder (Free Tier)',
+    courseUrl: 'https://explore.skillbuilder.aws/',
+  },
+  {
+    id: 'devops-engineer',
+    category: 'tech_digital',
+    title: 'DevOps Engineer',
+    tagline: 'Automates CI/CD pipelines, GitOps releases, container orchestration, and observability to accelerate delivery.',
+    salary: '₹7 LPA – ₹28 LPA',
+    growth: '+31% YoY Demand',
+    roles: ['DevOps Engineer', 'Site Reliability Engineer (SRE)', 'Release Automation Engineer'],
+    skills: ['Linux', 'Docker & Kubernetes', 'GitHub Actions / Jenkins', 'ArgoCD', 'Prometheus & Grafana', 'Ansible'],
+    keywords: ['CI/CD Automation', 'GitOps', 'Kubernetes', 'OpenTelemetry', 'Infrastructure as Code', 'Incident Response & SRE'],
+    courseTitle: 'Introduction to Linux & Kubernetes Fundamentals (LFS101/LFS158)',
+    courseProvider: 'The Linux Foundation Training',
+    courseUrl: 'https://training.linuxfoundation.org/resources/',
+  },
+  {
+    id: 'cybersecurity-engineer',
+    category: 'tech_digital',
+    title: 'Cybersecurity Engineer',
+    tagline: 'Protects networks, cloud workloads, and applications from breaches, zero-days, and identity threats.',
+    salary: '₹7 LPA – ₹30 LPA',
+    growth: '+38% YoY Demand',
+    roles: ['Application Security Engineer', 'Cloud Security Engineer', 'SOC / Threat Analyst'],
+    skills: ['OWASP Top 10', 'Burp Suite', 'SIEM / Wazuh', 'Zero-Trust IAM', 'Network Forensics', 'DevSecOps'],
+    keywords: ['Vulnerability Assessment', 'Penetration Testing', 'SIEM & Incident Response', 'Zero-Trust Architecture', 'MITRE ATT&CK', 'ISO 27001'],
+    courseTitle: 'Cisco Ethical Hacker & Cybersecurity Defense Path',
+    courseProvider: 'Cisco Networking Academy',
+    courseUrl: 'https://www.netacad.com/',
+  },
+  {
+    id: 'blockchain-engineer',
+    category: 'tech_digital',
+    title: 'Blockchain Engineer',
+    tagline: 'Builds audited smart contracts, zero-knowledge protocols, and secure distributed ledger infrastructure.',
+    salary: '₹8 LPA – ₹34 LPA',
+    growth: 'Specialized Web3 & FinTech',
+    roles: ['Smart Contract Engineer', 'Protocol & ZK Engineer', 'Web3 Security Auditor'],
+    skills: ['Solidity', 'Rust', 'Foundry / Hardhat', 'ZK-SNARKs (Circom)', 'EVM Security', 'IPFS'],
+    keywords: ['Solidity Smart Contracts', 'Foundry Testing', 'Gas Optimization', 'Zero-Knowledge Proofs', 'Cryptographic Signatures', 'DeFi Security'],
+    courseTitle: 'Cyfrin Updraft — Smart Contract & Security Auditing',
+    courseProvider: 'Cyfrin Updraft (Free)',
+    courseUrl: 'https://updraft.cyfrin.io/',
+  },
+  {
+    id: 'hardware-vlsi-engineer',
+    category: 'tech_digital',
+    title: 'Hardware / VLSI Engineer',
+    tagline: 'Designs digital ASICs, RTL IP blocks, PCB hardware, and real-time embedded firmware for semiconductor firms.',
+    salary: '₹8 LPA – ₹35 LPA',
+    growth: '+39% India Semiconductor Boom',
+    roles: ['RTL Design & Verification Engineer', 'Embedded Firmware Engineer', 'PCB & Hardware Engineer'],
+    skills: ['SystemVerilog / UVM', 'Embedded C / RTOS', 'STM32 / RISC-V', 'AXI4 / PCIe / CAN', 'KiCad / Vivado'],
+    keywords: ['RTL Design', 'SystemVerilog UVM', 'Static Timing Analysis', 'Embedded C Firmware', 'FreeRTOS', 'High-Speed PCB Design'],
+    courseTitle: 'RISC-V & Open-Source VLSI Physical Design (OpenLane)',
+    courseProvider: 'NPTEL & RISC-V International',
+    courseUrl: 'https://nptel.ac.in/',
+  },
+
+  // 11–20: Core, Energy & Industrial Engineering
+  {
+    id: 'petroleum-engineer',
+    category: 'core_industrial',
+    title: 'Petroleum Engineer',
+    tagline: 'Plans and optimizes upstream oil and gas exploration, directional drilling, and reservoir production.',
+    salary: '₹8 LPA – ₹32 LPA',
+    growth: 'PSU & Global Energy Majors',
+    roles: ['Reservoir Engineer', 'Drilling & Completions Engineer', 'Production Technologist'],
+    skills: ['Reservoir Simulation', 'Well Logging & Petrophysics', 'Drilling Hydraulics', 'Python / MATLAB', 'HSE'],
+    keywords: ['Reservoir Engineering', 'Directional Drilling', 'Enhanced Oil Recovery (EOR)', 'Well Testing', 'Petrophysics', 'Process Safety'],
+    courseTitle: 'Petroleum Engineering & Reservoir Simulation Fundamentals',
+    courseProvider: 'NPTEL IIT Madras / SPE Resources',
+    courseUrl: 'https://nptel.ac.in/',
+  },
+  {
+    id: 'mechanical-engineer',
+    category: 'core_industrial',
+    title: 'Mechanical Engineer',
+    tagline: 'Develops machinery, thermal systems, and industrial products across automotive, EV, and manufacturing sectors.',
+    salary: '₹5.5 LPA – ₹22 LPA',
+    growth: 'EV & Precision Manufacturing',
+    roles: ['Mechanical Design Engineer', 'CAE / CFD Thermal Engineer', 'EV Powertrain Packaging Engineer'],
+    skills: ['SolidWorks / Creo', 'ANSYS FEA & Fluent CFD', 'GD&T (ASME Y14.5)', 'DFMEA / DFM', 'Thermal Management'],
+    keywords: ['3D CAD Modeling', 'ANSYS FEA / CFD', 'GD&T Tolerance Stack-Up', 'EV Battery Thermal Management', 'DFMEA', 'Rapid Prototyping'],
+    courseTitle: 'ANSYS Innovation Courses — FEA, CFD & Thermal Simulation',
+    courseProvider: 'ANSYS Innovation Space (Free)',
+    courseUrl: 'https://courses.ansys.com/',
+  },
+  {
+    id: 'robotics-mechatronics-engineer',
+    category: 'core_industrial',
+    title: 'Robotics / Mechatronics Engineer',
+    tagline: 'Combines mechanics, embedded electronics, and control software for factory automation and autonomous robots.',
+    salary: '₹6.5 LPA – ₹26 LPA',
+    growth: '+37% Warehouse & Factory Automation',
+    roles: ['Robotics Software Engineer (ROS 2)', 'Mechatronics Control Engineer', 'Autonomous AMR Engineer'],
+    skills: ['ROS 2', 'C++ / Python', 'SLAM & Nav2', 'STM32 / Motor Control', 'Sensor Fusion (EKF)', 'Gazebo'],
+    keywords: ['ROS 2 Navigation', 'LiDAR SLAM', 'Kalman Filter Sensor Fusion', 'Inverse Kinematics', 'BLDC Servo Control', 'C++ Robotics'],
+    courseTitle: 'ROS 2 & Autonomous Mobile Robotics Track',
+    courseProvider: 'Open Robotics / ETH Zurich ASL',
+    courseUrl: 'https://docs.ros.org/en/jazzy/Tutorials.html',
+  },
+  {
+    id: 'manufacturing-process-engineer',
+    category: 'core_industrial',
+    title: 'Manufacturing / Process Engineer',
+    tagline: 'Improves production lines, cycle times, CNC tooling, Lean Six Sigma workflows, and factory OEE efficiency.',
+    salary: '₹5.5 LPA – ₹20 LPA',
+    growth: 'PLI Make-in-India Expansion',
+    roles: ['Manufacturing Process Engineer', 'Industrial & Lean Engineer', 'Smart Factory / Industry 4.0 Engineer'],
+    skills: ['Lean Six Sigma', 'Value Stream Mapping', 'CNC & Tooling', 'PLC / SCADA', 'OEE & Root-Cause Analysis'],
+    keywords: ['Lean Manufacturing', 'Six Sigma DMAIC', 'Cycle Time Reduction', 'OEE Optimization', 'PFMEA', 'Industry 4.0 IIoT'],
+    courseTitle: 'Lean Manufacturing & Industry 4.0 Smart Factory',
+    courseProvider: 'NPTEL IIT Kharagpur',
+    courseUrl: 'https://nptel.ac.in/',
+  },
+  {
+    id: 'quality-reliability-engineer',
+    category: 'core_industrial',
+    title: 'Quality / Reliability Engineer',
+    tagline: 'Runs reliability testing, statistical process control, and quality systems to keep products defect-free.',
+    salary: '₹5.5 LPA – ₹21 LPA',
+    growth: 'Automotive, Aerospace & Electronics',
+    roles: ['Supplier Quality Engineer (SQE)', 'Product Reliability Engineer', 'NDT & Metrology Lead'],
+    skills: ['APQP / PPAP', 'FMEA & 8D Problem Solving', 'SPC & Minitab', 'Weibull Reliability', 'ISO 9001 / IATF 16949'],
+    keywords: ['IATF 16949 / ISO 9001', 'Statistical Process Control', '8D Root Cause Analysis', 'PPAP & APQP', 'Weibull Life Testing', 'Non-Destructive Testing'],
+    courseTitle: 'Total Quality Management & Reliability Engineering',
+    courseProvider: 'NPTEL & ASQ Quality Resources',
+    courseUrl: 'https://nptel.ac.in/',
+  },
+  {
+    id: 'electrical-engineer',
+    category: 'core_industrial',
+    title: 'Electrical Engineer',
+    tagline: 'Works on power generation, transmission, smart grids, EV powertrains, and industrial automation controls.',
+    salary: '₹6 LPA – ₹24 LPA',
+    growth: 'EV, Solar & Grid Modernization',
+    roles: ['Power Electronics Engineer', 'EV Drive & BMS Engineer', 'Substation & Protection Engineer'],
+    skills: ['MATLAB / Simulink', 'Power Electronics (SiC/GaN)', 'BMS & Motor Drives', 'PLC / SCADA', 'ETAP'],
+    keywords: ['Power Electronics', 'EV Battery Management System', 'MATLAB Simulink', 'Substation Protection', 'ETAP Load Flow', 'PLC SCADA Automation'],
+    courseTitle: 'MathWorks MATLAB, Simulink & Power Electronics Onramp',
+    courseProvider: 'MathWorks Training (Free)',
+    courseUrl: 'https://matlabacademy.mathworks.com/',
+  },
+  {
+    id: 'aerospace-engineer',
+    category: 'core_industrial',
+    title: 'Aerospace Engineer',
+    tagline: 'Designs aircraft, UAVs, spacecraft, propulsion, or defense systems for aviation and NewSpace agencies.',
+    salary: '₹7 LPA – ₹28 LPA',
+    growth: 'India NewSpace & UAV Surge',
+    roles: ['Aerodynamics / CFD Engineer', 'UAV Flight Control & Avionics Engineer', 'Propulsion & Structures Engineer'],
+    skills: ['ANSYS Fluent / OpenFOAM', 'PX4 / ArduPilot', 'MATLAB Aerospace', 'Composite Structures', 'Flight Mechanics'],
+    keywords: ['Computational Fluid Dynamics', 'UAV Flight Dynamics', 'PX4 Avionics', 'Aerospace Composites', 'Propulsion Testing', 'GNC Control'],
+    courseTitle: 'Aerospace Flight Mechanics, Propulsion & CFD',
+    courseProvider: 'NPTEL IIT Kanpur / IIT Bombay',
+    courseUrl: 'https://nptel.ac.in/',
+  },
+  {
+    id: 'chemical-engineer',
+    category: 'core_industrial',
+    title: 'Chemical Engineer',
+    tagline: 'Scales up chemical processes, green hydrogen, materials, and safe production in energy, pharma, and specialty chemicals.',
+    salary: '₹6 LPA – ₹25 LPA',
+    growth: 'Pharma, Specialty Chem & Green H2',
+    roles: ['Process Design Engineer', 'Plant Operations & Safety Engineer', 'Battery & Hydrogen Materials Engineer'],
+    skills: ['ASPEN Plus / DWSIM', 'P&ID & HAZOP / LOPA', 'Heat & Mass Transfer', 'Reaction Engineering', 'Process Control'],
+    keywords: ['ASPEN Plus Simulation', 'P&ID Development', 'HAZOP & Process Safety', 'Distillation & Separation', 'Scale-Up Engineering', 'Green Hydrogen'],
+    courseTitle: 'Chemical Process Simulation with DWSIM & ASPEN Fundamentals',
+    courseProvider: 'FOSSEE IIT Bombay (Free)',
+    courseUrl: 'https://dwsim.fossee.in/',
+  },
+  {
+    id: 'nuclear-engineer',
+    category: 'core_industrial',
+    title: 'Nuclear Engineer',
+    tagline: 'Supports nuclear power generation, reactor thermal-hydraulics, instrumentation, and radiation safety.',
+    salary: '₹8 LPA – ₹26 LPA',
+    growth: 'SMR & Clean Baseload Energy',
+    roles: ['Reactor Physics & Safety Engineer', 'Nuclear Instrumentation & Control Engineer', 'Radiation Protection Officer'],
+    skills: ['Reactor Thermal-Hydraulics', 'Neutronics (OpenMC)', 'Safety-Critical I&C', 'Radiation Shielding', 'Reliability'],
+    keywords: ['Reactor Thermal Hydraulics', 'Safety Instrumentation & Control', 'Radiation Shielding', 'Monte Carlo Neutronics', 'Probabilistic Safety Assessment'],
+    courseTitle: 'Nuclear Reactor Physics & Thermal Hydraulics',
+    courseProvider: 'NPTEL & IAEA Open Learning',
+    courseUrl: 'https://nptel.ac.in/',
+  },
+  {
+    id: 'civil-structural-engineer',
+    category: 'core_industrial',
+    title: 'Civil / Structural Engineer',
+    tagline: 'Plans and builds highways, metro rail, bridges, tall buildings, and BIM/GIS-driven urban infrastructure.',
+    salary: '₹5.5 LPA – ₹22 LPA',
+    growth: 'Metro, Highway & Smart City Infra',
+    roles: ['Structural Design Engineer', 'BIM & Digital Twin Coordinator', 'Geotechnical & Highway Engineer'],
+    skills: ['ETABS / STAAD.Pro', 'Revit BIM', 'QGIS / Civil 3D', 'IS 456 / IS 1893 Codes', 'Project Estimation'],
+    keywords: ['Structural Analysis (ETABS/STAAD)', 'Revit BIM Modeling', 'Seismic Design (IS 1893)', 'GIS Hydrology', 'Geotechnical Engineering', 'Quantity Surveying'],
+    courseTitle: 'Structural Engineering, BIM & GIS Infrastructure Design',
+    courseProvider: 'NPTEL IIT Madras / Autodesk Education',
+    courseUrl: 'https://nptel.ac.in/',
   },
 ];
+
+export const CAREER_ROADMAPS: CareerRoadmap[] = ROLE_SEEDS.map((r, idx) => ({
+  id: r.id,
+  trackCode: `ROLE ${String(idx + 1).padStart(2, '0')}`,
+  category: r.category,
+  title: r.title,
+  tagline: r.tagline,
+  salaryRangeInr: r.salary,
+  demandGrowth: r.growth,
+  roles: r.roles,
+  coreSkills: r.skills,
+  atsKeywords: r.keywords,
+  stages: [
+    {
+      stage: 'Stage 01 · Core Foundations',
+      duration: 'Weeks 1–3',
+      focus: `Master fundamental theory, mathematics, and standard toolchains for ${r.title}.`,
+      skills: r.skills.slice(0, 3),
+      deliverable: `Verified baseline simulation or reference module using ${r.skills[0]}.`,
+    },
+    {
+      stage: 'Stage 02 · Production Engineering & Standards',
+      duration: 'Weeks 4–7',
+      focus: `Build industry-grade workflows incorporating ${r.skills.slice(2).join(', ')}.`,
+      skills: r.skills.slice(2),
+      deliverable: `Benchmarked end-to-end system with documented metrics and safety/compliance checks.`,
+    },
+    {
+      stage: 'Stage 03 · Capstone Portfolio & ATS Resume',
+      duration: 'Weeks 8–10',
+      focus: `Package quantified results into an ATS-optimized LaTeX resume and technical case study.`,
+      skills: r.keywords.slice(0, 4),
+      deliverable: `ATS-scored resume targeting ${r.roles[0]} roles with quantified impact bullets.`,
+    },
+  ],
+  freeCourses: [
+    {
+      title: r.courseTitle,
+      provider: r.courseProvider,
+      url: r.courseUrl,
+      isFree: true,
+    },
+  ],
+}));

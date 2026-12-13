@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { STREAM_META, StreamCode, ALL_PROJECTS } from '@/data/projects';
-import { CAREER_ROADMAPS } from '@/data/careers';
+import { STREAM_META, StreamCode, ALL_PROJECTS, normalizeStreamCode } from '@/data/projects';
+import { CAREER_ROADMAPS, CareerCategory } from '@/data/careers';
 import { supabase } from '@/lib/supabase';
 import {
   Search,
@@ -21,21 +21,14 @@ import {
   X,
 } from 'lucide-react';
 
-const STREAM_BANNERS: Record<StreamCode, string> = {
-  CS_IT: '/images/stream-cs.jpg',
-  ECE_EEE: '/images/stream-ece.jpg',
-  MECH_AERO: '/images/stream-mech.jpg',
-  CIVIL_ENV: '/images/stream-civil.jpg',
-  CHEM_BIO_TEXTILE: '/images/stream-chem.jpg',
-};
-
 export default function HomePage() {
   const [query, setQuery] = useState('');
   const [accountRole, setAccountRole] = useState<'student' | 'professional'>('student');
-  const [userStream, setUserStream] = useState<string | null>(null);
+  const [userStream, setUserStream] = useState<StreamCode | null>(null);
   const [userName, setUserName] = useState<string | null>(null);
   const [userDesignation, setUserDesignation] = useState<string | null>(null);
   const [roleWarning, setRoleWarning] = useState<string | null>(null);
+  const [careerFilter, setCareerFilter] = useState<'all' | CareerCategory>('all');
   const router = useRouter();
 
   useEffect(() => {
@@ -52,7 +45,7 @@ export default function HomePage() {
         } else {
           setAccountRole('student');
         }
-        if (meta.stream) setUserStream(meta.stream);
+        setUserStream(normalizeStreamCode(meta.stream));
       }
     }
     loadProfile();
@@ -67,6 +60,11 @@ export default function HomePage() {
       router.push(trimmed ? `/projects?q=${encodeURIComponent(trimmed)}` : '/projects');
     }
   };
+
+  const visibleCareers =
+    careerFilter === 'all'
+      ? CAREER_ROADMAPS
+      : CAREER_ROADMAPS.filter((c) => c.category === careerFilter);
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
@@ -89,7 +87,7 @@ export default function HomePage() {
                       ? userDesignation || 'Professional Account'
                       : 'Student Account'
                   }`
-                : 'BuildToCite Workbench'}
+                : '250 Engineering Blueprints · 20 Career Roadmaps'}
             </span>
           </div>
 
@@ -100,8 +98,8 @@ export default function HomePage() {
 
           <p className="mt-3.5 text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
             {accountRole === 'professional'
-              ? 'Your Professional Workspace: Explore high-demand career roadmaps, free industry certifications, and our inbuilt AI ATS Resume Builder.'
-              : 'Your Student Workspace: Explore 125 engineering blueprints, complete AI-verified build phases, and auto-generate IEEE Papers, Reports & Decks.'}
+              ? 'Your Professional Workspace: Explore 20 high-demand Tech & Core engineering career roadmaps, free upskilling courses, and our inbuilt AI ATS Resume Builder.'
+              : 'Your Student Workspace: Explore 250+ engineering blueprints across 10 streams, complete AI-verified build phases, and auto-generate IEEE Papers, Reports & Decks.'}
           </p>
 
           <form onSubmit={handleSearch} className="mt-6 flex flex-col sm:flex-row gap-2.5 max-w-xl">
@@ -113,8 +111,8 @@ export default function HomePage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
                   accountRole === 'student'
-                    ? "Search projects: 'ESP32-S3', 'STM32', 'RAG', 'Geopolymer'..."
-                    : "Search job tracks: 'AI Engineer', 'Cybersecurity', 'EV', 'Cloud'..."
+                    ? "Search 250+ projects: 'RISC-V', 'GraphRAG', 'GaN', 'CubeSat'..."
+                    : "Search 20 job roles: 'AI Engineer', 'VLSI', 'Robotics', 'Nuclear'..."
                 }
                 className="w-full rounded-2xl border border-white/15 bg-white/95 pl-11 pr-4 py-3 text-sm text-stone-900 placeholder-stone-400 shadow-sm focus:border-orange-400 focus:outline-none transition"
               />
@@ -152,7 +150,7 @@ export default function HomePage() {
                 }`}
               >
                 <GraduationCap className="h-4 w-4" />
-                <span>For Students</span>
+                <span>For Students (10 Streams)</span>
                 {accountRole === 'professional' && <Lock className="h-3 w-3 text-stone-400" />}
               </button>
 
@@ -174,7 +172,7 @@ export default function HomePage() {
                 }`}
               >
                 <Briefcase className="h-4 w-4" />
-                <span>For Professionals</span>
+                <span>For Professionals (20 Roles)</span>
                 {accountRole === 'student' && <Lock className="h-3 w-3 text-stone-400" />}
               </button>
             </div>
@@ -183,11 +181,11 @@ export default function HomePage() {
               {accountRole === 'student' ? (
                 <>
                   <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">
-                    1. Stream
+                    1. 10 Streams
                   </span>
                   <span>→</span>
                   <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">
-                    2. Blueprint
+                    2. 250+ Blueprints
                   </span>
                   <span>→</span>
                   <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-[#0F294A]">
@@ -201,7 +199,7 @@ export default function HomePage() {
               ) : (
                 <>
                   <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">
-                    1. Browse by Job
+                    1. 20 Job Streams
                   </span>
                   <span>→</span>
                   <span className="rounded-lg bg-orange-50 px-2.5 py-1 font-bold text-[#C2410C]">
@@ -235,16 +233,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* WORKFLOW A: FOR STUDENTS */}
+      {/* WORKFLOW A: FOR STUDENTS (10 Engineering Streams, 25+ Projects Each) */}
       {accountRole === 'student' && (
         <section className="animate-enter">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
             <div>
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-                Student Workflow · Step 1
+                Student Workflow · 10 Engineering Streams
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-1">
-                Browse by Engineering Stream
+                Browse by Engineering Stream ({ALL_PROJECTS.length} Projects)
               </h2>
             </div>
             <Link
@@ -272,16 +270,16 @@ export default function HomePage() {
                     }`}
                   >
                     <div>
-                      <div className="relative h-40 w-full overflow-hidden bg-[#08172E]">
+                      <div className="relative h-36 w-full overflow-hidden bg-[#08172E]">
                         <img
-                          src={STREAM_BANNERS[code]}
+                          src={meta.banner}
                           alt={meta.label}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#08172E]/85 via-[#08172E]/20 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#08172E]/88 via-[#08172E]/25 to-transparent" />
                         <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
                           <span className="font-mono text-[11px] font-bold text-orange-300">
-                            {isUserStream ? '★ YOUR STREAM' : `STREAM ${meta.code}`}
+                            {isUserStream ? '★ YOUR STREAM' : `STREAM ${meta.code} · ${meta.short}`}
                           </span>
                           <span className="rounded-full bg-white/15 backdrop-blur-xs px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
                             {count} Projects
@@ -290,7 +288,7 @@ export default function HomePage() {
                       </div>
 
                       <div className="p-5">
-                        <h3 className="text-lg font-extrabold text-stone-950 group-hover:text-[#0F294A] transition">
+                        <h3 className="text-base sm:text-lg font-extrabold text-stone-950 group-hover:text-[#0F294A] transition">
                           {meta.label}
                         </h3>
                         <p className="mt-1.5 text-xs text-stone-500 leading-relaxed">{meta.desc}</p>
@@ -298,8 +296,8 @@ export default function HomePage() {
                     </div>
 
                     <div className="px-5 pb-5">
-                      <div className="pt-3.5 border-t border-stone-100 inline-flex items-center gap-1.5 text-xs font-bold text-[#0F294A]">
-                        Explore stream{' '}
+                      <div className="pt-3 border-t border-stone-100 inline-flex items-center gap-1.5 text-xs font-bold text-[#0F294A]">
+                        Explore {count} blueprints{' '}
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                       </div>
                     </div>
@@ -310,20 +308,24 @@ export default function HomePage() {
 
             <Link
               href="/recommendations"
-              className="card-tactile group rounded-2xl border border-orange-200 bg-gradient-to-br from-[#0F294A] to-[#1A3F6E] p-6 text-white shadow-md flex flex-col justify-between"
+              className="card-tactile group rounded-2xl border border-orange-200 bg-gradient-to-br from-[#0F294A] to-[#1A3F6E] p-6 text-white shadow-md flex flex-col justify-between sm:col-span-2 lg:col-span-2"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-orange-300">SMART MATCHER</span>
+                  <span className="font-mono text-xs font-bold text-orange-300">
+                    SMART RECOMMENDATION ENGINE
+                  </span>
                   <Compass className="h-5 w-5 text-orange-300" />
                 </div>
-                <h3 className="mt-5 text-xl font-extrabold text-white">Not sure what to build?</h3>
-                <p className="mt-2.5 text-xs text-slate-200 leading-relaxed">
-                  Filter by branch, INR budget, and tools to find your ideal capstone blueprint and auto-generate your IEEE paper &amp; presentation.
+                <h3 className="mt-4 text-xl sm:text-2xl font-extrabold text-white">
+                  Not sure which of the 250 projects to build?
+                </h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-200 leading-relaxed max-w-2xl">
+                  Filter across all 10 engineering streams by branch, INR budget, and software/hardware stack to match your capstone blueprint and auto-generate your IEEE Paper, Report &amp; PPTX.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-white/15 inline-flex items-center gap-1.5 text-xs font-bold text-orange-300">
-                Open Recommendation Engine{' '}
+                Open Smart Recommendation Engine{' '}
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </div>
             </Link>
@@ -331,16 +333,16 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* WORKFLOW B: FOR PROFESSIONALS */}
+      {/* WORKFLOW B: FOR PROFESSIONALS (20 Job Streams & Career Roadmaps) */}
       {accountRole === 'professional' && (
         <section className="animate-enter">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-                Professional Workflow · Step 1
+                Professional Workflow · 20 Engineering Job Streams
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-1">
-                Browse by In-Demand Job Field
+                Browse by Career Building Roadmap
               </h2>
             </div>
             <Link
@@ -351,19 +353,41 @@ export default function HomePage() {
             </Link>
           </div>
 
+          {/* Tech vs Core Filter Pills */}
+          <div className="flex flex-wrap gap-2 mb-6">
+            {[
+              { id: 'all', label: `All Job Streams (${CAREER_ROADMAPS.length})` },
+              { id: 'tech_digital', label: 'Tech, Data & Digital Engineering (10)' },
+              { id: 'core_industrial', label: 'Core, Energy & Industrial Engineering (10)' },
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setCareerFilter(pill.id as 'all' | CareerCategory)}
+                className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                  careerFilter === pill.id
+                    ? 'bg-[#0F294A] text-white shadow-xs'
+                    : 'border border-stone-200 bg-white text-stone-700 hover:border-[#0F294A]'
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {CAREER_ROADMAPS.map((track) => (
+            {visibleCareers.map((track) => (
               <div
                 key={track.id}
                 className="card-tactile rounded-2xl border border-stone-200/90 bg-white p-6 flex flex-col justify-between hover:border-[#C2410C]"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="font-mono text-xs font-bold text-[#C2410C]">
                       {track.trackCode}
                     </span>
                     <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
-                      Free Upskilling
+                      {track.salaryRangeInr}
                     </span>
                   </div>
 
@@ -371,12 +395,12 @@ export default function HomePage() {
                   <p className="mt-2 text-xs text-stone-600 leading-relaxed">{track.tagline}</p>
 
                   <div className="mt-4 flex flex-wrap gap-1.5">
-                    {track.roles.slice(0, 3).map((r) => (
+                    {track.coreSkills.slice(0, 4).map((s) => (
                       <span
-                        key={r}
+                        key={s}
                         className="rounded-md border border-stone-200 bg-[#FAF8F5] px-2 py-0.5 text-[11px] font-semibold text-stone-800"
                       >
-                        {r}
+                        {s}
                       </span>
                     ))}
                   </div>
@@ -387,7 +411,7 @@ export default function HomePage() {
                     href={`/careers?track=${track.id}`}
                     className="inline-flex items-center gap-1 text-[#0F294A] hover:underline"
                   >
-                    <Layers className="h-3.5 w-3.5" /> Learning Path
+                    <Layers className="h-3.5 w-3.5" /> 3-Stage Roadmap
                   </Link>
                   <Link
                     href={`/resume?track=${track.id}`}
@@ -414,7 +438,7 @@ export default function HomePage() {
                   AI ATS Resume &amp; LaTeX Builder
                 </h3>
                 <p className="mt-2.5 text-xs text-slate-200 leading-relaxed">
-                  Auto-hydrates your uploaded resume, designation, and experience—scoring keyword match and exporting an Overleaf-ready .TEX file.
+                  Auto-hydrates your uploaded resume, designation, and experience—scoring keyword match across all 20 engineering job roles and exporting an Overleaf-ready .TEX file.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-white/15 inline-flex items-center gap-1.5 text-xs font-bold text-orange-300">

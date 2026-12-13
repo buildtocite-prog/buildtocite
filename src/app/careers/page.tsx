@@ -1,267 +1,272 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CAREER_ROADMAPS } from '@/data/careers';
-import { ALL_PROJECTS } from '@/data/projects';
+import { CAREER_ROADMAPS, CareerCategory } from '@/data/careers';
 import {
-  Briefcase,
+  Search,
   ExternalLink,
-  ArrowRight,
-  GraduationCap,
-  CheckCircle2,
   FileText,
-  Sparkles,
   Layers,
+  CheckCircle2,
+  ArrowLeft,
+  TrendingUp,
 } from 'lucide-react';
 
-export default function CareersPage() {
-  const [selectedId, setSelectedId] = useState<string>(CAREER_ROADMAPS[0].id);
-  const activeTrack =
-    CAREER_ROADMAPS.find((c) => c.id === selectedId) || CAREER_ROADMAPS[0];
+function CareersInner() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get('q') || '';
+  const initialTrack = searchParams.get('track') || '';
 
-  // Match 3 relevant BuildToCite blueprints for the selected career track
-  const matchedProjects = ALL_PROJECTS.filter((p) => {
-    const text = `${p.title} ${p.subtitle} ${p.tags.join(' ')}`.toLowerCase();
-    const keywordHit = activeTrack.sampleKeywords.some((kw) =>
-      text.includes(kw.toLowerCase())
-    );
-    return p.stream === activeTrack.matchedStream || keywordHit;
-  }).slice(0, 3);
+  const [query, setQuery] = useState(initialQuery);
+  const [category, setCategory] = useState<'all' | CareerCategory>('all');
+  const [selectedId, setSelectedId] = useState<string>(initialTrack);
+
+  const filtered = CAREER_ROADMAPS.filter((track) => {
+    const matchesCat = category === 'all' || track.category === category;
+    const q = query.trim().toLowerCase();
+    const matchesQ =
+      !q ||
+      track.title.toLowerCase().includes(q) ||
+      track.tagline.toLowerCase().includes(q) ||
+      track.coreSkills.some((s) => s.toLowerCase().includes(q)) ||
+      track.roles.some((r) => r.toLowerCase().includes(q));
+    return matchesCat && matchesQ;
+  });
+
+  const activeRoadmap =
+    filtered.find((t) => t.id === selectedId) || filtered[0] || CAREER_ROADMAPS[0];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 animate-enter">
-      {/* Header Banner */}
-      <div className="rounded-3xl border border-slate-800/80 bg-gradient-to-br from-[#08172E] via-[#0F294A] to-[#163B6B] p-7 sm:p-10 text-white shadow-lg mb-8">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/30 bg-orange-500/15 px-3 py-1 font-mono text-[11px] font-bold text-orange-300">
-              <Briefcase className="h-3.5 w-3.5" /> 2026 CAREER ROADMAPS &amp; FREE UPSKILLING
-            </span>
-            <h1 className="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-              Turn Engineering Blueprints into{' '}
-              <span className="text-[#FF7A1A]">High-Demand Roles.</span>
-            </h1>
-            <p className="mt-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              Explore structured step-by-step roadmaps for the top 5 fastest-growing career fields in India and global markets—complete with free verified certifications, linked BuildToCite proof-of-work projects, and our inbuilt AI ATS Resume Builder.
-            </p>
-          </div>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 animate-enter">
+      <div className="mb-4 flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-950 transition"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Homepage
+        </Link>
+        <Link
+          href={`/resume?track=${activeRoadmap.id}`}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#C2410C] px-4 py-2 text-xs font-bold text-white hover:bg-[#9a3412] transition shadow-xs"
+        >
+          <FileText className="h-3.5 w-3.5" /> Build ATS Resume for {activeRoadmap.title} →
+        </Link>
+      </div>
 
-          <Link
-            href={`/resume?track=${activeTrack.id}`}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#EA580C] px-5 py-3.5 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] shadow-md transition shrink-0"
-          >
-            <FileText className="h-4 w-4" />
-            Build ATS Resume for This Track →
-          </Link>
+      <div className="mb-6">
+        <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
+          20 High-Demand Engineering Career Paths
+        </span>
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-stone-950 mt-1">
+          Career Building Roadmaps &amp; Free Upskilling
+        </h1>
+        <p className="mt-1.5 text-sm text-stone-600 max-w-2xl">
+          Structured 3-stage learning paths, Indian compensation benchmarks, and ATS resume keyword maps across 10 Tech/Digital and 10 Core/Industrial engineering roles.
+        </p>
+      </div>
+
+      {/* Search & Category Tabs */}
+      <div className="rounded-2xl border border-stone-200 bg-white p-4 mb-6 shadow-xs space-y-3">
+        <div className="relative">
+          <Search className="absolute left-3.5 top-3 h-4 w-4 text-stone-400" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter 20 job roadmaps by role, tool, or domain (e.g., AI, VLSI, Robotics, Nuclear, Civil)..."
+            className="w-full rounded-xl border border-stone-300 bg-stone-50/70 pl-10 pr-4 py-2.5 text-sm text-stone-900 focus:border-[#0F294A] focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: 'all', label: `All 20 Job Streams (${CAREER_ROADMAPS.length})` },
+            { id: 'tech_digital', label: 'Tech, Data & Digital Engineering (10)' },
+            { id: 'core_industrial', label: 'Core, Energy & Industrial Engineering (10)' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setCategory(tab.id as 'all' | CareerCategory)}
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                category === tab.id
+                  ? 'bg-[#0F294A] text-white'
+                  : 'border border-stone-200 bg-white text-stone-600 hover:border-[#0F294A]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* 5 Career Track Selector Tabs */}
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5 mb-8">
-        {CAREER_ROADMAPS.map((track) => {
-          const isSelected = track.id === activeTrack.id;
-          return (
-            <button
-              key={track.id}
-              type="button"
-              onClick={() => setSelectedId(track.id)}
-              className={`text-left rounded-2xl border p-4 transition cursor-pointer ${
-                isSelected
-                  ? 'border-[#0F294A] bg-[#0F294A] text-white shadow-md'
-                  : 'border-stone-200 bg-white text-stone-800 hover:border-[#0F294A]'
-              }`}
-            >
-              <span
-                className={`block font-mono text-[10px] font-bold uppercase ${
-                  isSelected ? 'text-orange-300' : 'text-[#C2410C]'
+      {/* Master-Detail Split Layout */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left List of 20 Job Streams */}
+        <div className="lg:col-span-5 space-y-2.5 max-h-[760px] overflow-y-auto pr-1">
+          {filtered.map((track) => {
+            const isSelected = activeRoadmap.id === track.id;
+            return (
+              <button
+                key={track.id}
+                type="button"
+                onClick={() => setSelectedId(track.id)}
+                className={`w-full text-left rounded-2xl border p-4 transition cursor-pointer ${
+                  isSelected
+                    ? 'border-[#C2410C] bg-orange-50/40 ring-1 ring-orange-500/30'
+                    : 'border-stone-200 bg-white hover:border-[#0F294A]'
                 }`}
               >
-                {track.trackCode}
-              </span>
-              <span className="mt-1 block text-xs sm:text-sm font-extrabold leading-snug">
-                {track.title}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="font-mono text-[11px] font-bold text-[#C2410C]">
+                    {track.trackCode}
+                  </span>
+                  <span className="font-mono text-[11px] font-bold text-emerald-700">
+                    {track.salaryRangeInr}
+                  </span>
+                </div>
+                <h2 className="text-sm sm:text-base font-extrabold text-stone-950">
+                  {track.title}
+                </h2>
+                <p className="mt-1 text-xs text-stone-600 line-clamp-2">{track.tagline}</p>
+              </button>
+            );
+          })}
+        </div>
 
-      {/* Active Career Roadmap Details */}
-      <div className="space-y-6">
-        <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 shadow-xs">
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-            <div className="max-w-2xl">
-              <span className="font-mono text-xs font-bold text-[#C2410C]">
-                {activeTrack.trackCode} · IN-DEMAND DOMAIN
-              </span>
-              <h2 className="text-2xl font-extrabold text-stone-950 mt-1">
-                {activeTrack.title}
-              </h2>
-              <p className="mt-2 text-sm text-stone-600 leading-relaxed">
-                {activeTrack.whyGrowing}
-              </p>
+        {/* Right Full 3-Stage Career Roadmap */}
+        <div className="lg:col-span-7">
+          {activeRoadmap && (
+            <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 shadow-xs space-y-6">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-2 font-mono text-xs">
+                  <span className="rounded-md bg-[#0F294A] px-2.5 py-0.5 text-white font-bold">
+                    {activeRoadmap.trackCode}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-emerald-800 font-bold">
+                    <TrendingUp className="h-3 w-3" /> {activeRoadmap.salaryRangeInr} ·{' '}
+                    {activeRoadmap.demandGrowth}
+                  </span>
+                </div>
 
-              <div className="mt-4">
-                <span className="block font-mono text-[11px] font-bold uppercase text-stone-500 mb-2">
-                  Target Job Roles
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {activeTrack.roles.map((role) => (
+                <h2 className="text-2xl font-extrabold text-stone-950">{activeRoadmap.title}</h2>
+                <p className="mt-2 text-sm text-stone-600 leading-relaxed">
+                  {activeRoadmap.tagline}
+                </p>
+
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {activeRoadmap.roles.map((r) => (
                     <span
-                      key={role}
-                      className="rounded-lg bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-bold text-[#0F294A]"
+                      key={r}
+                      className="rounded-lg border border-stone-200 bg-[#FAF8F5] px-2.5 py-1 text-xs font-bold text-stone-800"
                     >
-                      {role}
+                      {r}
                     </span>
                   ))}
                 </div>
               </div>
-            </div>
 
-            <div className="rounded-2xl border border-stone-200 bg-[#FAF8F5] p-5 lg:w-80 shrink-0">
-              <span className="block font-mono text-[11px] font-bold uppercase text-stone-500 mb-2.5">
-                Core Hiring Skill Stack
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {activeTrack.coreSkills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-md border border-stone-200 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-stone-800"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 4-Stage Execution Roadmap */}
-        <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 shadow-xs">
-          <div className="flex items-center gap-2 mb-5">
-            <Layers className="h-5 w-5 text-[#C2410C]" />
-            <h3 className="text-lg font-extrabold text-stone-950">
-              14-Week Step-by-Step Career Roadmap
-            </h3>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {activeTrack.stages.map((st) => (
-              <div
-                key={st.step}
-                className="rounded-2xl border border-stone-200/90 bg-[#FAF8F5] p-5 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between font-mono text-[11px] font-bold">
-                    <span className="text-[#C2410C]">{st.step}</span>
-                    <span className="text-stone-500">{st.duration}</span>
-                  </div>
-                  <h4 className="mt-2 text-sm font-extrabold text-stone-950">{st.title}</h4>
-                  <p className="mt-2 text-xs text-stone-600 leading-relaxed">
-                    {st.deliverable}
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-stone-200/70 flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Portfolio Milestone
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Free Upskilling & Certifications + Proof-of-Work Blueprints */}
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Free Upskilling Resources */}
-          <div className="lg:col-span-6 rounded-3xl border border-stone-200 bg-white p-6 sm:p-7 shadow-xs">
-            <div className="flex items-center gap-2 mb-4">
-              <GraduationCap className="h-5 w-5 text-[#0F294A]" />
-              <h3 className="text-lg font-extrabold text-stone-950">
-                Free Upskilling &amp; Certifications
-              </h3>
-            </div>
-            <div className="space-y-3">
-              {activeTrack.freeResources.map((res) => (
-                <a
-                  key={res.title}
-                  href={res.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-2xl border border-stone-200 bg-[#FAF8F5] p-4 hover:border-[#0F294A] transition group"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-bold uppercase text-[#C2410C]">
-                      {res.provider}
-                    </span>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
-                      {res.cost}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <p className="text-sm font-bold text-stone-950 group-hover:text-[#0F294A]">
-                      {res.title}
-                    </p>
-                    <ExternalLink className="h-3.5 w-3.5 text-stone-400 group-hover:text-[#0F294A] shrink-0" />
-                  </div>
-                  <p className="mt-1 text-xs text-stone-600">{res.focus}</p>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Linked BuildToCite Proof-of-Work Blueprints */}
-          <div className="lg:col-span-6 rounded-3xl border border-stone-200 bg-white p-6 sm:p-7 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="h-5 w-5 text-[#C2410C]" />
-                <h3 className="text-lg font-extrabold text-stone-950">
-                  Recommended Proof-of-Work Blueprints
-                </h3>
-              </div>
-              <p className="text-xs text-stone-500 mb-4">
-                Recruiters prioritize verified builds over passive certificates. Complete one of these BuildToCite blueprints to generate resume metrics:
-              </p>
-
+              {/* 3-Stage Learning Path */}
               <div className="space-y-3">
-                {matchedProjects.map((proj) => (
-                  <Link
-                    key={proj.id}
-                    href={`/projects/${proj.slug}`}
-                    className="block rounded-2xl border border-stone-200 p-4 hover:border-[#0F294A] transition group"
+                <h3 className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0F294A]">
+                  <Layers className="h-3.5 w-3.5" /> 10-Week Career Building Roadmap
+                </h3>
+
+                {activeRoadmap.stages.map((st, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-2xl border border-stone-200 bg-[#FAF8F5] p-4 space-y-2"
                   >
-                    <div className="flex items-center justify-between font-mono text-[10px] text-stone-500 mb-1">
-                      <span>{proj.branches.join(' · ')}</span>
-                      <span>
-                        {proj.costInr > 0 ? `~₹${proj.costInr.toLocaleString('en-IN')}` : '₹0'} · {proj.weeks}w
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-stone-950">{st.stage}</span>
+                      <span className="rounded-full bg-white border border-stone-200 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#C2410C]">
+                        {st.duration}
                       </span>
                     </div>
-                    <p className="text-sm font-bold text-stone-950 group-hover:text-[#0F294A] line-clamp-1">
-                      {proj.title}
+                    <p className="text-xs text-stone-600 leading-relaxed">{st.focus}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {st.skills.map((sk) => (
+                        <span
+                          key={sk}
+                          className="rounded-md bg-white border border-stone-200 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F294A]"
+                        >
+                          {sk}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-[11px] font-semibold text-emerald-800 flex items-center gap-1.5 pt-1">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                      Deliverable: {st.deliverable}
                     </p>
-                    <p className="mt-1 text-xs text-stone-600 line-clamp-1">{proj.noveltyAngle}</p>
-                  </Link>
+                  </div>
                 ))}
               </div>
-            </div>
 
-            <div className="mt-5 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
-              <Link
-                href={`/projects?stream=${activeTrack.matchedStream}`}
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#0F294A] hover:underline"
-              >
-                Explore All {activeTrack.matchedStreamLabel} <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+              {/* ATS Keywords & Free Courses */}
+              <div className="grid gap-4 sm:grid-cols-2 pt-2 border-t border-stone-100">
+                <div>
+                  <h4 className="font-mono text-[11px] font-bold uppercase text-stone-500 mb-2">
+                    High-Impact ATS Resume Keywords
+                  </h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeRoadmap.atsKeywords.map((kw) => (
+                      <span
+                        key={kw}
+                        className="rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F294A]"
+                      >
+                        {kw}
+                      </span>
+                    ))}
+                  </div>
+                </div>
 
-              <Link
-                href={`/resume?track=${activeTrack.id}`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F294A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#193d6b] transition"
-              >
-                <FileText className="h-3.5 w-3.5 text-orange-300" /> Auto-Fill in AI Resume Builder
-              </Link>
+                <div>
+                  <h4 className="font-mono text-[11px] font-bold uppercase text-stone-500 mb-2">
+                    Recommended Free Learning Resource
+                  </h4>
+                  {activeRoadmap.freeCourses.map((c, idx) => (
+                    <a
+                      key={idx}
+                      href={c.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block rounded-xl border border-stone-200 bg-[#FAF8F5] p-3 hover:border-[#0F294A] transition"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-xs font-bold text-stone-900">{c.title}</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-[#0F294A] shrink-0 mt-0.5" />
+                      </div>
+                      <span className="mt-1 block font-mono text-[10px] text-emerald-700 font-bold">
+                        {c.provider} · Free
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <Link
+                  href={`/resume?track=${activeRoadmap.id}`}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0F294A] py-3 text-sm font-bold text-white hover:bg-[#193d6b] transition shadow-sm"
+                >
+                  <FileText className="h-4 w-4 text-orange-300" />
+                  Auto-Load {activeRoadmap.title} Keywords into AI ATS Resume Builder →
+                </Link>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CareersPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-16 text-center text-xs text-stone-500">Loading 20 engineering roadmaps...</div>}>
+      <CareersInner />
+    </Suspense>
   );
 }

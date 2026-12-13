@@ -29,7 +29,7 @@ export default function LoginPage() {
   const [education, setEducation] = useState('B.E. / B.Tech');
   const [college, setCollege] = useState('');
   const [studyYear, setStudyYear] = useState('Final Year');
-  const [stream, setStream] = useState<StreamCode>('ECE_EEE');
+  const [stream, setStream] = useState<StreamCode>('ECE');
 
   const [designation, setDesignation] = useState('');
   const [experienceYears, setExperienceYears] = useState('2');
@@ -522,3 +522,4 @@ export default function LoginPage() {
     </div>
   );
 }
+
