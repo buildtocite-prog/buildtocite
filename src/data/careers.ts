@@ -37,8 +37,7 @@ interface RoleSeed {
   category: CareerCategory;
   title: string;
   tagline: string;
-  banner: string;
-  salary: string;
+ salary: string;
   growth: string;
   roles: string[];
   skills: string[];
@@ -340,7 +339,7 @@ export const CAREER_ROADMAPS: CareerRoadmap[] = ROLE_SEEDS.map((r, idx) => ({
   category: r.category,
   title: r.title,
   tagline: r.tagline,
-  banner: `/images/careers/.png`,
+  banner: `/images/careers/.jpg`,
   salaryRangeInr: r.salary,
   demandGrowth: r.growth,
   roles: r.roles,
@@ -386,5 +385,6 @@ export const CAREER_ROADMAPS: CareerRoadmap[] = ROLE_SEEDS.map((r, idx) => ({
     },
   ],
 }));
+
 
 
