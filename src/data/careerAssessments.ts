@@ -1,5 +1,6 @@
 ﻿import { RoleLearningProgram, StageAssessmentModule } from './assessments/types';
 import { AI_ML_ENGINEER_PROGRAM, DATA_SCIENTIST_PROGRAM } from './assessments/batch01';
+import { DATA_ENGINEER_PROGRAM, SOFTWARE_ENGINEER_PROGRAM } from './assessments/batch02';
 import { CAREER_ROADMAPS } from './careers';
 
 export * from './assessments/types';
@@ -7,6 +8,8 @@ export * from './assessments/types';
 const EXPLICIT_PROGRAMS: Record<string, RoleLearningProgram> = {
   'ai-ml-engineer': AI_ML_ENGINEER_PROGRAM,
   'data-scientist': DATA_SCIENTIST_PROGRAM,
+  'data-engineer': DATA_ENGINEER_PROGRAM,
+  'software-engineer': SOFTWARE_ENGINEER_PROGRAM,
 };
 
 function buildFallbackProgram(roleId: string): RoleLearningProgram {
@@ -106,3 +109,4 @@ function buildFallbackProgram(roleId: string): RoleLearningProgram {
 export function getRoleLearningProgram(roleId: string): RoleLearningProgram {
   return EXPLICIT_PROGRAMS[roleId] || buildFallbackProgram(roleId);
 }
+

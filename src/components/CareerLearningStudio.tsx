@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { getRoleLearningProgram, StageAssessmentModule } from '@/data/careerAssessments';
 import {
   Copy,
@@ -15,6 +15,7 @@ import {
   ExternalLink,
   ShieldCheck,
   AlertCircle,
+  ArrowRight,
 } from 'lucide-react';
 
 interface StageAttemptRecord {
@@ -50,6 +51,7 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
   const storageKey = `btc_career_learning_${roleId}`;
 
   const [activeStageNum, setActiveStageNum] = useState<1 | 2 | 3>(1);
+  const stageTopRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState<RoleProgressState>(DEFAULT_PROGRESS);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
 
@@ -141,6 +143,17 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
     };
     saveProgress(next);
     setSubmittedQuiz(true);
+  };
+
+  const handleMoveToNextStage = () => {
+    if (activeStageNum < 3) {
+      const nextStage = (activeStageNum + 1) as 1 | 2 | 3;
+      setActiveStageNum(nextStage);
+      setQuizOpen(false);
+      setSubmittedQuiz(false);
+      setAnswers({});
+      stageTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const handleRetest = () => {
@@ -242,6 +255,7 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
       </div>
 
       {/* 3-Stage Selector Tabs */}
+      <div ref={stageTopRef} />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         {program.stages.map((st) => {
           const rec = progress.stages[st.stageNumber];
@@ -578,7 +592,7 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
                 })}
               </div>
 
-              {!submittedQuiz && (
+              {!submittedQuiz ? (
                 <button
                   type="button"
                   disabled={answeredCount < 25}
@@ -589,7 +603,52 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
                     ? `Answer All 25 Questions to Submit (${answeredCount}/25 Completed)`
                     : 'Submit & Grade Stage Assessment (Pass Threshold: 20/25)'}
                 </button>
+              ) : (
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={handleRetest}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-bold text-stone-700 hover:border-[#0F294A] cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> Retake Stage 0{activeStage.stageNumber}
+                  </button>
+
+                  {stageRecord.passed && activeStage.stageNumber < 3 && (
+                    <button
+                      type="button"
+                      onClick={handleMoveToNextStage}
+                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 transition shadow-sm cursor-pointer"
+                    >
+                      <span>Move to Stage {activeStage.stageNumber + 1}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  )}
+
+                  {stageRecord.passed && activeStage.stageNumber === 3 && (
+                    <a
+                      href="/dashboard"
+                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 transition shadow-sm"
+                    >
+                      <span>View Verified Progress on Dashboard</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </a>
+                  )}
+                </div>
               )}
+            </div>
+          )}
+
+          {/* Also show Move to Next Stage button at bottom when returning to an already-passed stage */}
+          {!quizOpen && stageRecord.passed && activeStage.stageNumber < 3 && (
+            <div className="mt-3 flex justify-end">
+              <button
+                type="button"
+                onClick={handleMoveToNextStage}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition shadow-xs cursor-pointer"
+              >
+                <span>Stage 0{activeStage.stageNumber} Passed · Move to Stage {activeStage.stageNumber + 1}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
             </div>
           )}
         </div>
@@ -597,3 +656,4 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
     </div>
   );
 }
+
