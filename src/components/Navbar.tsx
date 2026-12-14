@@ -8,12 +8,11 @@ import type { User } from '@supabase/supabase-js';
 import { Bookmark, LogOut, Sun, Moon } from 'lucide-react';
 
 export default function Navbar() {
-if (pathname === '/') return null;
   const [user, setUser] = useState<User | null>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const router = useRouter();
   const pathname = usePathname();
-  const isLoginPage = pathname === '/login';
+const isLoginPage = pathname === '/login';
 
   useEffect(() => {
     if (!supabase) return;
@@ -27,6 +26,7 @@ if (pathname === '/') return null;
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
     });
+  if (pathname === '/') return null;
 
     return () => subscription.unsubscribe();
   }, []);
@@ -67,6 +67,7 @@ if (pathname === '/') return null;
     router.replace('/login');
     router.refresh();
   };
+  if (pathname === '/') return null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-stone-200/90 bg-white/95 backdrop-blur-xl shadow-2xs">
@@ -160,6 +161,7 @@ if (pathname === '/') return null;
     </header>
   );
 }
+
 
 
 
