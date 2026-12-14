@@ -9,43 +9,44 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [status, setStatus] = useState<'checking' | 'authed' | 'guest'>('checking');
 
+  const isPublicRoute = pathname === '/' || pathname === '/login';
+
   useEffect(() => {
     let active = true;
 
-    async function checkSession() {
+    async function checkAuth() {
       if (!supabase) {
         if (active) setStatus('authed');
         return;
       }
-
       const { data } = await supabase.auth.getSession();
       if (!active) return;
 
       if (data.session?.user) {
         setStatus('authed');
         if (pathname === '/login') {
-          router.replace('/');
+          router.replace('/workspace');
         }
       } else {
         setStatus('guest');
-        if (pathname !== '/login') {
+        if (!isPublicRoute) {
           router.replace('/login');
         }
       }
     }
 
-    checkSession();
+    checkAuth();
 
     const sub = supabase?.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       if (session?.user) {
         setStatus('authed');
         if (pathname === '/login') {
-          router.replace('/');
+          router.replace('/workspace');
         }
       } else {
         setStatus('guest');
-        if (pathname !== '/login') {
+        if (!isPublicRoute) {
           router.replace('/login');
         }
       }
@@ -55,7 +56,12 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
       active = false;
       sub?.data.subscription.unsubscribe();
     };
-  }, [pathname, router]);
+  }, [pathname, isPublicRoute, router]);
+
+  // Never block rendering of the public About page ('/')
+  if (pathname === '/') {
+    return <>{children}</>;
+  }
 
   if (status === 'checking') {
     return (
@@ -68,11 +74,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (status === 'guest' && pathname !== '/login') {
-    return null;
-  }
-
-  if (status === 'authed' && pathname === '/login') {
+  if ((status === 'guest' && !isPublicRoute) || (status === 'authed' && pathname === '/login')) {
     return null;
   }
 

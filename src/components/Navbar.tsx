@@ -71,7 +71,7 @@ const isLoginPage = pathname === '/login';
   return (
     <header className="sticky top-0 z-50 border-b border-stone-200/90 bg-white/95 backdrop-blur-xl shadow-2xs">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-22 sm:h-26">
-        <Link href={user ? '/' : '/login'} className="group flex items-center shrink-0 py-1.5">
+        <Link href={user ? '/workspace' : '/'} className="group flex items-center shrink-0 py-1.5">
           <div className="rounded-xl bg-white px-2.5 py-1 shadow-2xs">
             <img
               src="/images/logo.png"
@@ -160,6 +160,7 @@ const isLoginPage = pathname === '/login';
     </header>
   );
 }
+
 
 
 
