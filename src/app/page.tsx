@@ -29,13 +29,15 @@ export default function AboutLandingPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-stone-900">
-      {/* Top Header with Brand & Top-Right Sign Up / Login Action */}
+      {/* Top Header with BuildToCite Logo & Top-Right Login / Sign Up Buttons */}
       <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/95 backdrop-blur-xs">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-[#0F294A] text-white flex items-center justify-center font-mono text-sm font-extrabold shadow-xs">
-              B2C
-            </div>
+          <Link href="/" className="flex items-center gap-3">
+            <img
+              src="/icon.png"
+              alt="BuildToCite Logo"
+              className="h-9 w-9 rounded-xl object-contain shadow-xs border border-stone-200 bg-white p-0.5"
+            />
             <div>
               <span className="text-base sm:text-lg font-extrabold tracking-tight text-stone-950">
                 BuildToCite
@@ -46,34 +48,31 @@ export default function AboutLandingPage() {
             </div>
           </Link>
 
-          {/* Top-Right Sign Up / Login Buttons */}
-          <div className="flex items-center gap-2.5">
-            {isSignedIn ? (
+          {/* Top-Right Login / Sign Up Actions (Always Visible Before Entering App) */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {isSignedIn && (
               <Link
                 href="/workspace"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0F294A] px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-[#193d6b] transition shadow-xs"
+                className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
               >
-                <span>Open Workspace</span>
-                <ArrowRight className="h-4 w-4 text-orange-300" />
+                <span>Workspace</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-stone-800 hover:border-[#0F294A] hover:text-[#0F294A] transition"
-                >
-                  <LogIn className="h-3.5 w-3.5" />
-                  <span>Login</span>
-                </Link>
-                <Link
-                  href="/login?mode=signup"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] transition shadow-xs"
-                >
-                  <UserPlus className="h-3.5 w-3.5" />
-                  <span>Sign Up</span>
-                </Link>
-              </>
             )}
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-stone-800 hover:border-[#0F294A] hover:text-[#0F294A] transition"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span>Login</span>
+            </Link>
+            <Link
+              href="/login?mode=signup"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] transition shadow-xs"
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              <span>Sign Up</span>
+            </Link>
           </div>
         </div>
       </header>
@@ -91,8 +90,15 @@ export default function AboutLandingPage() {
           </div>
 
           <div className="p-6 sm:p-10 md:p-12 -mt-12 relative z-10 space-y-5 text-white">
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/15 px-3.5 py-1 font-mono text-xs font-bold text-orange-300">
-              <Sparkles className="h-3.5 w-3.5" /> ABOUT BUILDTOCITE · BRIDGING THEORY TO VERIFIED EXECUTION
+            <div className="flex flex-wrap items-center gap-3">
+              <img
+                src="/icon.png"
+                alt="BuildToCite Emblem"
+                className="h-10 w-10 rounded-xl bg-white p-1 shadow-md object-contain"
+              />
+              <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/15 px-3.5 py-1 font-mono text-xs font-bold text-orange-300">
+                <Sparkles className="h-3.5 w-3.5" /> ABOUT BUILDTOCITE · BRIDGING THEORY TO VERIFIED EXECUTION
+              </div>
             </div>
 
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
@@ -268,8 +274,15 @@ export default function AboutLandingPage() {
         <section className="rounded-3xl border border-slate-800 bg-gradient-to-r from-[#08172E] via-[#0F294A] to-[#193D6B] p-8 sm:p-10 text-white shadow-lg">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-orange-300">
-                <ShieldCheck className="h-4 w-4" /> READY TO START BUILDING &amp; VERIFYING YOUR SKILLS?
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/icon.png"
+                  alt="BuildToCite Logo"
+                  className="h-8 w-8 rounded-lg bg-white p-0.5 object-contain"
+                />
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-orange-300">
+                  <ShieldCheck className="h-4 w-4" /> READY TO START BUILDING &amp; VERIFYING YOUR SKILLS?
+                </span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold">
                 Create Your Free Engineering Workspace Today
@@ -282,32 +295,20 @@ export default function AboutLandingPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              {isSignedIn ? (
-                <Link
-                  href="/workspace"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-[#EA580C] px-6 py-3.5 text-sm font-bold text-white hover:bg-[#C2410C] transition shadow-md"
-                >
-                  <span>Continue to Your Workspace</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    href="/login"
-                    className="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-5 py-3.5 text-sm font-bold text-white hover:bg-white/20 transition"
-                  >
-                    <LogIn className="h-4 w-4" />
-                    <span>Login</span>
-                  </Link>
-                  <Link
-                    href="/login?mode=signup"
-                    className="inline-flex items-center gap-2 rounded-2xl bg-[#EA580C] px-6 py-3.5 text-sm font-bold text-white hover:bg-[#C2410C] transition shadow-md"
-                  >
-                    <UserPlus className="h-4 w-4" />
-                    <span>Sign Up Free</span>
-                  </Link>
-                </>
-              )}
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-5 py-3.5 text-sm font-bold text-white hover:bg-white/20 transition"
+              >
+                <LogIn className="h-4 w-4" />
+                <span>Login</span>
+              </Link>
+              <Link
+                href="/login?mode=signup"
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#EA580C] px-6 py-3.5 text-sm font-bold text-white hover:bg-[#C2410C] transition shadow-md"
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>Sign Up Free</span>
+              </Link>
             </div>
           </div>
         </section>
