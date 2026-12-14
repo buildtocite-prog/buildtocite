@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { ALL_PROJECTS, ProjectBlueprint, STREAM_META, normalizeStreamCode } from '@/data/projects';
 import { CAREER_ROADMAPS, CareerRoadmap } from '@/data/careers';
@@ -22,6 +23,7 @@ import {
   Bookmark,
   Sparkles,
   RefreshCw,
+  LogOut,
 } from 'lucide-react';
 
 interface ActiveProjectProgress {
@@ -49,6 +51,7 @@ interface StoredFileItem {
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [userName, setUserName] = useState<string>('Engineer');
@@ -245,6 +248,14 @@ export default function DashboardPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const handleSignOut = async () => {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    router.push('/');
+    router.refresh();
+  };
+
   const handleDeleteResume = async (path: string) => {
     if (!supabase || !userId) return;
     await supabase.storage.from('resumes').remove([path]);
@@ -278,6 +289,16 @@ export default function DashboardPage() {
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
               Welcome back, <span className="text-[#FF7A1A]">{userName}</span>
             </h1>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25 transition cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" /> Sign Out
+              </button>
+            </div>
 
             <p className="text-xs sm:text-sm text-slate-200">
               {userEmail} ·{' '}
@@ -680,4 +701,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
 

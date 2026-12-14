@@ -143,14 +143,7 @@ export default function Navbar() {
               </button>
             )}
 
-            <button
-              onClick={handleSignOut}
-              title={`Signed in as ${user.email || 'Member'}`}
-              className="ml-0.5 inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
+            <Link href="/dashboard" className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F294A] px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white hover:bg-[#193d6b] transition shadow-xs">Dashboard</Link>
           </nav>
         ) : (
           !isLoginPage && (
@@ -166,4 +159,5 @@ export default function Navbar() {
     </header>
   );
 }
+
 
