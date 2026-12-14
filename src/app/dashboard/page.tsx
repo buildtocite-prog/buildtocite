@@ -251,9 +251,11 @@ export default function DashboardPage() {
     await fetchUserResumes(userId);
   };
 
-  // Determine primary "Continue Where You Stopped" target
+  // Determine primary "Continue Where You Stopped" target with explicit types
   const primaryCareer = activeCareers[0] || null;
-  const primaryProject = activeProjects[0] || savedProjects[0] || null;
+  const primaryProjectProgress = activeProjects[0] || null;
+  const primaryProjectBlueprint: ProjectBlueprint | null =
+    primaryProjectProgress?.project || savedProjects[0] || null;
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-8 animate-enter">
@@ -311,24 +313,20 @@ export default function DashboardPage() {
                   <Play className="h-3.5 w-3.5" /> Resume Career Roadmap →
                 </Link>
               </>
-            ) : role === 'student' && primaryProject ? (
+            ) : role === 'student' && primaryProjectBlueprint ? (
               <>
                 <div>
                   <div className="text-sm font-extrabold text-white line-clamp-1">
-                    {'project' in primaryProject
-                      ? primaryProject.project.title
-                      : primaryProject.title}
+                    {primaryProjectBlueprint.title}
                   </div>
                   <div className="text-xs text-slate-300 mt-0.5">
-                    {'project' in primaryProject
-                      ? `${primaryProject.completedSteps}/4 Phases · ${primaryProject.lastStepTitle}`
+                    {primaryProjectProgress
+                      ? `${primaryProjectProgress.completedSteps}/4 Phases · ${primaryProjectProgress.lastStepTitle}`
                       : 'Bookmarked Capstone Blueprint'}
                   </div>
                 </div>
                 <Link
-                  href={`/projects/${
-                    'project' in primaryProject ? primaryProject.project.slug : primaryProject.slug
-                  }`}
+                  href={`/projects/${primaryProjectBlueprint.slug}`}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#C2410C] transition"
                 >
                   <Play className="h-3.5 w-3.5" /> Continue Project Build →
@@ -682,3 +680,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+
