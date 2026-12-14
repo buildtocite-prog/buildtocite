@@ -69,7 +69,7 @@ const isLoginPage = pathname === '/login';
   if (pathname === '/' || pathname === '/login') return null;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-200/90 bg-white/95 backdrop-blur-xl shadow-2xs">
+    <header className="sticky top-0 z-50 border-b border-stone-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#0B1426]/95 backdrop-blur-xl shadow-2xs">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-22 sm:h-26">
         <Link href={user ? '/workspace' : '/'} className="group flex items-center shrink-0 py-1.5">
           <div className="rounded-xl px-2.5 py-1 shadow-2xs">
@@ -82,7 +82,7 @@ const isLoginPage = pathname === '/login';
         </Link>
 
         {user ? (
-          <nav className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-bold text-stone-700">
+          <nav className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-bold text-stone-700 dark:text-slate-100">
             <Link
               href="/workspace"
               className="rounded-xl px-2.5 sm:px-3 py-2 hover:bg-stone-100 hover:text-stone-950 transition"
@@ -97,13 +97,13 @@ const isLoginPage = pathname === '/login';
             </Link>
             <Link
               href="/careers"
-              className="rounded-xl px-2.5 sm:px-3 py-2 text-[#0F294A] bg-blue-500/10 hover:bg-blue-500/15 transition"
+              className="rounded-xl px-2.5 sm:px-3 py-2 text-[#0F294A] dark:text-sky-300 bg-blue-500/10 dark:bg-sky-500/15 hover:bg-blue-500/15 dark:hover:bg-sky-500/25 transition"
             >
               Careers
             </Link>
             <Link
               href="/resume"
-              className="rounded-xl px-2.5 sm:px-3 py-2 text-[#C2410C] bg-orange-500/10 hover:bg-orange-500/15 transition"
+              className="rounded-xl px-2.5 sm:px-3 py-2 text-[#C2410C] dark:text-orange-300 bg-orange-500/10 dark:bg-orange-500/15 hover:bg-orange-500/15 dark:hover:bg-orange-500/25 transition"
             >
               AI Resume
             </Link>
@@ -117,7 +117,7 @@ const isLoginPage = pathname === '/login';
               href="/saved"
               className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 hover:bg-stone-100 hover:text-stone-950 transition"
             >
-              <Bookmark className="h-4 w-4 text-[#0F294A]" />
+              <Bookmark className="h-4 w-4 text-[#0F294A] dark:text-sky-400" />
               <span className="hidden sm:inline">Saved</span>
             </Link>
 
@@ -128,11 +128,11 @@ const isLoginPage = pathname === '/login';
                 onClick={toggleTheme}
                 aria-label="Toggle dark and light mode"
                 title={theme === 'light' ? 'Switch to Blueprint Dark Mode' : 'Switch to Drafting Light Mode'}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-2 text-xs font-bold text-stone-700 hover:border-[#0F294A] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 px-2.5 py-2 text-xs font-bold text-stone-700 dark:text-slate-100 hover:border-[#0F294A] transition cursor-pointer"
               >
                 {theme === 'light' ? (
                   <>
-                    <Moon className="h-3.5 w-3.5 text-[#0F294A]" />
+                    <Moon className="h-3.5 w-3.5 text-[#0F294A] dark:text-sky-400" />
                     <span className="hidden md:inline">Dark</span>
                   </>
                 ) : (
@@ -160,6 +160,7 @@ const isLoginPage = pathname === '/login';
     </header>
   );
 }
+
 
 
 

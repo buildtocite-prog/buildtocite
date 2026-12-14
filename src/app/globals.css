@@ -120,3 +120,6 @@ html.dark .bg-emerald-50 {
 .animate-enter {
   animation: fadeSlideUp 0.35s ease-out both;
 }
+
+html.dark .bg-white\/95, html.dark .bg-white\/90 { background-color: rgba(11, 20, 38, 0.95) !important; }
+
