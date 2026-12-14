@@ -1,5 +1,28 @@
 ﻿import { AssessmentQuestion, RoleLearningProgram } from './types';
 
+function deterministicShuffleOptions(
+  seedKey: string,
+  opts: [string, string, string, string],
+  correctIdx: 0 | 1 | 2 | 3
+): { options: [string, string, string, string]; correctIndex: 0 | 1 | 2 | 3 } {
+  let hash = 2166136261;
+  for (let i = 0; i < seedKey.length; i++) {
+    hash ^= seedKey.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const indices = [0, 1, 2, 3];
+  for (let i = 3; i > 0; i--) {
+    hash = Math.imul(hash ^ (hash >>> 15), 2246822519);
+    const j = (hash >>> 0) % (i + 1);
+    const tmp = indices[i];
+    indices[i] = indices[j];
+    indices[j] = tmp;
+  }
+  const shuffled = indices.map((idx) => opts[idx]) as [string, string, string, string];
+  const newCorrect = indices.indexOf(correctIdx) as 0 | 1 | 2 | 3;
+  return { options: shuffled, correctIndex: newCorrect };
+}
+
 function makeQuestions(
   prefix: string,
   specs: Array<{
@@ -12,17 +35,21 @@ function makeQuestions(
     exp: string;
   }>
 ): AssessmentQuestion[] {
-  return specs.map((s, i) => ({
-    id: `${prefix}-q${String(i + 1).padStart(2, '0')}`,
-    type: s.type,
-    difficulty: s.diff,
-    topic: s.topic,
-    marks: 1,
-    question: s.q,
-    options: s.opts,
-    correctIndex: s.ans,
-    explanation: s.exp,
-  }));
+  return specs.map((s, i) => {
+    const id = `${prefix}-q${String(i + 1).padStart(2, '0')}`;
+    const { options, correctIndex } = deterministicShuffleOptions(id, s.opts, s.ans);
+    return {
+      id,
+      type: s.type,
+      difficulty: s.diff,
+      topic: s.topic,
+      marks: 1,
+      question: s.q,
+      options,
+      correctIndex,
+      explanation: s.exp,
+    };
+  });
 }
 
 export const AI_ML_ENGINEER_PROGRAM: RoleLearningProgram = {
