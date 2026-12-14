@@ -379,19 +379,10 @@ export default function HomePage() {
             {visibleCareers.map((track) => (
               <div
                 key={track.id}
-                className="card-tactile rounded-2xl border border-stone-200/90 bg-white p-6 flex flex-col justify-between hover:border-[#C2410C]"
+                className="card-tactile group overflow-hidden rounded-2xl border border-stone-200/90 bg-white flex flex-col justify-between hover:border-[#C2410C]"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="font-mono text-xs font-bold text-[#C2410C]">
-                      {track.trackCode}
-                    </span>
-                    <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
-                      {track.salaryRangeInr}
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg font-extrabold text-stone-950">{track.title}</h3>
+                  <div className="relative h-36 w-full overflow-hidden bg-[#08172E]"><img src={track.banner} alt={track.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-[#08172E]/88 via-[#08172E]/25 to-transparent" /><div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2"><span className="font-mono text-[11px] font-bold text-orange-300">{track.trackCode}</span><span className="rounded-full bg-emerald-950/80 border border-emerald-400/30 backdrop-blur-xs px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-200">{track.salaryRangeInr}</span></div></div><div className="p-5 pb-0"><h3 className="text-lg font-extrabold text-stone-950">{track.title}</h3>
                   <p className="mt-2 text-xs text-stone-600 leading-relaxed">{track.tagline}</p>
 
                   <div className="mt-4 flex flex-wrap gap-1.5">
@@ -404,9 +395,7 @@ export default function HomePage() {
                       </span>
                     ))}
                   </div>
-                </div>
-
-                <div className="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-2 text-xs font-bold">
+                </div></div><div className="mx-5 mb-5 mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-2 text-xs font-bold">
                   <Link
                     href={`/careers?track=${track.id}`}
                     className="inline-flex items-center gap-1 text-[#0F294A] hover:underline"
@@ -452,3 +441,4 @@ export default function HomePage() {
     </div>
   );
 }
+

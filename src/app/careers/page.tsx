@@ -139,7 +139,7 @@ function CareersInner() {
         {/* Right Full 3-Stage Career Roadmap */}
         <div className="lg:col-span-7">
           {activeRoadmap && (
-            <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-xs"><div className="relative h-44 sm:h-52 w-full bg-[#08172E]"><img src={activeRoadmap.banner} alt={activeRoadmap.title} className="h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-[#08172E]/85 via-[#08172E]/20 to-transparent" /><div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-center justify-between gap-2"><span className="font-mono text-xs font-bold text-orange-300">{activeRoadmap.trackCode}</span><span className="rounded-full bg-emerald-950/85 border border-emerald-400/30 px-3 py-1 font-mono text-xs font-bold text-emerald-200">{activeRoadmap.salaryRangeInr} · {activeRoadmap.demandGrowth}</span></div></div><div className="p-6 sm:p-8 space-y-6">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-2 font-mono text-xs">
                   <span className="rounded-md bg-[#0F294A] px-2.5 py-0.5 text-white font-bold">
@@ -255,7 +255,7 @@ function CareersInner() {
                   Auto-Load {activeRoadmap.title} Keywords into AI ATS Resume Builder →
                 </Link>
               </div>
-            </div>
+            </div></div>
           )}
         </div>
       </div>
@@ -270,3 +270,4 @@ export default function CareersPage() {
     </Suspense>
   );
 }
+

@@ -65,70 +65,70 @@ export const STREAM_META: Record<
     short: 'CSE',
     label: 'Computer Science Engineering (CSE)',
     desc: 'Distributed systems, compilers, cloud-native architectures, edge computing, and full-stack software products.',
-    banner: '/images/stream-cs.jpg',
+    banner: '/images/streams/cse.jpg',
   },
   AI_DS: {
     code: '02',
     short: 'AI & DS',
     label: 'AI, Machine Learning & Data Science',
     desc: 'Agentic RAG pipelines, multimodal vision models, federated learning, time-series forecasting, and MLOps.',
-    banner: '/images/stream-ai.jpg',
+    banner: '/images/streams/ai-ds.jpg',
   },
   ECE: {
     code: '03',
     short: 'ECE',
     label: 'Electronics & Communication (ECE)',
     desc: 'RISC-V RTL & VLSI design, STM32/ESP32-S3 embedded firmware, 5G NR physical layer, RF & IoT edge nodes.',
-    banner: '/images/stream-ece.jpg',
+    banner: '/images/streams/ece.jpg',
   },
   IT: {
     code: '04',
     short: 'IT',
     label: 'Information Technology (IT)',
     desc: 'Zero-trust cybersecurity, Kubernetes cloud infrastructure, enterprise API gateways, and automated DevSecOps.',
-    banner: '/images/stream-it.jpg',
+    banner: '/images/streams/it.jpg',
   },
   EEE: {
     code: '05',
     short: 'EEE',
     label: 'Electrical & Electronics (EEE)',
     desc: 'EV traction inverters, active BMS balancing, MPPT solar microgrids, smart grid protection, and power quality.',
-    banner: '/images/stream-eee.jpg',
+    banner: '/images/streams/eee.jpg',
   },
   MECH: {
     code: '06',
     short: 'MECH',
     label: 'Mechanical Engineering',
     desc: 'AMR mobile robotics, generative topology optimization, CFD thermal cooling, digital twins, and CNC predictive health.',
-    banner: '/images/stream-mech.jpg',
+    banner: '/images/streams/mech.jpg',
   },
   AERO: {
     code: '07',
     short: 'AERO',
     label: 'Aerospace Engineering',
     desc: 'VTOL tilt-rotor UAVs, PX4 autonomous flight control, CubeSat ADCS attitude determination, and supersonic CFD.',
-    banner: '/images/stream-aero.jpg',
+    banner: '/images/streams/aero.jpg',
   },
   CHEM: {
     code: '08',
     short: 'CHEM',
     label: 'Chemical Engineering',
     desc: 'PEM green hydrogen electrolyzers, CO2 direct air capture, ASPEN process intensification, and continuous flow synthesis.',
-    banner: '/images/stream-chem.jpg',
+    banner: '/images/streams/chem.jpg',
   },
   BIOMED: {
     code: '09',
     short: 'BIOMED',
     label: 'Biomedical Engineering',
     desc: '12-lead wearable ECG arrhythmia detection, cuffless PPG blood pressure, EMG bionic prosthetics, and point-of-care diagnostics.',
-    banner: '/images/stream-biomed.jpg',
+    banner: '/images/streams/biomed.jpg',
   },
   CIVIL: {
     code: '10',
     short: 'CIVIL',
     label: 'Civil Engineering',
     desc: 'Low-carbon geopolymer concrete, structural health monitoring (SHM), GIS flood routing, and automated BIM digital twins.',
-    banner: '/images/stream-civil.jpg',
+    banner: '/images/streams/civil.jpg',
   },
 };
 
@@ -584,4 +584,6 @@ function buildProject(stream: StreamCode, index: number, t: SeedSpec['topics'][n
 export const ALL_PROJECTS: ProjectBlueprint[] = STREAM_SEEDS.flatMap((seed) =>
   seed.topics.map((topic, idx) => buildProject(seed.stream, idx, topic))
 );
+
+
 
