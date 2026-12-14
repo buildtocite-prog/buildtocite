@@ -23,6 +23,8 @@ import {
   Award,
   Calendar,
   Building2,
+  FileUp,
+  FileText,
 } from 'lucide-react';
 
 function createInitialsBadgeDataUrl(initials: string, isProfessional: boolean): string {
@@ -82,11 +84,53 @@ async function compressImageToAvatar(file: File): Promise<string> {
   });
 }
 
+async function parseUploadedResumeFile(file: File): Promise<{
+  name: string;
+  mimeType: string;
+  sizeKb: number;
+  textContent: string;
+  dataUrl: string;
+  uploadedAt: string;
+}> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Failed to read resume file'));
+    reader.readAsDataURL(file);
+  });
+
+  let textContent = '';
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith('.txt') || lower.endsWith('.tex') || lower.endsWith('.md')) {
+    textContent = await file.text();
+  } else {
+    const raw = await file.text();
+    const cleaned = raw
+      .replace(/[^\x20-\x7E\r\n\t]/g, ' ')
+      .replace(/\s{3,}/g, '\n')
+      .trim();
+    textContent =
+      cleaned.length > 80
+        ? cleaned.slice(0, 12000)
+        : `Uploaded Resume Document: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+  }
+
+  return {
+    name: file.name,
+    mimeType: file.type || 'application/octet-stream',
+    sizeKb: Math.max(1, Math.round(file.size / 1024)),
+    textContent,
+    dataUrl,
+    uploadedAt: new Date().toISOString(),
+  };
+}
+
 function AuthFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const resumeInputRef = useRef<HTMLInputElement | null>(null);
 
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
@@ -106,6 +150,17 @@ function AuthFormContent() {
   const [organisationName, setOrganisationName] = useState('');
   const [profession, setProfession] = useState('');
   const [experienceYears, setExperienceYears] = useState('1–3 Years');
+
+  // Existing Resume Upload State (for Professionals)
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [parsedResume, setParsedResume] = useState<{
+    name: string;
+    mimeType: string;
+    sizeKb: number;
+    textContent: string;
+    dataUrl: string;
+    uploadedAt: string;
+  } | null>(null);
 
   // Credentials
   const [email, setEmail] = useState('');
@@ -169,6 +224,19 @@ function AuthFormContent() {
     }
   };
 
+  const handleResumeChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setResumeFile(file);
+      const parsed = await parseUploadedResumeFile(file);
+      setParsedResume(parsed);
+      setErrorMsg('');
+    } catch {
+      setErrorMsg('Could not read the uploaded resume file. Please try a PDF, DOCX, TEX, or TXT file.');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -219,8 +287,21 @@ function AuthFormContent() {
             profession: profession.trim(),
             experience_years: experienceYears,
             designation: `${profession.trim()} at ${organisationName.trim()} (${experienceYears})`,
+            existing_resume_name: parsedResume?.name || '',
+            existing_resume_text: parsedResume?.textContent?.slice(0, 6000) || '',
           }),
     };
+
+    if (parsedResume) {
+      try {
+        localStorage.setItem('btc_existing_resume', JSON.stringify(parsedResume));
+      } catch {
+        localStorage.setItem(
+          'btc_existing_resume',
+          JSON.stringify({ ...parsedResume, dataUrl: '' })
+        );
+      }
+    }
 
     if (!supabase) {
       localStorage.setItem('btc_user_profile', JSON.stringify(profileMetadata));
@@ -240,6 +321,11 @@ function AuthFormContent() {
           },
         });
         if (error) throw error;
+
+        if (data.session?.user && resumeFile) {
+          const path = `${data.session.user.id}/${Date.now()}-${resumeFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          await supabase.storage.from('resumes').upload(path, resumeFile, { upsert: true });
+        }
 
         if (data.session) {
           router.push('/workspace');
@@ -266,7 +352,6 @@ function AuthFormContent() {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#FAF8F5] dark:bg-[#070E1C] flex flex-col justify-center py-8 px-3.5 sm:px-6 transition-colors duration-300">
-      {/* 3D Perspective Comets & Starfield Sky */}
       <LoginComet3D />
 
       <div
@@ -274,7 +359,6 @@ function AuthFormContent() {
           mode === 'signup' ? 'max-w-lg' : 'max-w-md'
         } space-y-4 transition-all duration-300`}
       >
-        {/* Top Navigation Row: Back to About + Theme Switcher */}
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
@@ -302,7 +386,6 @@ function AuthFormContent() {
           </div>
         </div>
 
-        {/* 3D Interactive Glass Auth Card */}
         <TiltCard3D
           lightGlow="rgba(67, 56, 202, 0.16)"
           darkGlow="rgba(56, 189, 248, 0.22)"
@@ -327,7 +410,6 @@ function AuthFormContent() {
               </div>
             </div>
 
-            {/* Login / Sign Up Switcher */}
             <div className="grid grid-cols-2 rounded-xl bg-stone-100 dark:bg-slate-900 p-1 border border-stone-200/70 dark:border-slate-800">
               <button
                 type="button"
@@ -520,7 +602,7 @@ function AuthFormContent() {
                     </div>
                   </div>
 
-                  {/* Role-Specific Fields: Student (College Name, Degree & Year) vs Professional (Organisation Name, Profession & Experience) */}
+                  {/* Role-Specific Fields */}
                   {persona === 'student' ? (
                     <div className="space-y-2.5">
                       <div className="space-y-1">
@@ -637,6 +719,64 @@ function AuthFormContent() {
                             </select>
                           </div>
                         </div>
+                      </div>
+
+                      {/* Upload Existing Resume Option for Professionals */}
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                          Upload Existing Resume (Optional · PDF, DOCX, TEX, TXT)
+                        </label>
+                        <input
+                          ref={resumeInputRef}
+                          type="file"
+                          accept=".pdf,.doc,.docx,.tex,.txt,.md"
+                          onChange={handleResumeChange}
+                          className="hidden"
+                        />
+                        {parsedResume ? (
+                          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/50 px-3 py-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <FileText className="h-4 w-4 text-emerald-700 dark:text-teal-300 shrink-0" />
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-stone-900 dark:text-white truncate">
+                                  {parsedResume.name}
+                                </p>
+                                <p className="text-[10px] text-stone-600 dark:text-slate-300">
+                                  {parsedResume.sizeKb} KB · Ready to view &amp; upgrade in AI Resume Studio
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => resumeInputRef.current?.click()}
+                                className="rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[10px] font-bold text-stone-700 dark:text-slate-200 cursor-pointer"
+                              >
+                                Replace
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setResumeFile(null);
+                                  setParsedResume(null);
+                                  if (resumeInputRef.current) resumeInputRef.current.value = '';
+                                }}
+                                className="rounded-lg p-1 text-stone-500 hover:text-rose-600 cursor-pointer"
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => resumeInputRef.current?.click()}
+                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-orange-300 dark:border-orange-700/80 bg-orange-50/40 dark:bg-orange-950/25 py-2.5 px-3 text-xs font-bold text-[#C2410C] dark:text-amber-300 hover:bg-orange-50 dark:hover:bg-orange-950/45 transition cursor-pointer"
+                          >
+                            <FileUp className="h-4 w-4" />
+                            <span>Attach Existing Resume to Display &amp; Upgrade Later</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}

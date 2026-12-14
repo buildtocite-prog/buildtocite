@@ -1,643 +1,627 @@
 ﻿'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CAREER_ROADMAPS } from '@/data/careers';
-import { ALL_PROJECTS } from '@/data/projects';
 import { supabase } from '@/lib/supabase';
+import { CAREER_TRACKS } from '@/data/careers';
 import {
   FileText,
   Sparkles,
+  Download,
   Copy,
   Check,
-  Download,
+  FileUp,
+  PlusCircle,
   CheckCircle2,
-  AlertTriangle,
-  Plus,
-  Trash2,
+  Award,
+  Layers,
+  ArrowLeft,
 } from 'lucide-react';
 
-interface ResumeProject {
-  title: string;
-  stack: string;
-  bullet1: string;
-  bullet2: string;
+interface StoredResume {
+  name: string;
+  mimeType: string;
+  sizeKb: number;
+  textContent: string;
+  dataUrl: string;
+  uploadedAt: string;
 }
 
-function escapeLatex(str: string): string {
-  return str
-    .replace(/\\/g, '\\textbackslash{}')
-    .replace(/&/g, '\\&')
-    .replace(/%/g, '\\%')
-    .replace(/\$/g, '\\$')
-    .replace(/#/g, '\\#')
-    .replace(/_/g, '\\_')
-    .replace(/\{/g, '\\{')
-    .replace(/\}/g, '\\}');
-}
-
-function ResumeBuilderInner() {
+function ResumeStudioContent() {
   const searchParams = useSearchParams();
-  const initialTrack = searchParams.get('track') || CAREER_ROADMAPS[0].id;
+  const initialTrackId = searchParams.get('track') || CAREER_TRACKS[0]?.id || 'ai-ml-engineer';
+  const uploadRef = useRef<HTMLInputElement | null>(null);
 
-  const [selectedTrackId, setSelectedTrackId] = useState<string>(initialTrack);
-  const activeTrack =
-    CAREER_ROADMAPS.find((t) => t.id === selectedTrackId) || CAREER_ROADMAPS[0];
+  const [selectedTrackId, setSelectedTrackId] = useState(initialTrackId);
+  const [existingResume, setExistingResume] = useState<StoredResume | null>(null);
+  const [profile, setProfile] = useState<Record<string, string>>({});
+  const [completedCourses, setCompletedCourses] = useState<
+    { trackTitle: string; stageName: string; deliverable: string; score?: number }[]
+  >([]);
 
-  const [fullName, setFullName] = useState('Bhavankumar D');
-  const [roleHeadline, setRoleHeadline] = useState('B.E. Electronics & Communication Engineering');
-  const [location, setLocation] = useState('Erode, Tamil Nadu, India');
-  const [email, setEmail] = useState('buildtocite@gmail.com');
-  const [phone, setPhone] = useState('+91 96299 74001');
-  const [linkedin, setLinkedin] = useState('linkedin.com/in/bhavankumar-d-318531255');
-  const [github, setGithub] = useState('github.com/buildtocite-prog');
-
-  const [educationDegree, setEducationDegree] = useState(
-    'B.E. in Electronics and Communication Engineering (CGPA: 9.90 / 10)'
-  );
-  const [educationYear, setEducationYear] = useState('2021 – 2024');
-  const [skillsText, setSkillsText] = useState(activeTrack.coreSkills.join(', '));
-  const [certificationsText, setCertificationsText] = useState(
-    activeTrack.freeResources.map((r) => `${r.title} (${r.provider})`).join(' | ')
-  );
-
-  const [projects, setProjects] = useState<ResumeProject[]>([
-    {
-      title: 'Edge-AI Predictive Bearing Fault Classifier on ESP32-S3',
-      stack: 'Embedded C, ESP32-S3, INT8 1D-CNN, FFT',
-      bullet1:
-        'Engineered an INT8-quantized 1D-CNN vibration fault classifier on ESP32-S3 SRAM achieving <12 ms local inference latency without cloud dependency.',
-      bullet2:
-        'Integrated real-time FFT spectral feature extraction and benchmarked accuracy, peak SRAM footprint, and energy per inference against IEEE baselines.',
-    },
-  ]);
-
-  const [selectedBlueprintSlug, setSelectedBlueprintSlug] = useState<string>(
-    ALL_PROJECTS[0].slug
-  );
-  const [aiPromptInput, setAiPromptInput] = useState('');
-  const [generatingAi, setGeneratingAi] = useState(false);
+  // Upgraded Resume Builder State
+  const [isUpgradeActive, setIsUpgradeActive] = useState(false);
+  const [candidateName, setCandidateName] = useState('');
+  const [candidateEmail, setCandidateEmail] = useState('');
+  const [candidateRole, setCandidateRole] = useState('');
+  const [candidateOrg, setCandidateOrg] = useState('');
+  const [experienceYears, setExperienceYears] = useState('');
+  const [summaryText, setSummaryText] = useState('');
+  const [extraSkills, setExtraSkills] = useState('');
   const [copiedTex, setCopiedTex] = useState(false);
 
-  // Automatically load user's saved BuildToCite projects if signed in
+  const selectedTrack = useMemo(
+    () => CAREER_TRACKS.find((t) => t.id === selectedTrackId) || CAREER_TRACKS[0],
+    [selectedTrackId]
+  );
+
   useEffect(() => {
-    async function hydrateFromAccount() {
-      if (!supabase) return;
-      const { data: authData } = await supabase.auth.getUser();
-      const user = authData.user;
-      if (!user) return;
-
-      if (user.email) setEmail(user.email);
-      const meta = user.user_metadata || {};
-      if (meta.full_name) setFullName(meta.full_name);
-      if (meta.designation) {
-        setRoleHeadline(
-          meta.experience_years
-            ? `${meta.designation} (${meta.experience_years} Yrs Experience)`
-            : meta.designation
-        );
+    try {
+      const cachedProfile = JSON.parse(localStorage.getItem('btc_user_profile') || '{}');
+      setProfile(cachedProfile);
+      if (cachedProfile.full_name) setCandidateName(cachedProfile.full_name);
+      if (cachedProfile.profession) setCandidateRole(cachedProfile.profession);
+      if (cachedProfile.organisation || cachedProfile.organization) {
+        setCandidateOrg(cachedProfile.organisation || cachedProfile.organization);
       }
+      if (cachedProfile.experience_years) setExperienceYears(cachedProfile.experience_years);
+    } catch {}
 
-      const { data: savedRows } = await supabase
-        .from('saved_projects')
-        .select('project_slug')
-        .eq('user_id', user.id)
-        .limit(3);
+    try {
+      const cachedResume = JSON.parse(localStorage.getItem('btc_existing_resume') || 'null');
+      if (cachedResume && cachedResume.name) {
+        setExistingResume(cachedResume);
+      }
+    } catch {}
 
-      if (savedRows && savedRows.length > 0) {
-        const imported: ResumeProject[] = savedRows
-          .map((r) => ALL_PROJECTS.find((p) => p.slug === r.project_slug))
-          .filter((p): p is NonNullable<typeof p> => Boolean(p))
-          .map((p) => ({
-            title: p.title,
-            stack: p.tags.join(', '),
-            bullet1: `Architected and validated ${p.title} using ${p.tags.slice(0, 3).join(', ')}, implementing ${p.noveltyAngle}`,
-            bullet2: `Conducted multi-regime ablation experiments and authored an IEEE-structured technical manuscript with reproducible benchmarks.`,
-          }));
-
-        if (imported.length > 0) {
-          setProjects(imported);
+    const localCompleted: { trackTitle: string; stageName: string; deliverable: string; score?: number }[] = [];
+    try {
+      const progressRaw = JSON.parse(localStorage.getItem('btc_career_progress') || '{}');
+      Object.entries(progressRaw).forEach(([trackId, val]) => {
+        const trackObj = CAREER_TRACKS.find((t) => t.id === trackId);
+        const entry = val as { completedStages?: number[]; stageScores?: Record<string, number> };
+        if (trackObj && Array.isArray(entry?.completedStages)) {
+          entry.completedStages.forEach((stIdx) => {
+            const st = trackObj.stages[stIdx];
+            if (st) {
+              localCompleted.push({
+                trackTitle: trackObj.title,
+                stageName: st.stage,
+                deliverable: st.deliverable,
+                score: entry.stageScores?.[String(stIdx)],
+              });
+            }
+          });
         }
-      }
+      });
+    } catch {}
+    if (localCompleted.length > 0) {
+      setCompletedCourses(localCompleted);
     }
-    hydrateFromAccount();
+
+    if (!supabase) return;
+    supabase.auth.getUser().then(async ({ data }) => {
+      const u = data.user;
+      if (!u) return;
+      const meta = (u.user_metadata || {}) as Record<string, string>;
+      setProfile((prev) => ({ ...prev, ...meta }));
+      if (u.email) setCandidateEmail(u.email);
+      if (meta.full_name) setCandidateName(meta.full_name);
+      if (meta.profession) setCandidateRole(meta.profession);
+      if (meta.organisation || meta.organization) {
+        setCandidateOrg(meta.organisation || meta.organization);
+      }
+      if (meta.experience_years) setExperienceYears(meta.experience_years);
+
+      if (!localStorage.getItem('btc_existing_resume') && meta.existing_resume_name) {
+        setExistingResume({
+          name: meta.existing_resume_name,
+          mimeType: 'text/plain',
+          sizeKb: Math.max(1, Math.round((meta.existing_resume_text?.length || 500) / 1024)),
+          textContent: meta.existing_resume_text || '',
+          dataUrl: '',
+          uploadedAt: new Date().toISOString(),
+        });
+      }
+
+      const { data: rows } = await supabase
+        .from('career_progress')
+        .select('*')
+        .eq('user_id', u.id);
+
+      if (rows && rows.length > 0) {
+        const dbCourses: { trackTitle: string; stageName: string; deliverable: string; score?: number }[] = [];
+        rows.forEach((row: { track_id: string; completed_stages?: number[]; stage_scores?: Record<string, number> }) => {
+          const trackObj = CAREER_TRACKS.find((t) => t.id === row.track_id);
+          if (trackObj && Array.isArray(row.completed_stages)) {
+            row.completed_stages.forEach((stIdx) => {
+              const st = trackObj.stages[stIdx];
+              if (st) {
+                dbCourses.push({
+                  trackTitle: trackObj.title,
+                  stageName: st.stage,
+                  deliverable: st.deliverable,
+                  score: row.stage_scores?.[String(stIdx)],
+                });
+              }
+            });
+          }
+        });
+        if (dbCourses.length > 0) setCompletedCourses(dbCourses);
+      }
+    });
   }, []);
 
-  const handleTrackSwitch = (newTrackId: string) => {
-    setSelectedTrackId(newTrackId);
-    const found = CAREER_ROADMAPS.find((t) => t.id === newTrackId);
-    if (found) {
-      setRoleHeadline(found.roles[0]);
-      setSkillsText(found.coreSkills.join(', '));
-      setCertificationsText(
-        found.freeResources.map((r) => `${r.title} (${r.provider})`).join(' | ')
-      );
+  const handleUploadNewExistingResume = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const dataUrl = await new Promise<string>((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ''));
+      r.readAsDataURL(file);
+    });
+    const lower = file.name.toLowerCase();
+    let textContent = '';
+    if (lower.endsWith('.txt') || lower.endsWith('.tex') || lower.endsWith('.md')) {
+      textContent = await file.text();
+    } else {
+      const raw = await file.text();
+      const cleaned = raw
+        .replace(/[^\x20-\x7E\r\n\t]/g, ' ')
+        .replace(/\s{3,}/g, '\n')
+        .trim();
+      textContent =
+        cleaned.length > 80
+          ? cleaned.slice(0, 12000)
+          : `Uploaded Resume Document: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+    }
+
+    const stored: StoredResume = {
+      name: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      sizeKb: Math.max(1, Math.round(file.size / 1024)),
+      textContent,
+      dataUrl,
+      uploadedAt: new Date().toISOString(),
+    };
+    setExistingResume(stored);
+    try {
+      localStorage.setItem('btc_existing_resume', JSON.stringify(stored));
+    } catch {
+      localStorage.setItem('btc_existing_resume', JSON.stringify({ ...stored, dataUrl: '' }));
     }
   };
 
-  const handleImportBlueprint = () => {
-    const bp = ALL_PROJECTS.find((p) => p.slug === selectedBlueprintSlug);
-    if (!bp) return;
+  // Triggered when user clicks "New Resume" button at the bottom of the Existing Resume pane
+  const handleGenerateUpgradedFromExisting = () => {
+    setIsUpgradeActive(true);
+    const mergedSkills = Array.from(
+      new Set([
+        ...(selectedTrack?.coreSkills || []),
+        ...(selectedTrack?.atsKeywords || []),
+        ...completedCourses.map((c) => c.trackTitle),
+      ])
+    );
+    setExtraSkills(mergedSkills.join(', '));
 
-    const newProj: ResumeProject = {
-      title: bp.title,
-      stack: bp.tags.join(', '),
-      bullet1: `Designed and implemented ${bp.title} (${bp.tags.slice(0, 3).join(', ')}), achieving ${bp.noveltyAngle}`,
-      bullet2: `Evaluated baseline vs. proposed system across ${bp.metrics[0] || 'key performance metrics'} and prepared IEEE double-column documentation.`,
-    };
+    const roleTitle = candidateRole || selectedTrack?.title || 'Engineering Specialist';
+    const orgLine = candidateOrg ? ` at ${candidateOrg}` : '';
+    const expLine = experienceYears ? ` with ${experienceYears} of hands-on experience` : '';
+    const courseHighlight =
+      completedCourses.length > 0
+        ? ` Recently verified ${completedCourses.length} industry module(s) including ${completedCourses
+            .slice(0, 2)
+            .map((c) => `${c.trackTitle} (${c.stageName})`)
+            .join(' and ')}.`
+        : ` Certified in ${selectedTrack?.title} workflows and production engineering benchmarks.`;
 
-    setProjects((prev) => [newProj, ...prev]);
+    setSummaryText(
+      `Results-driven ${roleTitle}${orgLine}${expLine}, specializing in ${selectedTrack?.coreSkills
+        .slice(0, 4)
+        .join(', ')}.${courseHighlight}`
+    );
   };
 
-  // Inbuilt AI Resume Bullet & Keyword Optimizer
-  const handleAiOptimize = () => {
-    setGeneratingAi(true);
-    setTimeout(() => {
-      const targetRole = activeTrack.roles[0];
-      setRoleHeadline(`${targetRole} · ${activeTrack.title}`);
+  const upgradedLatexSource = useMemo(() => {
+    const name = (candidateName || profile.full_name || 'Engineer Name').replace(/[&%$#_{}]/g, '');
+    const email = candidateEmail || 'engineer@example.com';
+    const role = (candidateRole || selectedTrack?.title || 'Engineering Professional').replace(/[&%$#_{}]/g, '');
+    const org = (candidateOrg || profile.organisation || 'BuildToCite Engineering').replace(/[&%$#_{}]/g, '');
+    const exp = (experienceYears || profile.experience_years || '1-3 Years').replace(/[&%$#_{}]/g, '');
+    const skillsLine = (extraSkills || selectedTrack?.atsKeywords.join(', ') || '').replace(/[&%$#_{}]/g, '');
 
-      // Merge track core skills without duplicates
-      const existing = skillsText
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const mergedSkills = Array.from(new Set([...activeTrack.coreSkills, ...existing]));
-      setSkillsText(mergedSkills.join(', '));
+    const coursesLatex =
+      completedCourses.length > 0
+        ? completedCourses
+            .map(
+              (c) =>
+                `  \\item \\textbf{${c.trackTitle.replace(/[&%$#_{}]/g, '')} --- ${c.stageName.replace(
+                  /[&%$#_{}]/g,
+                  ''
+                )}}: ${c.deliverable.replace(/[&%$#_{}]/g, '')}${
+                  typeof c.score === 'number' ? ` (Verified Assessment Score: ${c.score}\\%)` : ''
+                }`
+            )
+            .join('\n')
+        : `  \\item \\textbf{${selectedTrack?.title.replace(/[&%$#_{}]/g, '')} Specialization}: Completed ${
+            selectedTrack?.freeCourses?.[0]?.title.replace(/[&%$#_{}]/g, '') || 'Core Engineering Track'
+          } with verified ATS deliverables.`;
 
-      // Rewrite project bullets with strong action verbs + metric framing
-      const actionVerbs = ['Architected', 'Engineered', 'Optimized', 'Validated', 'Deployed'];
-      setProjects((prev) =>
-        prev.map((proj, idx) => {
-          const verb1 = actionVerbs[idx % actionVerbs.length];
-          const verb2 = actionVerbs[(idx + 2) % actionVerbs.length];
-          const cleanB1 = proj.bullet1.replace(/^[A-Za-z]+\s/, '');
-          const cleanB2 = proj.bullet2.replace(/^[A-Za-z]+\s/, '');
-          return {
-            ...proj,
-            bullet1: `${verb1} ${cleanB1}`,
-            bullet2: `${verb2} ${cleanB2}`,
-          };
-        })
-      );
+    const existingExcerpt = (existingResume?.textContent || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 18 && l.length < 180)
+      .slice(0, 4)
+      .map((l) => `  \\item ${l.replace(/[&%$#_{}\\]/g, '')}`)
+      .join('\n');
 
-      if (aiPromptInput.trim()) {
-        const extraBullets = aiPromptInput
-          .split('\n')
-          .map((l) => l.trim())
-          .filter(Boolean);
-        if (extraBullets.length > 0) {
-          setProjects((prev) => [
-            {
-              title: `${targetRole} Capstone Implementation`,
-              stack: activeTrack.coreSkills.slice(0, 4).join(', '),
-              bullet1: `Engineered ${extraBullets[0].replace(/^[•\-*]\s*/, '')}`,
-              bullet2:
-                extraBullets[1]?.replace(/^[•\-*]\s*/, '') ||
-                `Benchmarked system throughput, reliability, and latency against baseline specifications for ${targetRole} readiness.`,
-            },
-            ...prev,
-          ]);
-          setAiPromptInput('');
-        }
-      }
-
-      setGeneratingAi(false);
-    }, 450);
-  };
-
-  // Real-time ATS Score Calculation
-  const combinedResumeText = `${roleHeadline} ${skillsText} ${projects
-    .map((p) => `${p.title} ${p.stack} ${p.bullet1} ${p.bullet2}`)
-    .join(' ')}`.toLowerCase();
-
-  const matchedKeywords = activeTrack.coreSkills.filter((sk) =>
-    combinedResumeText.includes(sk.split(' ')[0].toLowerCase())
-  );
-  const hasQuantifiedMetrics = /(\d+%|\d+\s*ms|\d+\.\d+|cgpa|ieee|latency|accuracy|rmse)/i.test(
-    combinedResumeText
-  );
-  const atsScore = Math.min(
-    98,
-    Math.round(
-      (matchedKeywords.length / Math.max(1, activeTrack.coreSkills.length)) * 65 +
-        (hasQuantifiedMetrics ? 20 : 5) +
-        (projects.length >= 2 ? 13 : 7)
-    )
-  );
-
-  // Generate Overleaf-ready 11pt pdflatex ATS Resume
-  const latexSource = `% BuildToCite Inbuilt AI ATS-Friendly LaTeX Resume (pdflatex)
-\\documentclass[11pt,a4paper]{article}
-\\usepackage[top=0.55in,bottom=0.55in,left=0.6in,right=0.6in]{geometry}
+    return `\\documentclass[11pt,a4paper]{article}
+\\usepackage[margin=0.85in]{geometry}
 \\usepackage[T1]{fontenc}
 \\usepackage{lmodern}
 \\usepackage{enumitem}
 \\usepackage[hidelinks]{hyperref}
-\\pagestyle{empty}
+\\usepackage{xcolor}
+\\definecolor{navy}{HTML}{0F294A}
 
 \\begin{document}
+\\pagestyle{empty}
 
-\\begin{center}
-  {\\LARGE \\textbf{${escapeLatex(fullName)}}} \\\\[4pt]
-  \\textbf{${escapeLatex(roleHeadline)}} \\\\[3pt]
-  ${escapeLatex(location)} $\\cdot$ ${escapeLatex(phone)} $\\cdot$ \\href{mailto:${email}}{${escapeLatex(email)}} \\\\
-  \\href{https://${linkedin.replace(/^https?:\/\//, '')}}{${escapeLatex(linkedin)}} $\\cdot$ \\href{https://${github.replace(/^https?:\/\//, '')}}{${escapeLatex(github)}}
-\\end{center}
+{\\LARGE\\bfseries\\color{navy} ${name}} \\\\
+\\textbf{${role}} \\textbar\\ ${org} (${exp}) \\textbar\\ \\href{mailto:${email}}{${email}}
+\\vspace{4pt}\\hrule\\vspace{8pt}
 
-\\vspace{4pt}
-\\noindent\\textbf{\\large TECHNICAL SKILLS} \\hrulefill
-\\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=4pt]
-  \\item \\textbf{Core Stack (${escapeLatex(activeTrack.title)}):} ${escapeLatex(skillsText)}
+\\section*{\\color{navy} PROFESSIONAL SUMMARY}
+${summaryText.replace(/[&%$#_{}\\]/g, '')}
+
+\\section*{\\color{navy} TECHNICAL SKILLS \\& ATS KEYWORDS}
+\\textbf{Core Competencies:} ${skillsLine}
+
+\\section*{\\color{navy} EXPERIENCE \\& EXISTING PORTFOLIO HIGHLIGHTS}
+\\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \\item \\textbf{${role}} --- ${org} (${exp})
+${existingExcerpt || '  \\item Architected and deployed production engineering modules aligned with industry reliability standards.'}
 \\end{itemize}
 
-\\vspace{4pt}
-\\noindent\\textbf{\\large ENGINEERING PROJECTS \\& RESEARCH} \\hrulefill
-${projects
-  .map(
-    (p) => `\\vspace{4pt}
-\\noindent\\textbf{${escapeLatex(p.title)}} \\hfill \\textit{${escapeLatex(p.stack)}}
-\\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=3pt]
-  \\item ${escapeLatex(p.bullet1)}
-  \\item ${escapeLatex(p.bullet2)}
-\\end{itemize}`
-  )
-  .join('\n')}
-
-\\vspace{4pt}
-\\noindent\\textbf{\\large EDUCATION} \\hrulefill
-\\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=4pt]
-  \\item \\textbf{${escapeLatex(educationDegree)}} \\hfill ${escapeLatex(educationYear)}
+\\section*{\\color{navy} VERIFIED COURSES \\& SKILL UPGRADES (BUILDTOCITE)}
+\\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+${coursesLatex}
 \\end{itemize}
 
-\\vspace{4pt}
-\\noindent\\textbf{\\large CERTIFICATIONS \\& UPSKILLING} \\hrulefill
-\\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=4pt]
-  \\item ${escapeLatex(certificationsText)}
-\\end{itemize}
+\\end{document}`;
+  }, [
+    candidateName,
+    candidateEmail,
+    candidateRole,
+    candidateOrg,
+    experienceYears,
+    extraSkills,
+    summaryText,
+    completedCourses,
+    selectedTrack,
+    existingResume,
+    profile,
+  ]);
 
-\\end{document}
-`;
-
-  const handleCopyLatex = async () => {
-    try {
-      await navigator.clipboard.writeText(latexSource);
-      setCopiedTex(true);
-      setTimeout(() => setCopiedTex(false), 2000);
-    } catch {
-      // ignore
-    }
+  const handleCopyTex = async () => {
+    await navigator.clipboard.writeText(upgradedLatexSource);
+    setCopiedTex(true);
+    setTimeout(() => setCopiedTex(false), 2000);
   };
 
   const handleDownloadTex = () => {
-    const blob = new Blob([latexSource], { type: 'application/x-tex;charset=utf-8' });
+    const blob = new Blob([upgradedLatexSource], { type: 'application/x-tex;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${fullName.replace(/\s+/g, '_')}_ATS_Resume.tex`;
+    a.download = `${(candidateName || 'BuildToCite').replace(/\s+/g, '_')}_Upgraded_ATS_Resume.tex`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 animate-enter">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+    <div className="mx-auto w-full max-w-6xl overflow-x-hidden px-3.5 sm:px-6 py-6 sm:py-10 space-y-6 animate-enter">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-[#C2410C] font-bold">
-            Inbuilt AI Career Studio
+          <Link
+            href="/workspace"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 hover:text-[#0F294A] mb-2"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Homepage
+          </Link>
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
+            AI ATS Resume &amp; Course Upgrade Studio
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-1">
-            AI ATS Resume &amp; Overleaf LaTeX Builder
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-0.5">
+            Existing Resume Viewer &amp; Skill Upgrade Generator
           </h1>
-          <p className="text-xs sm:text-sm text-stone-600 mt-1">
-            Import your verified BuildToCite projects, optimize bullets with inbuilt AI keyword scoring, and export a clean 11pt Overleaf-ready <code className="font-mono text-[#0F294A]">.tex</code> resume.
-          </p>
         </div>
 
-        {/* Live ATS Match Score Pill */}
-        <div className="rounded-2xl border border-stone-200 bg-white px-5 py-3 shadow-xs flex items-center gap-4 shrink-0">
-          <div>
-            <span className="block font-mono text-[10px] font-bold uppercase text-stone-500">
-              ATS Track Match Score
-            </span>
-            <span className="text-xl font-extrabold text-[#0F294A]">{atsScore} / 100</span>
-          </div>
-          {atsScore >= 80 ? (
-            <CheckCircle2 className="h-6 w-6 text-emerald-600" />
-          ) : (
-            <AlertTriangle className="h-6 w-6 text-amber-500" />
-          )}
+        <div className="flex items-center gap-2">
+          <select
+            value={selectedTrackId}
+            onChange={(e) => setSelectedTrackId(e.target.value)}
+            className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-900 focus:border-[#0F294A] focus:outline-hidden"
+          >
+            {CAREER_TRACKS.map((t) => (
+              <option key={t.id} value={t.id}>
+                Target Role: {t.title}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left Editor Column */}
-        <div className="lg:col-span-6 space-y-5">
-          {/* Target Career Track & AI Optimizer */}
-          <div className="rounded-2xl border border-orange-200 bg-white p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold uppercase text-[#C2410C]">
-                1. Target Career Field &amp; Inbuilt AI Optimizer
-              </span>
+      {/* Split Layout: LEFT = Entire Existing Uploaded Resume + Bottom "New Resume" Button | RIGHT = Upgraded Resume */}
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
+        {/* LEFT COLUMN (6 cols): Entire Existing Resume + Bottom Upgrade Button */}
+        <section className="lg:col-span-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="h-9 w-9 rounded-xl bg-[#0F294A] text-orange-300 flex items-center justify-center shrink-0">
+                  <FileText className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-sm sm:text-base font-extrabold text-stone-950 truncate">
+                    Existing Uploaded Resume
+                  </h2>
+                  <p className="text-[11px] text-stone-500 truncate">
+                    {existingResume
+                      ? `${existingResume.name} · ${existingResume.sizeKb} KB`
+                      : 'No resume uploaded during sign-up yet'}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <input
+                  ref={uploadRef}
+                  type="file"
+                  accept=".pdf,.doc,.docx,.tex,.txt,.md"
+                  onChange={handleUploadNewExistingResume}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => uploadRef.current?.click()}
+                  className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-bold text-stone-800 hover:border-[#0F294A] transition cursor-pointer"
+                >
+                  <FileUp className="h-3.5 w-3.5 text-[#C2410C]" />
+                  <span>{existingResume ? 'Replace File' : 'Upload Resume'}</span>
+                </button>
+              </div>
             </div>
 
-            <select
-              value={selectedTrackId}
-              onChange={(e) => handleTrackSwitch(e.target.value)}
-              className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm font-bold text-stone-900"
-            >
-              {CAREER_ROADMAPS.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.trackCode}: {t.title}
-                </option>
-              ))}
-            </select>
+            {/* Full Existing Resume Display Area */}
+            {existingResume ? (
+              existingResume.dataUrl &&
+              (existingResume.mimeType === 'application/pdf' ||
+                existingResume.name.toLowerCase().endsWith('.pdf')) ? (
+                <div className="overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
+                  <iframe
+                    src={existingResume.dataUrl}
+                    title="Existing Uploaded Resume PDF"
+                    className="w-full h-[540px] border-0"
+                  />
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-stone-200 bg-[#FAF8F5] p-4 max-h-[540px] overflow-y-auto">
+                  <pre className="whitespace-pre-wrap font-mono text-xs text-stone-800 leading-relaxed">
+                    {existingResume.textContent}
+                  </pre>
+                </div>
+              )
+            ) : (
+              <div className="rounded-2xl border border-dashed border-stone-300 bg-[#FAF8F5] p-10 text-center space-y-3">
+                <FileUp className="h-8 w-8 text-stone-400 mx-auto" />
+                <p className="text-sm font-bold text-stone-900">
+                  Upload Your Existing Resume (.PDF, .DOCX, .TEX, .TXT)
+                </p>
+                <p className="text-xs text-stone-600 max-w-sm mx-auto leading-relaxed">
+                  Your entire existing resume will appear here on the left so you can inspect it
+                  and click <strong>New Resume</strong> below to upgrade it with your newly
+                  completed courses and skills.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => uploadRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F294A] px-4 py-2 text-xs font-bold text-white hover:bg-[#193d6b] transition cursor-pointer"
+                >
+                  <FileUp className="h-3.5 w-3.5" /> Select Existing Resume File
+                </button>
+              </div>
+            )}
+          </div>
 
-            <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1">
-                Paste Raw Project Notes or Internship Work (Optional — AI formats into ATS bullets)
-              </label>
-              <textarea
-                rows={2}
-                value={aiPromptInput}
-                onChange={(e) => setAiPromptInput(e.target.value)}
-                placeholder="e.g., Built a 5G NR PRACH simulator in MATLAB R2025b evaluating Zadoff-Chu detection RMSE across SNR sweeps..."
-                className="w-full rounded-xl border border-stone-300 p-3 text-xs text-stone-900"
-              />
-            </div>
-
+          {/* Bottom "New Resume" Upgrade Action Button */}
+          <div className="pt-3 border-t border-stone-200 space-y-2">
             <button
               type="button"
-              onClick={handleAiOptimize}
-              disabled={generatingAi}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA580C] py-2.5 text-xs font-bold text-white hover:bg-[#C2410C] transition cursor-pointer"
+              onClick={handleGenerateUpgradedFromExisting}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#EA580C] to-[#FF6B4A] py-3.5 px-5 text-sm font-extrabold text-white hover:opacity-95 transition shadow-md cursor-pointer"
             >
-              <Sparkles className="h-4 w-4" />
-              {generatingAi
-                ? 'Optimizing Keywords & Action Verbs...'
-                : 'AI Optimize Resume Keywords & Action Bullets'}
+              <PlusCircle className="h-4 w-4" />
+              <span>New Resume · Upgrade Existing Template with Completed Courses</span>
             </button>
+            <p className="text-[11px] text-center text-stone-500">
+              Merges your existing resume template with newly updated skills and completed BuildToCite courses.
+            </p>
+          </div>
+        </section>
+
+        {/* RIGHT COLUMN (6 cols): Upgraded Resume Template + Completed Courses Injector */}
+        <section className="lg:col-span-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+            <div className="flex items-center gap-2">
+              <div className="h-9 w-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
+                <Sparkles className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-sm sm:text-base font-extrabold text-stone-950">
+                  Upgraded ATS Resume Template
+                </h2>
+                <p className="text-[11px] text-stone-500">
+                  {isUpgradeActive
+                    ? 'Upgraded with your latest skills & completed courses'
+                    : 'Click "New Resume" on the left to upgrade from your existing resume'}
+                </p>
+              </div>
+            </div>
+
+            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-800">
+              {completedCourses.length} Completed Course(s) Synced
+            </span>
           </div>
 
-          {/* Candidate Header & Education */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs space-y-3">
-            <span className="block font-mono text-xs font-bold uppercase text-[#0F294A]">
-              2. Header, Skills &amp; Education
-            </span>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Full Name"
-                className="rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900"
-              />
-              <input
-                type="text"
-                value={roleHeadline}
-                onChange={(e) => setRoleHeadline(e.target.value)}
-                placeholder="Target Role Headline"
-                className="rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900"
-              />
-              <input
-                type="text"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email"
-                className="rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900"
-              />
-              <input
-                type="text"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Phone"
-                className="rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900"
-              />
-              <input
-                type="text"
-                value={linkedin}
-                onChange={(e) => setLinkedin(e.target.value)}
-                placeholder="LinkedIn URL"
-                className="rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900"
-              />
-              <input
-                type="text"
-                value={github}
-                onChange={(e) => setGithub(e.target.value)}
-                placeholder="GitHub URL"
-                className="rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900"
-              />
+          {/* Completed Courses & Verified Skills Ready to Inject */}
+          <div className="rounded-2xl border border-blue-200/80 bg-blue-50/50 p-4 space-y-2">
+            <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#0F294A]">
+              <Award className="h-3.5 w-3.5 text-[#C2410C]" />
+              <span>COMPLETED COURSES &amp; VERIFIED SKILLS TO ADD</span>
             </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-stone-600 mb-1">
-                Technical Skills (ATS Keywords)
-              </label>
-              <textarea
-                rows={2}
-                value={skillsText}
-                onChange={(e) => setSkillsText(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 p-2.5 text-xs text-stone-900"
-              />
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <input
-                type="text"
-                value={educationDegree}
-                onChange={(e) => setEducationDegree(e.target.value)}
-                placeholder="Degree & CGPA"
-                className="sm:col-span-2 rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900"
-              />
-              <input
-                type="text"
-                value={educationYear}
-                onChange={(e) => setEducationYear(e.target.value)}
-                placeholder="Year"
-                className="rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900"
-              />
-            </div>
-          </div>
-
-          {/* Import BuildToCite Blueprints into Resume */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs space-y-3">
-            <span className="block font-mono text-xs font-bold uppercase text-[#0F294A]">
-              3. Proof-of-Work Projects ({projects.length})
-            </span>
-
-            <div className="flex gap-2">
-              <select
-                value={selectedBlueprintSlug}
-                onChange={(e) => setSelectedBlueprintSlug(e.target.value)}
-                className="flex-1 rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900"
-              >
-                {ALL_PROJECTS.map((p) => (
-                  <option key={p.slug} value={p.slug}>
-                    {p.title}
-                  </option>
+            {completedCourses.length > 0 ? (
+              <ul className="space-y-1.5 text-xs text-stone-800">
+                {completedCourses.map((c, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>{c.trackTitle}</strong> — {c.stageName}
+                      {typeof c.score === 'number' ? ` (${c.score}% Verified)` : ''}
+                    </span>
+                  </li>
                 ))}
-              </select>
-              <button
-                type="button"
-                onClick={handleImportBlueprint}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#0F294A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#193d6b] transition shrink-0 cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add Blueprint
-              </button>
-            </div>
-
-            <div className="space-y-3 pt-2">
-              {projects.map((proj, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border border-stone-200 bg-[#FAF8F5] p-3.5 space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <input
-                      type="text"
-                      value={proj.title}
-                      onChange={(e) => {
-                        const copy = [...projects];
-                        copy[idx].title = e.target.value;
-                        setProjects(copy);
-                      }}
-                      className="flex-1 font-bold text-xs text-stone-950 bg-white border border-stone-200 rounded-lg px-2.5 py-1.5"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setProjects(projects.filter((_, i) => i !== idx))}
-                      className="text-stone-400 hover:text-red-600 cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                  <textarea
-                    rows={2}
-                    value={proj.bullet1}
-                    onChange={(e) => {
-                      const copy = [...projects];
-                      copy[idx].bullet1 = e.target.value;
-                      setProjects(copy);
-                    }}
-                    className="w-full text-xs text-stone-700 bg-white border border-stone-200 rounded-lg p-2"
-                  />
-                  <textarea
-                    rows={2}
-                    value={proj.bullet2}
-                    onChange={(e) => {
-                      const copy = [...projects];
-                      copy[idx].bullet2 = e.target.value;
-                      setProjects(copy);
-                    }}
-                    className="w-full text-xs text-stone-700 bg-white border border-stone-200 rounded-lg p-2"
-                  />
-                </div>
-              ))}
-            </div>
+              </ul>
+            ) : (
+              <p className="text-xs text-stone-600 leading-relaxed">
+                Target track <strong>{selectedTrack?.title}</strong> skills (
+                {selectedTrack?.coreSkills.slice(0, 4).join(', ')}) are queued. Any stages you
+                complete in{' '}
+                <Link href="/careers" className="font-bold text-[#0F294A] underline">
+                  Career Roadmaps
+                </Link>{' '}
+                appear here automatically.
+              </p>
+            )}
           </div>
-        </div>
 
-        {/* Right Live ATS Preview & Overleaf .TEX Output Column */}
-        <div className="lg:col-span-6 space-y-5">
-          {/* Live Formatted ATS Preview */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-7 shadow-sm">
-            <div className="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
-              <span className="font-mono text-xs font-bold uppercase text-[#0F294A]">
-                Live ATS Resume Preview
-              </span>
-              <span className="font-mono text-[11px] text-emerald-700 font-bold">
-                {matchedKeywords.length}/{activeTrack.coreSkills.length} Core Keywords Matched
-              </span>
+          {/* Editable Profile & Skill Upgrade Fields */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+                Full Name
+              </label>
+              <input
+                type="text"
+                value={candidateName}
+                onChange={(e) => setCandidateName(e.target.value)}
+                placeholder="Your Full Name"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900"
+              />
             </div>
-
-            <div className="space-y-4 text-stone-900">
-              <div className="text-center border-b border-stone-200 pb-3">
-                <h2 className="text-xl font-extrabold">{fullName}</h2>
-                <p className="text-xs font-bold text-[#0F294A] mt-0.5">{roleHeadline}</p>
-                <p className="text-[11px] text-stone-500 mt-1">
-                  {location} · {phone} · {email}
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-800 border-b border-stone-200 pb-1">
-                  Technical Skills
-                </h3>
-                <p className="mt-1.5 text-xs text-stone-700 leading-relaxed">{skillsText}</p>
-              </div>
-
-              <div>
-                <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-800 border-b border-stone-200 pb-1">
-                  Engineering Projects &amp; Research
-                </h3>
-                <div className="mt-2 space-y-3">
-                  {projects.map((p, i) => (
-                    <div key={i}>
-                      <div className="flex flex-wrap justify-between gap-1 text-xs">
-                        <strong className="text-stone-950">{p.title}</strong>
-                        <span className="font-mono text-[10px] text-stone-500">{p.stack}</span>
-                      </div>
-                      <ul className="mt-1 list-disc pl-4 space-y-1 text-xs text-stone-700">
-                        <li>{p.bullet1}</li>
-                        <li>{p.bullet2}</li>
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-800 border-b border-stone-200 pb-1">
-                  Education &amp; Free Certifications
-                </h3>
-                <p className="mt-1.5 text-xs font-bold text-stone-900">
-                  {educationDegree} <span className="font-normal text-stone-500">({educationYear})</span>
-                </p>
-                <p className="mt-1 text-xs text-stone-600">{certificationsText}</p>
-              </div>
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+                Profession / Target Role
+              </label>
+              <input
+                type="text"
+                value={candidateRole}
+                onChange={(e) => setCandidateRole(e.target.value)}
+                placeholder={selectedTrack?.title}
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900"
+              />
+            </div>
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+                Organisation / Company
+              </label>
+              <input
+                type="text"
+                value={candidateOrg}
+                onChange={(e) => setCandidateOrg(e.target.value)}
+                placeholder="Organisation Name"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900"
+              />
+            </div>
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+                Experience
+              </label>
+              <input
+                type="text"
+                value={experienceYears}
+                onChange={(e) => setExperienceYears(e.target.value)}
+                placeholder="e.g. 1–3 Years"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900"
+              />
             </div>
           </div>
 
-          {/* Overleaf pdflatex Export Card */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-[#C2410C]" />
-                <span className="font-mono text-xs font-bold uppercase text-stone-900">
-                  Overleaf-Ready LaTeX (.TEX)
-                </span>
-              </div>
+          <div>
+            <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+              Updated Skills &amp; ATS Keywords (Comma Separated)
+            </label>
+            <input
+              type="text"
+              value={extraSkills}
+              onChange={(e) => setExtraSkills(e.target.value)}
+              placeholder={selectedTrack?.atsKeywords.join(', ')}
+              className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900"
+            />
+          </div>
+
+          <div>
+            <label className="block font-mono text-[10px] font-bold uppercase text-stone-500 mb-1">
+              Upgraded Professional Summary
+            </label>
+            <textarea
+              rows={3}
+              value={summaryText}
+              onChange={(e) => setSummaryText(e.target.value)}
+              placeholder="Click 'New Resume' on the left to auto-generate an upgraded summary merging your existing resume and completed courses..."
+              className="w-full rounded-xl border border-stone-300 bg-white p-3 text-xs text-stone-900 leading-relaxed"
+            />
+          </div>
+
+          {/* Overleaf LaTeX Upgraded Output & Download Actions */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] font-bold uppercase text-[#0F294A] flex items-center gap-1.5">
+                <Layers className="h-3.5 w-3.5 text-[#C2410C]" /> Upgraded Overleaf LaTeX (.TEX) Source
+              </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleCopyLatex}
-                  className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-bold text-stone-700 hover:border-[#0F294A] transition cursor-pointer"
+                  onClick={handleCopyTex}
+                  className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-bold text-stone-700 hover:border-[#0F294A] cursor-pointer"
                 >
                   {copiedTex ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" /> Copied
+                      <Check className="h-3 w-3 text-emerald-600" /> Copied
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" /> Copy .TEX
+                      <Copy className="h-3 w-3" /> Copy .TEX
                     </>
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={handleDownloadTex}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#0F294A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#193d6b] transition cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#0F294A] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#193d6b] cursor-pointer"
                 >
-                  <Download className="h-3.5 w-3.5" /> Download .TEX
+                  <Download className="h-3 w-3" /> Download .TEX
                 </button>
               </div>
             </div>
 
-            <pre className="max-h-56 overflow-auto rounded-xl border border-stone-200 bg-[#FAF8F5] p-3 font-mono text-[11px] text-stone-700">
-              {latexSource}
+            <pre className="max-h-56 overflow-y-auto rounded-2xl border border-stone-200 bg-[#FAF8F5] p-3.5 font-mono text-[11px] text-stone-800 leading-relaxed">
+              {upgradedLatexSource}
             </pre>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
@@ -645,9 +629,8 @@ ${projects
 
 export default function ResumePage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-12 text-xs text-stone-500">Loading AI Resume Builder...</div>}>
-      <ResumeBuilderInner />
+    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-12 text-xs text-stone-500">Loading Resume Studio...</div>}>
+      <ResumeStudioContent />
     </Suspense>
   );
 }
-
