@@ -33,7 +33,7 @@ export default function AboutLandingPage() {
             <img
               src="/icon.png"
               alt="BuildToCite Logo"
-              className="h-9 w-9 rounded-xl object-contain shadow-xs border border-stone-200 bg-white p-0.5"
+              className="h-9 w-9 rounded-xl object-contain shadow-xs border border-stone-200 btc-logo-badge p-0.5"
             />
             <div>
               <span className="text-base sm:text-lg font-extrabold tracking-tight text-stone-950">
@@ -265,7 +265,7 @@ export default function AboutLandingPage() {
                 <img
                   src="/icon.png"
                   alt="BuildToCite Logo"
-                  className="h-8 w-8 rounded-lg bg-white p-0.5 object-contain"
+                  className="h-8 w-8 rounded-lg btc-logo-badge p-0.5 object-contain"
                 />
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-cyan-300">
                   <ShieldCheck className="h-4 w-4 text-indigo-300" /> STEP 2 · LOGIN OR CREATE YOUR ACCOUNT
@@ -303,3 +303,4 @@ export default function AboutLandingPage() {
     </div>
   );
 }
+

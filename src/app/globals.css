@@ -124,3 +124,72 @@
   transform: translateY(-2px);
   box-shadow: 0 12px 26px -10px rgba(15, 41, 74, 0.18);
 }
+
+
+/* === BuildToCite Calibrated Light & Dark Mode Palette === */
+html:not(.dark) {
+  color-scheme: light;
+}
+
+html:not(.dark) body {
+  background-color: #FAF8F5;
+  color: #0F172A;
+}
+
+/* Rich Obsidian-Navy Dark Mode Palette with High-Contrast Text */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #060D1A !important;
+  color: #F1F5F9 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-\[\#FAF8F5\] {
+  background-color: #0F172A !important;
+}
+
+html.dark .bg-stone-50,
+html.dark .bg-stone-100 {
+  background-color: #1E293B !important;
+}
+
+html.dark .border-stone-200,
+html.dark .border-stone-200\/90,
+html.dark .border-stone-200\/80,
+html.dark .border-stone-300 {
+  border-color: #1E293B !important;
+}
+
+html.dark .text-stone-950,
+html.dark .text-stone-900,
+html.dark .text-stone-800 {
+  color: #F8FAFC !important;
+}
+
+html.dark .text-stone-700,
+html.dark .text-stone-600 {
+  color: #CBD5E1 !important;
+}
+
+html.dark .text-stone-500,
+html.dark .text-stone-400 {
+  color: #94A3B8 !important;
+}
+
+html.dark .text-\[\#0F294A\] {
+  color: #38BDF8 !important;
+}
+
+html.dark .text-\[\#C2410C\] {
+  color: #FB923C !important;
+}
+
+/* Protected Logo Badge — Always stays bright white so dark-navy BuildToCite logo is 100% sharp in Dark Mode */
+.btc-logo-badge {
+  background-color: #FFFFFF !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.16) !important;
+}
