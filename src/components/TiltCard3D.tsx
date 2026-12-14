@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 interface TiltCard3DProps {
   children: React.ReactNode;
   className?: string;
+  glowColor?: string;
   lightGlow?: string;
   darkGlow?: string;
 }
@@ -12,6 +13,7 @@ interface TiltCard3DProps {
 export function TiltCard3D({
   children,
   className = '',
+  glowColor,
   lightGlow = 'rgba(67, 56, 202, 0.24)',
   darkGlow = 'rgba(56, 189, 248, 0.24)',
 }: TiltCard3DProps) {
@@ -32,7 +34,7 @@ export function TiltCard3D({
     el.style.setProperty('--ry', `${rotateY.toFixed(2)}deg`);
     el.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
     el.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
-    el.style.setProperty('--active-glow', isDark ? darkGlow : lightGlow);
+    el.style.setProperty('--active-glow', isDark ? (darkGlow ?? glowColor ?? 'rgba(56, 189, 248, 0.24)') : (glowColor ?? lightGlow));
     el.style.setProperty('--glare-opacity', '1');
   };
 
@@ -56,7 +58,7 @@ export function TiltCard3D({
             '--ry': '0deg',
             '--gx': '50%',
             '--gy': '50%',
-            '--active-glow': lightGlow,
+            '--active-glow': glowColor ?? lightGlow,
             '--glare-opacity': '0',
             transformStyle: 'preserve-3d',
             transform: 'rotateX(var(--rx)) rotateY(var(--ry))',
@@ -445,3 +447,4 @@ export function CtaWave3DBackdrop() {
     />
   );
 }
+
