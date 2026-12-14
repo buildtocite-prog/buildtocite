@@ -100,8 +100,9 @@ function ResumeStudioContent() {
       setCompletedCourses(localCompleted);
     }
 
-    if (!supabase) return;
-    supabase.auth.getUser().then(async ({ data }) => {
+    const client = supabase;
+    if (!client) return;
+    client.auth.getUser().then(async ({ data }) => {
       const u = data.user;
       if (!u) return;
       const meta = (u.user_metadata || {}) as Record<string, string>;
@@ -125,7 +126,7 @@ function ResumeStudioContent() {
         });
       }
 
-      const { data: rows } = await supabase
+      const { data: rows } = await client
         .from('career_progress')
         .select('*')
         .eq('user_id', u.id);
@@ -634,4 +635,5 @@ export default function ResumePage() {
     </Suspense>
   );
 }
+
 
