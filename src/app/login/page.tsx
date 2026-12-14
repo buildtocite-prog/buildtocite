@@ -92,7 +92,7 @@ function AuthFormContent() {
             <img
               src="/icon.png"
               alt="BuildToCite Logo"
-              className="h-10 w-10 rounded-xl border border-stone-200 btc-logo-badge p-0.5 object-contain"
+              className="h-10 w-10 rounded-xl border border-stone-200 btc-logo-pill p-0.5 object-contain"
             />
             <div>
               <h1 className="text-xl font-extrabold text-stone-950">
@@ -255,4 +255,5 @@ export default function LoginPage() {
     </Suspense>
   );
 }
+
 

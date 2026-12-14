@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface TiltCard3DProps {
   children: React.ReactNode;
@@ -12,29 +12,9 @@ interface TiltCard3DProps {
 export function TiltCard3D({
   children,
   className = '',
-  glowColor = 'rgba(99, 102, 241, 0.22)',
-  delayMs = 0,
+  glowColor = 'rgba(56, 189, 248, 0.20)',
 }: TiltCard3DProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = cardRef.current;
@@ -43,8 +23,8 @@ export function TiltCard3D({
     const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
 
-    const rotateY = (px - 0.5) * 14;
-    const rotateX = (0.5 - py) * 14;
+    const rotateY = (px - 0.5) * 12;
+    const rotateX = (0.5 - py) * 12;
 
     el.style.setProperty('--rx', `${rotateX.toFixed(2)}deg`);
     el.style.setProperty('--ry', `${rotateY.toFixed(2)}deg`);
@@ -75,16 +55,11 @@ export function TiltCard3D({
             '--gy': '50%',
             '--glare-opacity': '0',
             transformStyle: 'preserve-3d',
-            transitionDelay: visible ? '0ms' : `${delayMs}ms`,
-            transform: visible
-              ? 'rotateX(var(--rx)) rotateY(var(--ry)) translateY(0px) scale(1)'
-              : 'rotateX(16deg) rotateY(-4deg) translateY(34px) scale(0.95)',
-            opacity: visible ? 1 : 0,
+            transform: 'rotateX(var(--rx)) rotateY(var(--ry))',
           } as React.CSSProperties
         }
-        className={`relative h-full transition-[transform,opacity,box-shadow,border-color] duration-300 ease-out will-change-transform ${className}`}
+        className={`relative h-full transition-[transform,box-shadow,border-color] duration-300 ease-out will-change-transform ${className}`}
       >
-        {/* Cursor-tracked 3D Specular Glare Overlay */}
         <div
           aria-hidden="true"
           style={{
@@ -93,7 +68,7 @@ export function TiltCard3D({
           }}
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"
         />
-        <div style={{ transform: 'translateZ(24px)' }} className="relative z-10 h-full">
+        <div style={{ transform: 'translateZ(18px)' }} className="relative z-10 h-full">
           {children}
         </div>
       </div>
@@ -101,9 +76,6 @@ export function TiltCard3D({
   );
 }
 
-/**
- * Interactive 3D Rotating Wireframe Object inside Goal, Mission & Studio Cards
- */
 export function Mini3DObject({
   variant = 'octahedron',
 }: {
@@ -117,7 +89,7 @@ export function Mini3DObject({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const size = 64;
+    const size = 60;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = size * dpr;
     canvas.height = size * dpr;
@@ -127,11 +99,11 @@ export function Mini3DObject({
     let t = Math.random() * 6;
 
     const paletteMap = {
-      octahedron: { primary: '#EA580C', secondary: '#F59E0B', glow: 'rgba(234,88,12,0.22)' },
-      diamond: { primary: '#4F46E5', secondary: '#06B6D4', glow: 'rgba(79,70,229,0.22)' },
+      octahedron: { primary: '#FF6B4A', secondary: '#FBBF24', glow: 'rgba(255,107,74,0.22)' },
+      diamond: { primary: '#38BDF8', secondary: '#2DD4BF', glow: 'rgba(56,189,248,0.22)' },
       cube: { primary: '#0284C7', secondary: '#38BDF8', glow: 'rgba(6,182,212,0.22)' },
-      prism: { primary: '#6366F1', secondary: '#EC4899', glow: 'rgba(99,102,241,0.22)' },
-      torus: { primary: '#059669', secondary: '#F97316', glow: 'rgba(16,185,129,0.22)' },
+      prism: { primary: '#6366F1', secondary: '#F472B6', glow: 'rgba(99,102,241,0.22)' },
+      torus: { primary: '#10B981', secondary: '#FBBF24', glow: 'rgba(16,185,129,0.22)' },
     };
     const colors = paletteMap[variant];
 
@@ -141,15 +113,15 @@ export function Mini3DObject({
       const x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
       const z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
       const fov = 3.2;
-      const scale = (fov / (fov + z2)) * 17;
+      const scale = (fov / (fov + z2)) * 16;
       return { px: size / 2 + x2 * scale, py: size / 2 + y1 * scale, z: z2 };
     };
 
     const render = () => {
-      t += 0.025;
+      t += 0.024;
       ctx.clearRect(0, 0, size, size);
 
-      const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      const g = ctx.createRadialGradient(30, 30, 2, 30, 30, 28);
       g.addColorStop(0, colors.glow);
       g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
@@ -213,7 +185,7 @@ export function Mini3DObject({
       for (const p of proj) {
         ctx.fillStyle = p.z < 0 ? colors.primary : colors.secondary;
         ctx.beginPath();
-        ctx.arc(p.px, p.py, p.z < 0 ? 2.4 : 1.6, 0, Math.PI * 2);
+        ctx.arc(p.px, p.py, p.z < 0 ? 2.3 : 1.5, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -227,15 +199,12 @@ export function Mini3DObject({
   return (
     <canvas
       ref={canvasRef}
-      style={{ width: 64, height: 64 }}
-      className="shrink-0 rounded-2xl border border-stone-200/80 bg-white/90 shadow-xs"
+      style={{ width: 60, height: 60 }}
+      className="shrink-0 rounded-2xl border border-stone-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 shadow-xs"
     />
   );
 }
 
-/**
- * Full-Page Subtle 3D Floating Polyhedra & Multi-Color Aura Backdrop
- */
 export function PageAmbient3DBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -268,13 +237,13 @@ export function PageAmbient3DBackground() {
     window.addEventListener('resize', resize);
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    const shapes = Array.from({ length: 14 }, (_, i) => ({
+    const shapes = Array.from({ length: 12 }, (_, i) => ({
       x: ((i * 197) % 100) / 100,
       y: ((i * 263) % 100) / 100,
-      size: 16 + (i % 4) * 9,
-      speed: 0.4 + (i % 5) * 0.15,
+      size: 15 + (i % 4) * 8,
+      speed: 0.4 + (i % 5) * 0.14,
       phase: i * 1.1,
-      palette: i % 3, // 0: Indigo, 1: Cyan, 2: Amber
+      palette: i % 3,
     }));
 
     let t = 0;
@@ -282,29 +251,9 @@ export function PageAmbient3DBackground() {
       t += 0.012;
       ctx.clearRect(0, 0, w, h);
 
-      // Soft multi-color ambient mesh glows (Indigo + Cyan + Warm Amber)
-      const g1 = ctx.createRadialGradient(w * 0.14, h * 0.25, 10, w * 0.14, h * 0.25, 360);
-      g1.addColorStop(0, 'rgba(99, 102, 241, 0.09)');
-      g1.addColorStop(1, 'rgba(99, 102, 241, 0)');
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, w, h);
-
-      const g2 = ctx.createRadialGradient(w * 0.86, h * 0.48, 10, w * 0.86, h * 0.48, 380);
-      g2.addColorStop(0, 'rgba(6, 182, 212, 0.09)');
-      g2.addColorStop(1, 'rgba(6, 182, 212, 0)');
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, w, h);
-
-      const g3 = ctx.createRadialGradient(w * 0.48, h * 0.82, 10, w * 0.48, h * 0.82, 360);
-      g3.addColorStop(0, 'rgba(234, 88, 12, 0.08)');
-      g3.addColorStop(1, 'rgba(234, 88, 12, 0)');
-      ctx.fillStyle = g3;
-      ctx.fillRect(0, 0, w, h);
-
-      // Floating rotating 3D wireframe octahedra reacting to scroll parallax
       for (const s of shapes) {
-        const cx = s.x * w + Math.sin(t * s.speed + s.phase) * 24;
-        const cy = ((s.y * h - scrollY * (0.12 + s.palette * 0.05)) % h + h) % h;
+        const cx = s.x * w + Math.sin(t * s.speed + s.phase) * 20;
+        const cy = ((s.y * h - scrollY * (0.1 + s.palette * 0.04)) % h + h) % h;
         const a = t * s.speed + s.phase;
 
         const pts = [
@@ -323,10 +272,10 @@ export function PageAmbient3DBackground() {
 
         ctx.strokeStyle =
           s.palette === 0
-            ? 'rgba(79, 70, 229, 0.16)'
+            ? 'rgba(56, 189, 248, 0.16)'
             : s.palette === 1
-            ? 'rgba(6, 182, 212, 0.18)'
-            : 'rgba(234, 88, 12, 0.15)';
+            ? 'rgba(45, 212, 191, 0.16)'
+            : 'rgba(255, 107, 74, 0.15)';
         ctx.lineWidth = 1.1;
 
         const edges: [number, number][] = [
@@ -410,11 +359,11 @@ export function CtaWave3DBackdrop() {
           else ctx.lineTo(x, y);
         }
         if (r % 3 === 0) {
-          ctx.strokeStyle = `rgba(129, 140, 248, ${(0.28 - depth * 0.14).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(0.28 - depth * 0.14).toFixed(3)})`;
         } else if (r % 3 === 1) {
-          ctx.strokeStyle = `rgba(34, 211, 238, ${(0.24 - depth * 0.12).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(45, 212, 191, ${(0.24 - depth * 0.12).toFixed(3)})`;
         } else {
-          ctx.strokeStyle = `rgba(255, 122, 26, ${(0.26 - depth * 0.13).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(255, 107, 74, ${(0.26 - depth * 0.13).toFixed(3)})`;
         }
         ctx.lineWidth = 1.4;
         ctx.stroke();

@@ -1,176 +1,77 @@
 ﻿@import "tailwindcss";
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
+@custom-variant dark (&:where(.dark, .dark *));
 
-  /* Smooth theme transitions */
-  body, header, footer, section, div, article, input, select, textarea, pre {
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.15s ease;
-  }
-
-  /* Engineering Blueprint Dark Mode Palette (Applied when html.dark is active, never on /login) */
-  html.dark body {
-    background-color: rgba(7, 17, 32, 0.92) !important;
-    color: #f1f5f9 !important;
-  }
-
-  html.dark header,
-  html.dark footer {
-    background-color: rgba(11, 25, 46, 0.92) !important;
-    border-color: #1e3354 !important;
-  }
-
-  html.dark .bg-white,
-  html.dark .bg-white\/95,
-  html.dark .bg-white\/90,
-  html.dark .bg-white\/85 {
-    background-color: #0f213d !important;
-  }
-
-  html.dark .bg-\[\#FAF8F5\],
-  html.dark .bg-\[\#FAF8F5\]\/75,
-  html.dark .bg-stone-50,
-  html.dark .bg-stone-50\/70,
-  html.dark .bg-stone-100 {
-    background-color: #09162b !important;
-  }
-
-  html.dark .border-stone-200,
-  html.dark .border-stone-200\/90,
-  html.dark .border-stone-200\/80,
-  html.dark .border-stone-300,
-  html.dark .border-stone-100 {
-    border-color: #1e3557 !important;
-  }
-
-  html.dark .text-stone-950,
-  html.dark .text-stone-900,
-  html.dark .text-stone-800 {
-    color: #f8fafc !important;
-  }
-
-  html.dark .text-stone-700,
-  html.dark .text-stone-600 {
-    color: #cbd5e1 !important;
-  }
-
-  html.dark .text-stone-500,
-  html.dark .text-stone-400 {
-    color: #94a3b8 !important;
-  }
-
-  html.dark .text-\[\#0F294A\] {
-    color: #7dd3fc !important;
-  }
-
-  html.dark .bg-blue-50,
-  html.dark .bg-blue-50\/40 {
-    background-color: rgba(14, 165, 233, 0.14) !important;
-  }
-
-  html.dark .border-blue-200,
-  html.dark .border-blue-200\/80 {
-    border-color: rgba(56, 189, 248, 0.3) !important;
-  }
-
-  html.dark .bg-orange-50,
-  html.dark .bg-orange-50\/40 {
-    background-color: rgba(234, 88, 12, 0.16) !important;
-  }
-
-  html.dark .border-orange-200,
-  html.dark .border-orange-200\/90,
-  html.dark .border-orange-200\/80 {
-    border-color: rgba(251, 146, 60, 0.32) !important;
-  }
-
-  html.dark input,
-  html.dark select,
-  html.dark textarea {
-    background-color: #081326 !important;
-    color: #f8fafc !important;
-    border-color: #243f66 !important;
-  }
-
-  html.dark pre {
-    background-color: #060f1e !important;
-    color: #e2e8f0 !important;
-    border-color: #1e3557 !important;
-  }
-}
-
-@keyframes enterUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-enter {
-  animation: enterUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.card-tactile {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.card-tactile:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px -10px rgba(15, 41, 74, 0.18);
-}
-
-
-/* === BuildToCite Calibrated Light & Dark Mode Palette === */
-html:not(.dark) {
+:root {
   color-scheme: light;
 }
 
-html:not(.dark) body {
-  background-color: #FAF8F5;
-  color: #0F172A;
-}
-
-/* Rich Obsidian-Navy Dark Mode Palette with High-Contrast Text */
 html.dark {
   color-scheme: dark;
 }
 
-html.dark body {
-  background-color: #060D1A !important;
-  color: #F1F5F9 !important;
+body {
+  background-color: #FAF8F5;
+  color: #0F172A;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-html.dark .bg-white,
-html.dark .bg-\[\#FAF8F5\] {
+html.dark body {
+  background-color: #08101E;
+  color: #F1F5F9;
+}
+
+/* Protected Bright Pill Container so the Navy-Blue BuildToCite Logo is sharp in both Light & Dark Modes */
+.btc-logo-pill {
+  background-color: #FFFFFF !important;
+  border: 1.5px solid #CBD5E1 !important;
+  box-shadow: 0 2px 10px rgba(15, 41, 74, 0.10) !important;
+}
+
+html.dark .btc-logo-pill {
+  background-color: #F8FAFC !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.22) !important;
+}
+
+/* Dark Mode Surface & High-Contrast Typography Calibration (Midnight Navy + Sky + Coral + Mint + Gold) */
+html.dark .bg-white {
   background-color: #0F172A !important;
+}
+
+html.dark .bg-\[\#FAF8F5\] {
+  background-color: #08101E !important;
 }
 
 html.dark .bg-stone-50,
 html.dark .bg-stone-100 {
-  background-color: #1E293B !important;
+  background-color: #162238 !important;
 }
 
 html.dark .border-stone-200,
 html.dark .border-stone-200\/90,
 html.dark .border-stone-200\/80,
-html.dark .border-stone-300 {
+html.dark .border-stone-300,
+html.dark .border-indigo-100,
+html.dark .border-indigo-200\/80,
+html.dark .border-orange-200\/80,
+html.dark .border-cyan-200\/80,
+html.dark .border-emerald-200\/80 {
   border-color: #1E293B !important;
 }
 
 html.dark .text-stone-950,
 html.dark .text-stone-900,
-html.dark .text-stone-800 {
+html.dark .text-stone-800,
+html.dark .text-\[\#0F172A\] {
   color: #F8FAFC !important;
 }
 
 html.dark .text-stone-700,
-html.dark .text-stone-600 {
+html.dark .text-stone-600,
+html.dark .text-\[\#334155\],
+html.dark .text-\[\#475569\] {
   color: #CBD5E1 !important;
 }
 
@@ -179,17 +80,43 @@ html.dark .text-stone-400 {
   color: #94A3B8 !important;
 }
 
-html.dark .text-\[\#0F294A\] {
+html.dark .text-\[\#0F294A\],
+html.dark .text-\[\#4F46E5\] {
   color: #38BDF8 !important;
 }
 
 html.dark .text-\[\#C2410C\] {
-  color: #FB923C !important;
+  color: #FF7A59 !important;
 }
 
-/* Protected Logo Badge — Always stays bright white so dark-navy BuildToCite logo is 100% sharp in Dark Mode */
-.btc-logo-badge {
-  background-color: #FFFFFF !important;
-  border: 1px solid rgba(148, 163, 184, 0.35) !important;
-  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.16) !important;
+html.dark .bg-orange-50,
+html.dark .bg-indigo-50,
+html.dark .bg-blue-50,
+html.dark .bg-cyan-50,
+html.dark .bg-emerald-50 {
+  background-color: #162238 !important;
+}
+
+/* Tactile card lift & entrance */
+.card-tactile {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card-tactile:hover {
+  transform: translateY(-3px);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideUp 0.35s ease-out both;
 }

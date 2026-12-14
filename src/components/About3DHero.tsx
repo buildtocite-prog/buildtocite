@@ -287,7 +287,7 @@ export default function About3DHero() {
             <img
               src="/icon.png"
               alt="BuildToCite Logo"
-              className="h-11 w-11 rounded-2xl bg-white p-1 shadow-md object-contain"
+              className="h-11 w-11 btc-logo-pill rounded-2xl p-1 object-contain"
             />
             <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/35 bg-orange-500/15 px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-wide text-orange-300 backdrop-blur-xs">
               <Sparkles className="h-3.5 w-3.5" />
@@ -350,3 +350,4 @@ export default function About3DHero() {
     </section>
   );
 }
+
