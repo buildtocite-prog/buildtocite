@@ -339,7 +339,7 @@ export const CAREER_ROADMAPS: CareerRoadmap[] = ROLE_SEEDS.map((r, idx) => ({
   category: r.category,
   title: r.title,
   tagline: r.tagline,
-  banner: `/images/careers/${r.id}.jpg`,
+  banner: '/images/careers/' + r.id + '.jpg',
   salaryRangeInr: r.salary,
   demandGrowth: r.growth,
   roles: r.roles,
@@ -385,6 +385,7 @@ export const CAREER_ROADMAPS: CareerRoadmap[] = ROLE_SEEDS.map((r, idx) => ({
     },
   ],
 }));
+
 
 
 
