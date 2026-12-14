@@ -51,6 +51,16 @@ interface StoredFileItem {
 }
 
 export default function DashboardPage() {
+  const [avatarUrl, setAvatarUrl] = useState<string>('');
+  const [userInitials, setUserInitials] = useState<string>('BD');
+
+  useEffect(() => {
+    try {
+      const cached = JSON.parse(localStorage.getItem('btc_user_profile') || '{}');
+      if (cached.avatar_url) setAvatarUrl(cached.avatar_url);
+      if (cached.initials) setUserInitials(cached.initials);
+    } catch {}
+  }, []);
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
@@ -85,6 +95,13 @@ export default function DashboardPage() {
           setUserId(user.id);
           setUserEmail(user.email || '');
           const meta = user.user_metadata || {};
+        const meta = u.user_metadata || {};
+        if (meta.avatar_url) setAvatarUrl(meta.avatar_url);
+        const fName = (meta.first_name || (meta.full_name || '').trim().split(/\s+/)[0] || '').trim();
+        const parts = (meta.full_name || '').trim().split(/\s+/);
+        const lName = (meta.last_name || (parts.length > 1 ? parts[parts.length - 1] : '')).trim();
+        const computedInit = (meta.initials || `${fName.charAt(0)}${lName.charAt(0)}`.toUpperCase() || fName.slice(0, 2).toUpperCase() || 'BT');
+        setUserInitials(computedInit);
           if (meta.full_name) setUserName(meta.full_name);
           if (meta.role === 'professional') setRole('professional');
           if (meta.designation) setDesignation(meta.designation);
@@ -286,9 +303,24 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+                        <div className="flex items-center gap-4">
+              {avatarUrl && !avatarUrl.startsWith('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACg') ? (
+                <img
+                  src={avatarUrl}
+                  alt="Profile Avatar"
+                  className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl object-cover border-2 border-orange-400/80 shadow-md shrink-0"
+                />
+              ) : (
+                <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-gradient-to-br from-[#EA580C] via-[#FF6B4A] to-[#2563EB] border-2 border-white/25 flex items-center justify-center text-white font-extrabold text-xl sm:text-2xl tracking-wider shadow-md shrink-0">
+                  {userInitials}
+                </div>
+              )}
+              <div>
+                <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
               Welcome back, <span className="text-[#FF7A1A]">{userName}</span>
             </h1>
+              </div>
+            </div>
 
             <div className="pt-1">
               <button
@@ -701,5 +733,6 @@ export default function DashboardPage() {
     </div>
   );
 }
+
 
 
