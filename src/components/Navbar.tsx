@@ -26,7 +26,6 @@ const isLoginPage = pathname === '/login';
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
     });
-  if (pathname === '/') return null;
 
     return () => subscription.unsubscribe();
   }, []);
@@ -161,6 +160,7 @@ const isLoginPage = pathname === '/login';
     </header>
   );
 }
+
 
 
 
