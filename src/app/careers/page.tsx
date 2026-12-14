@@ -4,6 +4,7 @@ import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { CAREER_ROADMAPS, CareerCategory } from '@/data/careers';
+import CareerLearningStudio from '@/components/CareerLearningStudio';
 import {
   Search,
   ExternalLink,
@@ -214,45 +215,8 @@ function CareersInner() {
                   </div>
                 </div>
 
-                {/* 3-Stage Learning Path */}
-                <div className="space-y-3">
-                  <h3 className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0F294A]">
-                    <Layers className="h-3.5 w-3.5" /> 10-Week Career Building Roadmap
-                  </h3>
-
-                  {activeRoadmap.stages.map((st, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-2xl border border-stone-200 bg-[#FAF8F5] p-4 sm:p-5 space-y-2"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm sm:text-base font-extrabold text-stone-950">
-                          {st.stage}
-                        </span>
-                        <span className="rounded-full bg-white border border-stone-200 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#C2410C]">
-                          {st.duration}
-                        </span>
-                      </div>
-                      <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                        {st.focus}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {st.skills.map((sk) => (
-                          <span
-                            key={sk}
-                            className="rounded-md bg-white border border-stone-200 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F294A]"
-                          >
-                            {sk}
-                          </span>
-                        ))}
-                      </div>
-                      <p className="text-xs font-semibold text-emerald-800 flex items-center gap-1.5 pt-1">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                        Deliverable: {st.deliverable}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                {/* Interactive 3-Stage AI Learning & Skill Verification Studio */}
+                <CareerLearningStudio roleId={activeRoadmap.id} />
 
                 {/* ATS Keywords & Free Courses */}
                 <div className="grid gap-4 sm:grid-cols-2 pt-2 border-t border-stone-100">
@@ -321,3 +285,4 @@ export default function CareersPage() {
     </Suspense>
   );
 }
+
