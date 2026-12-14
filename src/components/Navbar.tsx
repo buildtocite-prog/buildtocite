@@ -66,7 +66,7 @@ const isLoginPage = pathname === '/login';
     router.replace('/login');
     router.refresh();
   };
-  if (pathname === '/') return null;
+  if (pathname === '/' || pathname === '/login') return null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-stone-200/90 bg-white/95 backdrop-blur-xl shadow-2xs">
@@ -160,6 +160,7 @@ const isLoginPage = pathname === '/login';
     </header>
   );
 }
+
 
 
 
