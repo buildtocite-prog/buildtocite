@@ -1,10 +1,7 @@
 ﻿'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
 import {
-  ArrowRight,
   Target,
   Compass,
   Cpu,
@@ -18,15 +15,6 @@ import {
 } from 'lucide-react';
 
 export default function AboutLandingPage() {
-  const [isSignedIn, setIsSignedIn] = useState(false);
-
-  useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) setIsSignedIn(true);
-    });
-  }, []);
-
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-stone-900">
       {/* Top Header with BuildToCite Logo & Top-Right Login / Sign Up Buttons */}
@@ -48,17 +36,8 @@ export default function AboutLandingPage() {
             </div>
           </Link>
 
-          {/* Top-Right Login / Sign Up Actions (Always Visible Before Entering App) */}
+          {/* Top-Right Login / Sign Up Actions */}
           <div className="flex items-center gap-2 sm:gap-2.5">
-            {isSignedIn && (
-              <Link
-                href="/workspace"
-                className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
-              >
-                <span>Workspace</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
             <Link
               href="/login"
               className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-stone-800 hover:border-[#0F294A] hover:text-[#0F294A] transition"
@@ -281,11 +260,11 @@ export default function AboutLandingPage() {
                   className="h-8 w-8 rounded-lg bg-white p-0.5 object-contain"
                 />
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-orange-300">
-                  <ShieldCheck className="h-4 w-4" /> READY TO START BUILDING &amp; VERIFYING YOUR SKILLS?
+                  <ShieldCheck className="h-4 w-4" /> STEP 2 · LOGIN OR CREATE YOUR ACCOUNT
                 </span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold">
-                Create Your Free Engineering Workspace Today
+                New User? Sign Up. Existing User? Login to Enter Homepage.
               </h2>
               <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                 Sign up as a Student or Working Professional to unlock all 250+ project blueprints,
@@ -300,14 +279,14 @@ export default function AboutLandingPage() {
                 className="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-5 py-3.5 text-sm font-bold text-white hover:bg-white/20 transition"
               >
                 <LogIn className="h-4 w-4" />
-                <span>Login</span>
+                <span>Existing User · Login</span>
               </Link>
               <Link
                 href="/login?mode=signup"
                 className="inline-flex items-center gap-2 rounded-2xl bg-[#EA580C] px-6 py-3.5 text-sm font-bold text-white hover:bg-[#C2410C] transition shadow-md"
               >
                 <UserPlus className="h-4 w-4" />
-                <span>Sign Up Free</span>
+                <span>New User · Sign Up</span>
               </Link>
             </div>
           </div>
