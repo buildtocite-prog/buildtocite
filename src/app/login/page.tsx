@@ -22,6 +22,7 @@ import {
   X,
   Award,
   Calendar,
+  Building2,
 } from 'lucide-react';
 
 function createInitialsBadgeDataUrl(initials: string, isProfessional: boolean): string {
@@ -98,8 +99,11 @@ function AuthFormContent() {
 
   // Track & Role-Specific Fields
   const [persona, setPersona] = useState<'student' | 'professional'>('student');
+  const [collegeName, setCollegeName] = useState('');
   const [degree, setDegree] = useState('B.E. / B.Tech');
   const [studyYear, setStudyYear] = useState('4th Year (Final Year)');
+
+  const [organisationName, setOrganisationName] = useState('');
   const [profession, setProfession] = useState('');
   const [experienceYears, setExperienceYears] = useState('1–3 Years');
 
@@ -140,7 +144,6 @@ function AuthFormContent() {
     }
   };
 
-  // Compute initials badge from First Name and Last Name
   const initials = useMemo(() => {
     const f = firstName.trim().charAt(0).toUpperCase();
     const l = lastName.trim().charAt(0).toUpperCase();
@@ -180,8 +183,12 @@ function AuthFormContent() {
         setErrorMsg('Set Password and Confirm Password do not match.');
         return;
       }
-      if (persona === 'professional' && !profession.trim()) {
-        setErrorMsg('Please enter your Profession / Job Title.');
+      if (persona === 'student' && !collegeName.trim()) {
+        setErrorMsg('Please enter your College / University Name.');
+        return;
+      }
+      if (persona === 'professional' && (!organisationName.trim() || !profession.trim())) {
+        setErrorMsg('Please enter both your Organisation Name and Profession / Job Title.');
         return;
       }
     }
@@ -200,14 +207,18 @@ function AuthFormContent() {
       persona,
       ...(persona === 'student'
         ? {
+            college: collegeName.trim(),
+            organization: collegeName.trim(),
             degree: degree.trim(),
             study_year: studyYear,
-            designation: `${degree.trim()} · ${studyYear}`,
+            designation: `${degree.trim()} · ${studyYear} (${collegeName.trim()})`,
           }
         : {
+            organisation: organisationName.trim(),
+            organization: organisationName.trim(),
             profession: profession.trim(),
             experience_years: experienceYears,
-            designation: `${profession.trim()} (${experienceYears})`,
+            designation: `${profession.trim()} at ${organisationName.trim()} (${experienceYears})`,
           }),
     };
 
@@ -509,84 +520,122 @@ function AuthFormContent() {
                     </div>
                   </div>
 
-                  {/* Role-Specific Fields: Student (Degree & Year) vs Professional (Profession/Job & Years of Experience) */}
+                  {/* Role-Specific Fields: Student (College Name, Degree & Year) vs Professional (Organisation Name, Profession & Experience) */}
                   {persona === 'student' ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="space-y-2.5">
                       <div className="space-y-1">
                         <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
-                          Degree &amp; Branch <span className="text-rose-500">*</span>
+                          College / University Name <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
-                          <Award className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                          <Building2 className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
                           <input
                             type="text"
                             required
-                            value={degree}
-                            onChange={(e) => setDegree(e.target.value)}
-                            placeholder="e.g. B.E. ECE / B.Tech CSE"
+                            value={collegeName}
+                            onChange={(e) => setCollegeName(e.target.value)}
+                            placeholder="e.g. Anna University / NIT Trichy / Kongu Engineering College"
                             className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                           />
                         </div>
                       </div>
 
-                      <div className="space-y-1">
-                        <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
-                          Year of Study <span className="text-rose-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <Calendar className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3 pointer-events-none" />
-                          <select
-                            value={studyYear}
-                            onChange={(e) => setStudyYear(e.target.value)}
-                            className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
-                          >
-                            <option>1st Year</option>
-                            <option>2nd Year</option>
-                            <option>3rd Year</option>
-                            <option>4th Year (Final Year)</option>
-                            <option>5th Year (Dual Degree)</option>
-                            <option>Postgraduate (M.E. / M.Tech / M.S.)</option>
-                          </select>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="space-y-1">
+                          <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                            Degree &amp; Branch <span className="text-rose-500">*</span>
+                          </label>
+                          <div className="relative">
+                            <Award className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                            <input
+                              type="text"
+                              required
+                              value={degree}
+                              onChange={(e) => setDegree(e.target.value)}
+                              placeholder="e.g. B.E. ECE / B.Tech CSE"
+                              className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                            Year of Study <span className="text-rose-500">*</span>
+                          </label>
+                          <div className="relative">
+                            <Calendar className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3 pointer-events-none" />
+                            <select
+                              value={studyYear}
+                              onChange={(e) => setStudyYear(e.target.value)}
+                              className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                            >
+                              <option>1st Year</option>
+                              <option>2nd Year</option>
+                              <option>3rd Year</option>
+                              <option>4th Year (Final Year)</option>
+                              <option>5th Year (Dual Degree)</option>
+                              <option>Postgraduate (M.E. / M.Tech / M.S.)</option>
+                            </select>
+                          </div>
                         </div>
                       </div>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="space-y-2.5">
                       <div className="space-y-1">
                         <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
-                          Profession / Job Title <span className="text-rose-500">*</span>
+                          Organisation / Company Name <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
-                          <Briefcase className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                          <Building2 className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
                           <input
                             type="text"
                             required
-                            value={profession}
-                            onChange={(e) => setProfession(e.target.value)}
-                            placeholder="e.g. Embedded Systems Engineer"
+                            value={organisationName}
+                            onChange={(e) => setOrganisationName(e.target.value)}
+                            placeholder="e.g. TCS / Qualcomm / Bosch / Independent Consultant"
                             className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                           />
                         </div>
                       </div>
 
-                      <div className="space-y-1">
-                        <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
-                          Years of Experience <span className="text-rose-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <Calendar className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3 pointer-events-none" />
-                          <select
-                            value={experienceYears}
-                            onChange={(e) => setExperienceYears(e.target.value)}
-                            className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
-                          >
-                            <option>0–1 Years (Fresher / Intern)</option>
-                            <option>1–3 Years</option>
-                            <option>3–5 Years</option>
-                            <option>5–8 Years</option>
-                            <option>8–12 Years</option>
-                            <option>12+ Years</option>
-                          </select>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="space-y-1">
+                          <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                            Profession / Job Title <span className="text-rose-500">*</span>
+                          </label>
+                          <div className="relative">
+                            <Briefcase className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                            <input
+                              type="text"
+                              required
+                              value={profession}
+                              onChange={(e) => setProfession(e.target.value)}
+                              placeholder="e.g. Embedded Systems Engineer"
+                              className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                            Years of Experience <span className="text-rose-500">*</span>
+                          </label>
+                          <div className="relative">
+                            <Calendar className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3 pointer-events-none" />
+                            <select
+                              value={experienceYears}
+                              onChange={(e) => setExperienceYears(e.target.value)}
+                              className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                            >
+                              <option>0–1 Years (Fresher / Intern)</option>
+                              <option>1–3 Years</option>
+                              <option>3–5 Years</option>
+                              <option>5–8 Years</option>
+                              <option>8–12 Years</option>
+                              <option>12+ Years</option>
+                            </select>
+                          </div>
                         </div>
                       </div>
                     </div>
