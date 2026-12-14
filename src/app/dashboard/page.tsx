@@ -95,7 +95,6 @@ export default function DashboardPage() {
           setUserId(user.id);
           setUserEmail(user.email || '');
           const meta = user.user_metadata || {};
-        const meta = u.user_metadata || {};
         if (meta.avatar_url) setAvatarUrl(meta.avatar_url);
         const fName = (meta.first_name || (meta.full_name || '').trim().split(/\s+/)[0] || '').trim();
         const parts = (meta.full_name || '').trim().split(/\s+/);
@@ -733,6 +732,7 @@ export default function DashboardPage() {
     </div>
   );
 }
+
 
 
 
