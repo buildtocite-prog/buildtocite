@@ -3,6 +3,7 @@ import { AI_ML_ENGINEER_PROGRAM, DATA_SCIENTIST_PROGRAM } from './assessments/ba
 import { DATA_ENGINEER_PROGRAM, SOFTWARE_ENGINEER_PROGRAM } from './assessments/batch02';
 import { SOFTWARE_ARCHITECT_PROGRAM, CLOUD_ENGINEER_PROGRAM } from './assessments/batch03';
 import { DEVOPS_ENGINEER_PROGRAM, CYBERSECURITY_ENGINEER_PROGRAM } from './assessments/batch04';
+import { BLOCKCHAIN_ENGINEER_PROGRAM, HARDWARE_VLSI_ENGINEER_PROGRAM } from './assessments/batch05';
 import { CAREER_ROADMAPS } from './careers';
 
 export * from './assessments/types';
@@ -16,6 +17,8 @@ const EXPLICIT_PROGRAMS: Record<string, RoleLearningProgram> = {
   'cloud-engineer': CLOUD_ENGINEER_PROGRAM,
   'devops-engineer': DEVOPS_ENGINEER_PROGRAM,
   'cybersecurity-engineer': CYBERSECURITY_ENGINEER_PROGRAM,
+  'blockchain-engineer': BLOCKCHAIN_ENGINEER_PROGRAM,
+  'hardware-vlsi-engineer': HARDWARE_VLSI_ENGINEER_PROGRAM,
 };
 
 function buildFallbackProgram(roleId: string): RoleLearningProgram {
@@ -115,6 +118,7 @@ function buildFallbackProgram(roleId: string): RoleLearningProgram {
 export function getRoleLearningProgram(roleId: string): RoleLearningProgram {
   return EXPLICIT_PROGRAMS[roleId] || buildFallbackProgram(roleId);
 }
+
 
 
 
