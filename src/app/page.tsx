@@ -52,13 +52,13 @@ export default function AboutLandingPage() {
     <div className="relative min-h-screen bg-[#FAF8F5] dark:bg-[#08101E] text-slate-900 dark:text-slate-100 overflow-x-hidden">
       <PageAmbient3DBackground />
 
-      {/* Top Sticky Header with Protected .btc-logo-pill & Theme Toggle + Login / Sign Up */}
+      {/* Top Sticky Header with Protected .& Theme Toggle + Login / Sign Up */}
       <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0B1426]/95 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2.5 min-w-0">
-            <div className="btc-logo-pill rounded-xl p-1 shrink-0">
+            <div className="rounded-xl p-1 shrink-0">
               <img
-                src="/icon.png"
+                src={theme === 'dark' ? '/images/icon-dark.png' : '/icon.png'}
                 alt="BuildToCite Logo"
                 className="h-7 w-7 sm:h-8 sm:w-8 object-contain"
               />
@@ -292,9 +292,9 @@ export default function AboutLandingPage() {
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
               <div className="flex items-center gap-2.5">
-                <div className="btc-logo-pill rounded-lg p-1 shrink-0">
+                <div className="rounded-lg p-1 shrink-0">
                   <img
-                    src="/icon.png"
+                    src={theme === 'dark' ? '/images/icon-dark.png' : '/icon.png'}
                     alt="BuildToCite Logo"
                     className="h-7 w-7 object-contain"
                   />
@@ -335,3 +335,4 @@ export default function AboutLandingPage() {
     </div>
   );
 }
+

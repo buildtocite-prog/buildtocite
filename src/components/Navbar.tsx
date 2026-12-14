@@ -72,9 +72,9 @@ const isLoginPage = pathname === '/login';
     <header className="sticky top-0 z-50 border-b border-stone-200/90 bg-white/95 backdrop-blur-xl shadow-2xs">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-22 sm:h-26">
         <Link href={user ? '/workspace' : '/'} className="group flex items-center shrink-0 py-1.5">
-          <div className="rounded-xl bg-white px-2.5 py-1 shadow-2xs">
+          <div className="rounded-xl px-2.5 py-1 shadow-2xs">
             <img
-              src="/images/logo.png"
+              src={theme === 'dark' ? '/images/logo-dark.png' : '/images/logo.png'}
               alt="BuildToCite — Build, Explore, Cite"
               className="h-12 sm:h-16 md:h-18 w-auto max-w-[210px] sm:max-w-[270px] object-contain transition-transform duration-200 group-hover:scale-[1.03]"
             />
@@ -160,6 +160,7 @@ const isLoginPage = pathname === '/login';
     </header>
   );
 }
+
 
 
 
