@@ -62,7 +62,7 @@ function CareersInner() {
           </button>
         ) : (
           <Link
-            href="/"
+            href="/workspace"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-950 transition"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Homepage
@@ -285,4 +285,5 @@ export default function CareersPage() {
     </Suspense>
   );
 }
+
 

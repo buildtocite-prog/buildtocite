@@ -8,6 +8,8 @@ import type { User } from '@supabase/supabase-js';
 import { Bookmark, LogOut, Sun, Moon } from 'lucide-react';
 
 export default function Navbar() {
+  const pathname = usePathname();
+  if (pathname === '/') return null;
   const [user, setUser] = useState<User | null>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const router = useRouter();
@@ -83,7 +85,7 @@ export default function Navbar() {
         {user ? (
           <nav className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-bold text-stone-700">
             <Link
-              href="/"
+              href="/workspace"
               className="rounded-xl px-2.5 sm:px-3 py-2 hover:bg-stone-100 hover:text-stone-950 transition"
             >
               Home
@@ -159,5 +161,6 @@ export default function Navbar() {
     </header>
   );
 }
+
 
 
