@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -18,19 +18,96 @@ import {
   AlertCircle,
   Sun,
   Moon,
+  Camera,
+  X,
+  Award,
+  Calendar,
 } from 'lucide-react';
+
+function createInitialsBadgeDataUrl(initials: string, isProfessional: boolean): string {
+  if (typeof document === 'undefined') return '';
+  const canvas = document.createElement('canvas');
+  canvas.width = 160;
+  canvas.height = 160;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+
+  const grad = ctx.createLinearGradient(0, 0, 160, 160);
+  if (isProfessional) {
+    grad.addColorStop(0, '#C2410C');
+    grad.addColorStop(1, '#FF6B4A');
+  } else {
+    grad.addColorStop(0, '#0F294A');
+    grad.addColorStop(1, '#2563EB');
+  }
+
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(80, 80, 80, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 62px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(initials || 'BT', 80, 84);
+
+  return canvas.toDataURL('image/png');
+}
+
+async function compressImageToAvatar(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 160;
+        canvas.height = 160;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(String(reader.result || ''));
+
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 160, 160);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = () => reject(new Error('Could not read photo'));
+    reader.readAsDataURL(file);
+  });
+}
 
 function AuthFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
-  const [fullName, setFullName] = useState('');
+
+  // Structured Name & Avatar State
+  const [firstName, setFirstName] = useState('');
+  const [middleName, setMiddleName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [photoPreview, setPhotoPreview] = useState<string>('');
+
+  // Track & Role-Specific Fields
   const [persona, setPersona] = useState<'student' | 'professional'>('student');
+  const [degree, setDegree] = useState('B.E. / B.Tech');
+  const [studyYear, setStudyYear] = useState('4th Year (Final Year)');
+  const [profession, setProfession] = useState('');
+  const [experienceYears, setExperienceYears] = useState('1–3 Years');
+
+  // Credentials
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
@@ -63,12 +140,79 @@ function AuthFormContent() {
     }
   };
 
+  // Compute initials badge from First Name and Last Name
+  const initials = useMemo(() => {
+    const f = firstName.trim().charAt(0).toUpperCase();
+    const l = lastName.trim().charAt(0).toUpperCase();
+    if (f && l) return `${f}${l}`;
+    if (f) return f;
+    if (l) return l;
+    return 'BT';
+  }, [firstName, lastName]);
+
+  const fullName = useMemo(() => {
+    return [firstName.trim(), middleName.trim(), lastName.trim()].filter(Boolean).join(' ');
+  }, [firstName, middleName, lastName]);
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageToAvatar(file);
+      setPhotoPreview(compressed);
+      setErrorMsg('');
+    } catch {
+      setErrorMsg('Could not process selected photo. Please choose a valid PNG or JPG image.');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
     setInfoMsg('');
 
+    if (mode === 'signup') {
+      if (!firstName.trim() || !lastName.trim()) {
+        setErrorMsg('Please enter both your First Name and Last Name.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setErrorMsg('Set Password and Confirm Password do not match.');
+        return;
+      }
+      if (persona === 'professional' && !profession.trim()) {
+        setErrorMsg('Please enter your Profession / Job Title.');
+        return;
+      }
+    }
+
+    const finalAvatar =
+      photoPreview || createInitialsBadgeDataUrl(initials, persona === 'professional');
+
+    const profileMetadata = {
+      full_name: fullName || email.split('@')[0],
+      first_name: firstName.trim(),
+      middle_name: middleName.trim(),
+      last_name: lastName.trim(),
+      initials,
+      avatar_url: finalAvatar,
+      role: persona,
+      persona,
+      ...(persona === 'student'
+        ? {
+            degree: degree.trim(),
+            study_year: studyYear,
+            designation: `${degree.trim()} · ${studyYear}`,
+          }
+        : {
+            profession: profession.trim(),
+            experience_years: experienceYears,
+            designation: `${profession.trim()} (${experienceYears})`,
+          }),
+    };
+
     if (!supabase) {
+      localStorage.setItem('btc_user_profile', JSON.stringify(profileMetadata));
       router.push('/workspace');
       return;
     }
@@ -76,14 +220,12 @@ function AuthFormContent() {
     setLoading(true);
     try {
       if (mode === 'signup') {
+        localStorage.setItem('btc_user_profile', JSON.stringify(profileMetadata));
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
-            data: {
-              full_name: fullName.trim() || email.split('@')[0],
-              persona,
-            },
+            data: profileMetadata,
           },
         });
         if (error) throw error;
@@ -92,7 +234,7 @@ function AuthFormContent() {
           router.push('/workspace');
         } else {
           setInfoMsg(
-            'Account created! Please check your email inbox to confirm your address, or log in directly.'
+            `Profile created for ${profileMetadata.full_name} (${initials})! Check your email to confirm, or sign in right away.`
           );
           setMode('login');
         }
@@ -112,11 +254,15 @@ function AuthFormContent() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#FAF8F5] dark:bg-[#070E1C] flex flex-col justify-center py-8 px-4 sm:px-6 transition-colors duration-300">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#FAF8F5] dark:bg-[#070E1C] flex flex-col justify-center py-8 px-3.5 sm:px-6 transition-colors duration-300">
       {/* 3D Perspective Comets & Starfield Sky */}
       <LoginComet3D />
 
-      <div className="relative z-10 mx-auto w-full max-w-md space-y-5">
+      <div
+        className={`relative z-10 mx-auto w-full ${
+          mode === 'signup' ? 'max-w-lg' : 'max-w-md'
+        } space-y-4 transition-all duration-300`}
+      >
         {/* Top Navigation Row: Back to About + Theme Switcher */}
         <div className="flex items-center justify-between gap-2">
           <Link
@@ -149,9 +295,9 @@ function AuthFormContent() {
         <TiltCard3D
           lightGlow="rgba(67, 56, 202, 0.16)"
           darkGlow="rgba(56, 189, 248, 0.22)"
-          className="rounded-3xl border border-stone-200/95 dark:border-slate-800 bg-white/95 dark:bg-[#0F172A]/95 p-6 sm:p-8 shadow-xl backdrop-blur-md"
+          className="rounded-3xl border border-stone-200/95 dark:border-slate-800 bg-white/95 dark:bg-[#0F172A]/95 p-5 sm:p-7 shadow-xl backdrop-blur-md"
         >
-          <div className="space-y-5">
+          <div className="space-y-4">
             <div className="flex items-center gap-3">
               <img
                 src={theme === 'dark' ? '/images/icon-dark.png' : '/icon.png'}
@@ -160,11 +306,11 @@ function AuthFormContent() {
               />
               <div>
                 <h1 className="text-lg sm:text-xl font-extrabold text-stone-950 dark:text-white">
-                  {mode === 'signup' ? 'Create Your Account' : 'Welcome Back to BuildToCite'}
+                  {mode === 'signup' ? 'Create Your Engineering Profile' : 'Welcome Back to BuildToCite'}
                 </h1>
                 <p className="text-xs text-stone-600 dark:text-slate-300">
                   {mode === 'signup'
-                    ? 'New user registration to enter your Engineering Homepage'
+                    ? 'Complete your student or professional profile to enter the studio'
                     : 'Existing user login to continue your projects & assessments'}
                 </p>
               </div>
@@ -218,26 +364,10 @@ function AuthFormContent() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               {mode === 'signup' && (
                 <>
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-stone-700 dark:text-slate-200">
-                      Full Name
-                    </label>
-                    <div className="relative">
-                      <User className="h-4 w-4 text-stone-400 dark:text-slate-400 absolute left-3.5 top-3" />
-                      <input
-                        type="text"
-                        required
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="e.g. Bhavankumar D"
-                        className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-3.5 py-2.5 text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
-                      />
-                    </div>
-                  </div>
-
+                  {/* Role Track Toggle: Student vs Professional */}
                   <div className="space-y-1.5">
                     <label className="block text-xs font-bold text-stone-700 dark:text-slate-200">
                       Select Your Primary Track
@@ -248,7 +378,7 @@ function AuthFormContent() {
                         onClick={() => setPersona('student')}
                         className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition cursor-pointer ${
                           persona === 'student'
-                            ? 'border-[#0F294A] dark:border-sky-500 bg-[#0F294A] dark:bg-sky-600 text-white'
+                            ? 'border-[#0F294A] dark:border-sky-500 bg-[#0F294A] dark:bg-sky-600 text-white shadow-xs'
                             : 'border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 text-stone-700 dark:text-slate-200'
                         }`}
                       >
@@ -259,7 +389,7 @@ function AuthFormContent() {
                         onClick={() => setPersona('professional')}
                         className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition cursor-pointer ${
                           persona === 'professional'
-                            ? 'border-[#C2410C] bg-[#C2410C] text-white'
+                            ? 'border-[#C2410C] bg-[#C2410C] text-white shadow-xs'
                             : 'border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 text-stone-700 dark:text-slate-200'
                         }`}
                       >
@@ -267,43 +397,283 @@ function AuthFormContent() {
                       </button>
                     </div>
                   </div>
+
+                  {/* Profile Photo Upload OR Auto-Generated First+Last Initials Badge */}
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-stone-50/80 dark:bg-slate-900/75 p-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {photoPreview ? (
+                        <img
+                          src={photoPreview}
+                          alt="Profile preview"
+                          className="h-13 w-13 rounded-full object-cover border-2 border-[#0F294A] dark:border-sky-400 shrink-0 shadow-xs"
+                        />
+                      ) : (
+                        <div
+                          className={`h-13 w-13 rounded-full flex items-center justify-center text-white font-extrabold text-lg tracking-wider shrink-0 shadow-xs ${
+                            persona === 'professional'
+                              ? 'bg-gradient-to-br from-[#C2410C] to-[#FF6B4A]'
+                              : 'bg-gradient-to-br from-[#0F294A] to-[#2563EB]'
+                          }`}
+                        >
+                          {initials}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-stone-900 dark:text-white truncate">
+                          {fullName || 'Your Profile Badge'}
+                        </p>
+                        <p className="text-[11px] text-stone-500 dark:text-slate-400 leading-tight mt-0.5">
+                          {photoPreview
+                            ? 'Custom profile photo attached'
+                            : `Auto badge "${initials}" from First & Last name`}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoChange}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="inline-flex items-center gap-1 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-stone-800 dark:text-slate-100 hover:border-[#0F294A] dark:hover:border-sky-400 transition cursor-pointer"
+                      >
+                        <Camera className="h-3.5 w-3.5 text-[#C2410C] dark:text-amber-400" />
+                        <span>{photoPreview ? 'Change' : 'Add Photo'}</span>
+                      </button>
+                      {photoPreview && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPhotoPreview('');
+                            if (fileInputRef.current) fileInputRef.current.value = '';
+                          }}
+                          title="Use initials badge instead"
+                          className="rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1.5 text-stone-500 hover:text-rose-600 transition cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* First Name, Middle Name, Last Name */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                        First Name <span className="text-rose-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <User className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                        <input
+                          type="text"
+                          required
+                          value={firstName}
+                          onChange={(e) => setFirstName(e.target.value)}
+                          placeholder="First"
+                          className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-2.5 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                        Middle Name
+                      </label>
+                      <input
+                        type="text"
+                        value={middleName}
+                        onChange={(e) => setMiddleName(e.target.value)}
+                        placeholder="Optional"
+                        className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                        Last Name <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        placeholder="Last"
+                        className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Role-Specific Fields: Student (Degree & Year) vs Professional (Profession/Job & Years of Experience) */}
+                  {persona === 'student' ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                          Degree &amp; Branch <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <Award className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                          <input
+                            type="text"
+                            required
+                            value={degree}
+                            onChange={(e) => setDegree(e.target.value)}
+                            placeholder="e.g. B.E. ECE / B.Tech CSE"
+                            className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                          Year of Study <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <Calendar className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3 pointer-events-none" />
+                          <select
+                            value={studyYear}
+                            onChange={(e) => setStudyYear(e.target.value)}
+                            className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                          >
+                            <option>1st Year</option>
+                            <option>2nd Year</option>
+                            <option>3rd Year</option>
+                            <option>4th Year (Final Year)</option>
+                            <option>5th Year (Dual Degree)</option>
+                            <option>Postgraduate (M.E. / M.Tech / M.S.)</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                          Profession / Job Title <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <Briefcase className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                          <input
+                            type="text"
+                            required
+                            value={profession}
+                            onChange={(e) => setProfession(e.target.value)}
+                            placeholder="e.g. Embedded Systems Engineer"
+                            className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                          Years of Experience <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <Calendar className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3 pointer-events-none" />
+                          <select
+                            value={experienceYears}
+                            onChange={(e) => setExperienceYears(e.target.value)}
+                            className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                          >
+                            <option>0–1 Years (Fresher / Intern)</option>
+                            <option>1–3 Years</option>
+                            <option>3–5 Years</option>
+                            <option>5–8 Years</option>
+                            <option>8–12 Years</option>
+                            <option>12+ Years</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-stone-700 dark:text-slate-200">
-                  Email Address
+              {/* Email Address */}
+              <div className="space-y-1">
+                <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                  Email Address <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
-                  <Mail className="h-4 w-4 text-stone-400 dark:text-slate-400 absolute left-3.5 top-3" />
+                  <Mail className="h-4 w-4 text-stone-400 absolute left-3.5 top-2.5" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="engineer@example.com"
-                    className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-3.5 py-2.5 text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                    className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-3.5 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-stone-700 dark:text-slate-200">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="h-4 w-4 text-stone-400 dark:text-slate-400 absolute left-3.5 top-3" />
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimum 6 characters"
-                    className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-3.5 py-2.5 text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
-                  />
+              {/* Password & Confirm Password (for Sign Up) */}
+              {mode === 'signup' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                      Set Password <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Lock className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Min 6 chars"
+                        className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                      Confirm Password <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Lock className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Re-enter password"
+                        className={`w-full rounded-xl border bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:outline-hidden ${
+                          confirmPassword && confirmPassword !== password
+                            ? 'border-rose-400 focus:border-rose-500'
+                            : 'border-stone-300 dark:border-slate-700 focus:border-[#0F294A] dark:focus:border-sky-400'
+                        }`}
+                      />
+                    </div>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="h-4 w-4 text-stone-400 absolute left-3.5 top-2.5" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Minimum 6 characters"
+                      className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-3.5 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                    />
+                  </div>
+                </div>
+              )}
 
               <button
                 type="submit"
@@ -313,7 +683,7 @@ function AuthFormContent() {
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>
                   {mode === 'signup'
-                    ? 'Create Account & Enter Homepage →'
+                    ? 'Create Profile & Enter Homepage →'
                     : 'Login & Enter Homepage →'}
                 </span>
               </button>
