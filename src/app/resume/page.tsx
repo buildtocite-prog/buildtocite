@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { CAREER_TRACKS } from '@/data/careers';
+import { CAREER_ROADMAPS } from '@/data/careers';
 import {
   FileText,
   Sparkles,
@@ -30,7 +30,7 @@ interface StoredResume {
 
 function ResumeStudioContent() {
   const searchParams = useSearchParams();
-  const initialTrackId = searchParams.get('track') || CAREER_TRACKS[0]?.id || 'ai-ml-engineer';
+  const initialTrackId = searchParams.get('track') || CAREER_ROADMAPS[0]?.id || 'ai-ml-engineer';
   const uploadRef = useRef<HTMLInputElement | null>(null);
 
   const [selectedTrackId, setSelectedTrackId] = useState(initialTrackId);
@@ -52,7 +52,7 @@ function ResumeStudioContent() {
   const [copiedTex, setCopiedTex] = useState(false);
 
   const selectedTrack = useMemo(
-    () => CAREER_TRACKS.find((t) => t.id === selectedTrackId) || CAREER_TRACKS[0],
+    () => CAREER_ROADMAPS.find((t) => t.id === selectedTrackId) || CAREER_ROADMAPS[0],
     [selectedTrackId]
   );
 
@@ -79,7 +79,7 @@ function ResumeStudioContent() {
     try {
       const progressRaw = JSON.parse(localStorage.getItem('btc_career_progress') || '{}');
       Object.entries(progressRaw).forEach(([trackId, val]) => {
-        const trackObj = CAREER_TRACKS.find((t) => t.id === trackId);
+        const trackObj = CAREER_ROADMAPS.find((t) => t.id === trackId);
         const entry = val as { completedStages?: number[]; stageScores?: Record<string, number> };
         if (trackObj && Array.isArray(entry?.completedStages)) {
           entry.completedStages.forEach((stIdx) => {
@@ -133,7 +133,7 @@ function ResumeStudioContent() {
       if (rows && rows.length > 0) {
         const dbCourses: { trackTitle: string; stageName: string; deliverable: string; score?: number }[] = [];
         rows.forEach((row: { track_id: string; completed_stages?: number[]; stage_scores?: Record<string, number> }) => {
-          const trackObj = CAREER_TRACKS.find((t) => t.id === row.track_id);
+          const trackObj = CAREER_ROADMAPS.find((t) => t.id === row.track_id);
           if (trackObj && Array.isArray(row.completed_stages)) {
             row.completed_stages.forEach((stIdx) => {
               const st = trackObj.stages[stIdx];
@@ -345,7 +345,7 @@ ${coursesLatex}
             onChange={(e) => setSelectedTrackId(e.target.value)}
             className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-900 focus:border-[#0F294A] focus:outline-hidden"
           >
-            {CAREER_TRACKS.map((t) => (
+            {CAREER_ROADMAPS.map((t) => (
               <option key={t.id} value={t.id}>
                 Target Role: {t.title}
               </option>
@@ -634,3 +634,4 @@ export default function ResumePage() {
     </Suspense>
   );
 }
+
