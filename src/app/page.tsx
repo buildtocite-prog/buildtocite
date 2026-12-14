@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import Link from 'next/link';
+import About3DHero from '@/components/About3DHero';
 import {
   Target,
   Compass,
@@ -9,7 +10,6 @@ import {
   CheckCircle2,
   Layers,
   ShieldCheck,
-  Sparkles,
   LogIn,
   UserPlus,
 } from 'lucide-react';
@@ -17,7 +17,7 @@ import {
 export default function AboutLandingPage() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-stone-900">
-      {/* Top Header with BuildToCite Logo & Top-Right Login / Sign Up Buttons */}
+      {/* Top Sticky Header with BuildToCite Logo & Top-Right Login / Sign Up */}
       <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/95 backdrop-blur-xs">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3">
@@ -31,12 +31,11 @@ export default function AboutLandingPage() {
                 BuildToCite
               </span>
               <span className="hidden sm:inline-block ml-2 rounded-md bg-orange-50 border border-orange-200 px-2 py-0.5 font-mono text-[10px] font-bold text-[#C2410C]">
-                ENGINEERING &amp; CAREER STUDIO
+                BUILD · EXPLORE · CITE
               </span>
             </div>
           </Link>
 
-          {/* Top-Right Login / Sign Up Actions */}
           <div className="flex items-center gap-2 sm:gap-2.5">
             <Link
               href="/login"
@@ -56,69 +55,13 @@ export default function AboutLandingPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12 space-y-12 animate-enter">
-        {/* Hero Banner Section */}
-        <section className="overflow-hidden rounded-3xl border border-slate-800 bg-[#08172E] shadow-xl">
-          <div className="relative h-56 sm:h-72 md:h-80 w-full">
-            <img
-              src="/images/about-banner.png"
-              alt="BuildToCite Engineering Execution & Career Verification Banner"
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#08172E] via-[#08172E]/35 to-transparent" />
-          </div>
+      <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+        {/* Interactive 3D Cursor & Scroll-Driven Hero */}
+        <About3DHero />
 
-          <div className="p-6 sm:p-10 md:p-12 -mt-12 relative z-10 space-y-5 text-white">
-            <div className="flex flex-wrap items-center gap-3">
-              <img
-                src="/icon.png"
-                alt="BuildToCite Emblem"
-                className="h-10 w-10 rounded-xl bg-white p-1 shadow-md object-contain"
-              />
-              <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/15 px-3.5 py-1 font-mono text-xs font-bold text-orange-300">
-                <Sparkles className="h-3.5 w-3.5" /> ABOUT BUILDTOCITE · BRIDGING THEORY TO VERIFIED EXECUTION
-              </div>
-            </div>
-
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
-              Learn by Building Real Systems.{' '}
-              <span className="text-[#FF7A1A]">Prove Your Engineering Readiness.</span>
-            </h1>
-
-            <p className="text-sm sm:text-base text-slate-200 max-w-3xl leading-relaxed">
-              BuildToCite is an end-to-end engineering execution and career verification platform
-              built for both <strong className="text-white">Engineering Students</strong> and{' '}
-              <strong className="text-white">Working Professionals</strong>. Instead of passive video
-              watching or generic templates, we guide you step-by-step from first-principles
-              blueprints and real bills of materials to verified assessments, IEEE-grade project
-              reports, and ATS-scored resumes.
-            </p>
-
-            {/* Quick Key Metrics Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-              {[
-                { value: '250+', label: 'Capstone Blueprints across 10 Streams' },
-                { value: '20 Roles', label: 'Tech & Core Career Roadmaps' },
-                { value: '1,500+', label: 'Verified Stage Assessment Questions' },
-                { value: '60 Prompts', label: 'Structured AI Engineering Tutors' },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-white/12 bg-white/8 p-4 backdrop-blur-xs"
-                >
-                  <div className="text-xl sm:text-2xl font-extrabold text-[#FF7A1A] font-mono">
-                    {stat.value}
-                  </div>
-                  <div className="text-xs text-slate-200 mt-0.5">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Our Goal & Our Mission Grid */}
+        {/* Our Goal & Our Mission */}
         <section className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-3xl border border-stone-200 bg-white p-7 sm:p-8 shadow-xs space-y-4">
+          <div className="card-tactile rounded-3xl border border-stone-200 bg-white p-7 sm:p-8 shadow-xs space-y-4">
             <div className="inline-flex items-center gap-2 rounded-xl bg-orange-50 border border-orange-200 px-3 py-1.5 font-mono text-xs font-bold text-[#C2410C]">
               <Target className="h-4 w-4" /> OUR GOAL
             </div>
@@ -128,8 +71,8 @@ export default function AboutLandingPage() {
             <p className="text-sm text-stone-600 leading-relaxed">
               Thousands of engineers graduate every year with theoretical grades yet struggle to
               scope real hardware/software architectures, estimate realistic Indian Bills of
-              Materials (BOM), pass technical viva/system-design defenses, or get past automated
-              Applicant Tracking Systems (ATS).
+              Materials (BOM), pass technical viva/system-design defenses, or clear automated ATS
+              resume filters.
             </p>
             <ul className="space-y-2.5 text-xs sm:text-sm text-stone-700 pt-1">
               <li className="flex items-start gap-2">
@@ -155,7 +98,7 @@ export default function AboutLandingPage() {
             </ul>
           </div>
 
-          <div className="rounded-3xl border border-stone-200 bg-white p-7 sm:p-8 shadow-xs space-y-4">
+          <div className="card-tactile rounded-3xl border border-stone-200 bg-white p-7 sm:p-8 shadow-xs space-y-4">
             <div className="inline-flex items-center gap-2 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1.5 font-mono text-xs font-bold text-[#0F294A]">
               <Compass className="h-4 w-4" /> OUR MISSION
             </div>
@@ -165,8 +108,8 @@ export default function AboutLandingPage() {
             <p className="text-sm text-stone-600 leading-relaxed">
               Whether you specialize in <strong>ECE, CSE, AI/DS, EEE, Mechanical, Robotics,
               Aerospace, Chemical, Nuclear, or Civil Engineering</strong>, our mission is to give
-              every builder an accessible, high-rigor workspace that pairs step-by-step AI
-              tutoring with verifiable engineering deliverables.
+              every builder an accessible, high-rigor workspace pairing step-by-step AI tutoring
+              with verifiable deliverables.
             </p>
             <ul className="space-y-2.5 text-xs sm:text-sm text-stone-700 pt-1">
               <li className="flex items-start gap-2">
@@ -194,19 +137,19 @@ export default function AboutLandingPage() {
           </div>
         </section>
 
-        {/* How BuildToCite Works — 3 Pillars */}
+        {/* 3-Step Workflow Overview */}
         <section className="space-y-5">
           <div className="text-center max-w-2xl mx-auto space-y-1.5">
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-              THE BUILDTOCITE ECOSYSTEM
+              HOW BUILDTOCITE WORKS
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-950">
-              Everything You Need From Concept to Offer Letter
+              Three Integrated Studios. One Engineering Workspace.
             </h2>
           </div>
 
           <div className="grid gap-5 md:grid-cols-3">
-            <div className="rounded-3xl border border-stone-200 bg-white p-6 space-y-3 shadow-xs">
+            <div className="card-tactile rounded-3xl border border-stone-200 bg-white p-6 space-y-3 shadow-xs">
               <div className="h-11 w-11 rounded-2xl bg-[#0F294A] text-orange-300 flex items-center justify-center">
                 <Cpu className="h-5 w-5" />
               </div>
@@ -220,7 +163,7 @@ export default function AboutLandingPage() {
               </p>
             </div>
 
-            <div className="rounded-3xl border border-stone-200 bg-white p-6 space-y-3 shadow-xs">
+            <div className="card-tactile rounded-3xl border border-stone-200 bg-white p-6 space-y-3 shadow-xs">
               <div className="h-11 w-11 rounded-2xl bg-[#C2410C] text-white flex items-center justify-center">
                 <Layers className="h-5 w-5" />
               </div>
@@ -234,7 +177,7 @@ export default function AboutLandingPage() {
               </p>
             </div>
 
-            <div className="rounded-3xl border border-stone-200 bg-white p-6 space-y-3 shadow-xs">
+            <div className="card-tactile rounded-3xl border border-stone-200 bg-white p-6 space-y-3 shadow-xs">
               <div className="h-11 w-11 rounded-2xl bg-emerald-700 text-white flex items-center justify-center">
                 <FileText className="h-5 w-5" />
               </div>
