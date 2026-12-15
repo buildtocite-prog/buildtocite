@@ -76,11 +76,7 @@ export default function HomePage() {
       <section className="animate-enter relative overflow-hidden rounded-3xl border border-slate-800/80 bg-[#08172E] shadow-xl mb-10">
         <HeroBannerSlideshow />
 <WorkspaceHero3DCanvas mode={accountRole === 'professional' ? 'professional' : 'student'} />
-        <img
-          src="/images/hero-banner.jpg"
-          alt="BuildToCite Engineering & Career Workbench Banner"
-          className="absolute inset-0 h-full w-full object-cover object-right opacity-95"
-        />
+        
         <div className="absolute inset-0 bg-gradient-to-r from-[#071428]/95 via-[#071428]/82 to-[#071428]/15" />
 
         <div className="relative z-10 px-6 py-10 sm:px-12 sm:py-14 lg:w-7/12">
@@ -474,6 +470,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 

@@ -57,7 +57,7 @@ export function HeroBannerSlideshow() {
     if (paused) return;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 4500);
+    }, 2500);
     return () => window.clearInterval(timer);
   }, [paused]);
 
@@ -93,7 +93,7 @@ export function HeroBannerSlideshow() {
                 ? 'perspective(1200px) scale(1.12) rotateY(-3deg) translate3d(-18px, 0, -30px)'
                 : 'perspective(1200px) scale(1.0) rotateY(3deg) translate3d(18px, 0, -30px)',
               transition:
-                'opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1), transform 4600ms cubic-bezier(0.16, 1, 0.3, 1)',
+                'opacity 750ms cubic-bezier(0.22, 1, 0.36, 1), transform 2600ms cubic-bezier(0.16, 1, 0.3, 1)',
               zIndex: isActive ? 2 : 1,
             }}
             className="absolute inset-0 will-change-transform"
@@ -166,3 +166,4 @@ export function HeroBannerSlideshow() {
     </div>
   );
 }
+
