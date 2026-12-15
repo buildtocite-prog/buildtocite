@@ -77,10 +77,13 @@ test.describe('BuildToCite Authenticated End-to-End Audit', () => {
     await page.goto('/projects', { waitUntil: 'domcontentloaded' });
 
     // Verify 10 Stream Folders render in All (250) view and tap the first folder to reveal its 25 blueprints
-    const revealTriggers = page.getByText(/Tap to Reveal/i);
-    await expect(revealTriggers.first()).toBeVisible({ timeout: 12_000 });
-    await revealTriggers.first().click();
+    const firstFolderBtn = page.getByRole('button', { name: /Tap to Reveal/i }).first();
+    await expect(firstFolderBtn).toBeVisible({ timeout: 12_000 });
+    await firstFolderBtn.click();
 
+    await expect(page.getByRole('button', { name: /Back to All 10 Folders/i })).toBeVisible({
+      timeout: 10_000,
+    });
     const firstProjectLink = page.locator('a[href^="/projects/"]').first();
     await expect(firstProjectLink).toBeVisible({ timeout: 10_000 });
 

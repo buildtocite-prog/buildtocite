@@ -425,18 +425,11 @@ function ExplorerInner() {
               const folderColor = FOLDER_COLORS[idx % FOLDER_COLORS.length];
 
               return (
-                <div
+                <button
                   key={code}
+                  type="button"
                   onClick={() => setSelectedStream(code)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedStream(code);
-                    }
-                  }}
-                  className="group cursor-pointer focus:outline-none"
+                  className="group block w-full text-left cursor-pointer focus:outline-none"
                 >
                   <FolderReveal
                     color={folderColor}
@@ -492,7 +485,7 @@ function ExplorerInner() {
                       </div>
                     }
                   />
-                </div>
+                </button>
               );
             })}
           </div>
