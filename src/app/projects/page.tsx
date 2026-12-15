@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { CardDeck3DUnfold, DeckCardItem } from '@/components/Workspace3DCanvas';
 import { ALL_PROJECTS, STREAM_META, StreamCode } from '@/data/projects';
 import { supabase } from '@/lib/supabase';
 import { Search, ArrowUpRight, SlidersHorizontal, Plus, Users, X } from 'lucide-react';
@@ -396,8 +397,9 @@ function ExplorerInner() {
             </span>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredCommunity.map((cp) => (
+          <CardDeck3DUnfold className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filteredCommunity.map((cp, pIdx) => (
+            <DeckCardItem key={cp.id || pIdx} index={pIdx}>
               <Link
                 key={cp.id}
                 href={`/projects/community-${cp.id}`}
@@ -442,8 +444,9 @@ function ExplorerInner() {
                   </span>
                 </div>
               </Link>
-            ))}
-          </div>
+            </DeckCardItem>
+          ))}
+        </CardDeck3DUnfold>
         </section>
       )}
 
@@ -474,9 +477,10 @@ function ExplorerInner() {
               </button>
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {filteredCore.map((project) => (
-                <Link
+            <CardDeck3DUnfold className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filteredCore.map((project, pIdx) => (
+            <DeckCardItem key={project.slug || project.id || pIdx} index={pIdx}>
+              <Link
                   key={project.id}
                   href={`/projects/${project.slug}`}
                   className="card-tactile group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 hover:border-[#0F294A]"
@@ -530,8 +534,9 @@ function ExplorerInner() {
                     </span>
                   </div>
                 </Link>
-              ))}
-            </div>
+            </DeckCardItem>
+          ))}
+        </CardDeck3DUnfold>
           )}
         </section>
       )}
@@ -546,4 +551,6 @@ export default function ProjectsPage() {
     </Suspense>
   );
 }
+
+
 

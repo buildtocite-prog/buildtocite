@@ -7,10 +7,9 @@ interface WorkspaceHero3DProps {
 }
 
 /**
- * CAD-Inspired Exploded-View Isometric Assembly for /workspace Hero:
- * - Student Mode: 3-Layer Exploded Hardware / PCB + Firmware + IEEE Blueprint Stack
- * - Professional Mode: 3-Tier Exploded Career Architecture (Core Stack -> Capstone Proof -> ATS Delivery)
- * - Reacts smoothly to cursor tilt & respects prefers-reduced-motion
+ * High-Impact 3D Hero Stage for /workspace:
+ * - Student Mode: 3D Geodesic Engineering Signal Sphere with live travelling data packets & depth-sorted nodes
+ * - Professional Mode: 3D Rising Career Double-Helix with cross-linked skill rungs & orbital rings
  */
 export function WorkspaceHero3DCanvas({ mode }: WorkspaceHero3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -57,113 +56,59 @@ export function WorkspaceHero3DCanvas({ mode }: WorkspaceHero3DProps) {
     };
     window.addEventListener('mousemove', onMouseMove, { passive: true });
 
-    // Isometric 3D projection with subtle cursor pitch/yaw
-    const isoProject = (
+    // Fibonacci sphere points for Student Engineering Lattice
+    const sphereCount = 44;
+    const spherePts: [number, number, number][] = [];
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < sphereCount; i++) {
+      const y = 1 - (i / (sphereCount - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = goldenAngle * i;
+      spherePts.push([Math.cos(theta) * r, y, Math.sin(theta) * r]);
+    }
+
+    // Build nearest-neighbor edges for the 3D sphere
+    const sphereEdges: [number, number][] = [];
+    for (let i = 0; i < sphereCount; i++) {
+      for (let j = i + 1; j < sphereCount; j++) {
+        const dx = spherePts[i][0] - spherePts[j][0];
+        const dy = spherePts[i][1] - spherePts[j][1];
+        const dz = spherePts[i][2] - spherePts[j][2];
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (dist < 0.68) {
+          sphereEdges.push([i, j]);
+        }
+      }
+    }
+
+    const project = (
       x: number,
       y: number,
       z: number,
-      yaw: number,
-      pitch: number,
+      rotX: number,
+      rotY: number,
       cx: number,
       cy: number,
       scale: number
     ) => {
-      const cosY = Math.cos(yaw);
-      const sinY = Math.sin(yaw);
-      const rx = x * cosY - z * sinY;
-      const rz = x * sinY + z * cosY;
+      const y1 = y * Math.cos(rotX) - z * Math.sin(rotX);
+      const z1 = y * Math.sin(rotX) + z * Math.cos(rotX);
+      const x2 = x * Math.cos(rotY) + z1 * Math.sin(rotY);
+      const z2 = -x * Math.sin(rotY) + z1 * Math.cos(rotY);
 
-      const cosP = Math.cos(pitch);
-      const sinP = Math.sin(pitch);
-      const ry = y * cosP - rz * sinP;
-      const rz2 = y * sinP + rz * cosP;
-
-      const fov = 4.2;
-      const p = fov / (fov + rz2 * 0.45);
+      const fov = 3.2;
+      const persp = fov / (fov + z2);
       return {
-        px: cx + rx * scale * p,
-        py: cy + ry * scale * p,
+        px: cx + x2 * scale * persp,
+        py: cy + y1 * scale * persp,
+        z: z2,
+        persp,
       };
-    };
-
-    const drawIsoPlate = (
-      yLevel: number,
-      halfW: number,
-      halfD: number,
-      thickness: number,
-      yaw: number,
-      pitch: number,
-      cx: number,
-      cy: number,
-      scale: number,
-      strokeCol: string,
-      fillTop: string,
-      fillSide: string
-    ) => {
-      const topCorners: [number, number, number][] = [
-        [-halfW, yLevel, -halfD],
-        [halfW, yLevel, -halfD],
-        [halfW, yLevel, halfD],
-        [-halfW, yLevel, halfD],
-      ];
-      const botCorners: [number, number, number][] = topCorners.map(([x, y, z]) => [
-        x,
-        y + thickness,
-        z,
-      ]);
-
-      const tProj = topCorners.map(([x, y, z]) => isoProject(x, y, z, yaw, pitch, cx, cy, scale));
-      const bProj = botCorners.map(([x, y, z]) => isoProject(x, y, z, yaw, pitch, cx, cy, scale));
-
-      // Extruded thickness sides
-      ctx.fillStyle = fillSide;
-      ctx.strokeStyle = strokeCol;
-      ctx.lineWidth = 1.2;
-
-      for (let i = 0; i < 4; i++) {
-        const next = (i + 1) % 4;
-        ctx.beginPath();
-        ctx.moveTo(tProj[i].px, tProj[i].py);
-        ctx.lineTo(tProj[next].px, tProj[next].py);
-        ctx.lineTo(bProj[next].px, bProj[next].py);
-        ctx.lineTo(bProj[i].px, bProj[i].py);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      // Top CAD plate face
-      ctx.fillStyle = fillTop;
-      ctx.beginPath();
-      tProj.forEach((pt, idx) => {
-        if (idx === 0) ctx.moveTo(pt.px, pt.py);
-        else ctx.lineTo(pt.px, pt.py);
-      });
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Internal blueprint trace lines on top plate
-      const midA1 = isoProject(-halfW * 0.65, yLevel, 0, yaw, pitch, cx, cy, scale);
-      const midA2 = isoProject(halfW * 0.65, yLevel, 0, yaw, pitch, cx, cy, scale);
-      const midB1 = isoProject(0, yLevel, -halfD * 0.65, yaw, pitch, cx, cy, scale);
-      const midB2 = isoProject(0, yLevel, halfD * 0.65, yaw, pitch, cx, cy, scale);
-
-      ctx.strokeStyle = strokeCol;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(midA1.px, midA1.py);
-      ctx.lineTo(midA2.px, midA2.py);
-      ctx.moveTo(midB1.px, midB1.py);
-      ctx.lineTo(midB2.px, midB2.py);
-      ctx.stroke();
-
-      return tProj;
     };
 
     let t = 0;
     const render = () => {
-      if (!prefersReduced) t += 0.015;
+      if (!prefersReduced) t += 0.014;
       mouse.x += (mouse.tx - mouse.x) * 0.06;
       mouse.y += (mouse.ty - mouse.y) * 0.06;
 
@@ -172,104 +117,129 @@ export function WorkspaceHero3DCanvas({ mode }: WorkspaceHero3DProps) {
       const isProf = modeRef.current === 'professional';
       const cx = w > 768 ? w * 0.78 : w * 0.5;
       const cy = h * 0.5;
-      const scale = Math.min(w, h) * (w > 768 ? 0.34 : 0.25);
+      const scale = Math.min(w, h) * (w > 768 ? 0.36 : 0.27);
 
-      const yaw = 0.68 + Math.sin(t * 0.45) * 0.14 + mouse.x * 0.28;
-      const pitch = 0.54 + Math.cos(t * 0.35) * 0.06 + mouse.y * 0.18;
+      const rotX = 0.25 + Math.sin(t * 0.4) * 0.12 + mouse.y * 0.42;
+      const rotY = t * 0.55 + mouse.x * 0.65;
 
-      // Exploded separation breathes gently & expands slightly with cursor hover
-      const hoverBoost = Math.min(0.22, (Math.abs(mouse.x) + Math.abs(mouse.y)) * 0.12);
-      const explodeGap = 0.56 + Math.sin(t * 1.1) * 0.07 + hoverBoost;
-
-      // Subtle CAD studio backlight
-      const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, scale * 1.75);
+      // Volumetric Spotlight
+      const halo = ctx.createRadialGradient(cx, cy, 10, cx, cy, scale * 1.7);
       if (isProf) {
-        glow.addColorStop(0, 'rgba(255, 107, 74, 0.20)');
-        glow.addColorStop(0.6, 'rgba(56, 189, 248, 0.08)');
-        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        halo.addColorStop(0, 'rgba(255, 107, 74, 0.24)');
+        halo.addColorStop(0.55, 'rgba(45, 212, 191, 0.10)');
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
       } else {
-        glow.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
-        glow.addColorStop(0.6, 'rgba(234, 88, 12, 0.08)');
-        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        halo.addColorStop(0, 'rgba(56, 189, 248, 0.26)');
+        halo.addColorStop(0.55, 'rgba(234, 88, 12, 0.10)');
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
       }
-      ctx.fillStyle = glow;
+      ctx.fillStyle = halo;
       ctx.fillRect(0, 0, w, h);
 
-      // Vertical alignment guide axes (CAD exploded-view registration dashed lines)
-      const guideCorners: [number, number][] = [
-        [-0.78, -0.78],
-        [0.78, -0.78],
-        [0.78, 0.78],
-        [-0.78, 0.78],
-      ];
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = isProf ? 'rgba(255, 122, 89, 0.32)' : 'rgba(56, 189, 248, 0.34)';
-      ctx.lineWidth = 1;
-      for (const [gx, gz] of guideCorners) {
-        const pTop = isoProject(gx, -explodeGap * 1.15, gz, yaw, pitch, cx, cy, scale);
-        const pBot = isoProject(gx, explodeGap * 1.15, gz, yaw, pitch, cx, cy, scale);
-        ctx.beginPath();
-        ctx.moveTo(pTop.px, pTop.py);
-        ctx.lineTo(pBot.px, pBot.py);
-        ctx.stroke();
-      }
-      ctx.restore();
+      if (!isProf) {
+        // STUDENT MODE: 3D Geodesic Engineering Lattice + Travelling Signal Pulses
+        const projPts = spherePts.map(([x, y, z]) => project(x, y, z, rotX, rotY, cx, cy, scale));
 
-      // Layer 1 (Bottom): Hardware Baseboard / Core Domain Foundation
-      drawIsoPlate(
-        explodeGap,
-        0.92,
-        0.92,
-        0.1,
-        yaw,
-        pitch,
-        cx,
-        cy,
-        scale,
-        isProf ? 'rgba(129, 140, 248, 0.65)' : 'rgba(56, 189, 248, 0.65)',
-        isProf ? 'rgba(30, 41, 82, 0.72)' : 'rgba(15, 41, 74, 0.75)',
-        isProf ? 'rgba(67, 56, 202, 0.35)' : 'rgba(2, 132, 199, 0.32)'
-      );
+        for (let eIdx = 0; eIdx < sphereEdges.length; eIdx++) {
+          const [a, b] = sphereEdges[eIdx];
+          const p1 = projPts[a];
+          const p2 = projPts[b];
+          const avgZ = (p1.z + p2.z) * 0.5;
+          const alpha = Math.max(0.08, Math.min(0.62, (1 - avgZ) * 0.34));
 
-      // Layer 2 (Middle): Embedded Firmware / Verified Project Deliverables
-      drawIsoPlate(
-        0,
-        0.74,
-        0.74,
-        0.09,
-        yaw,
-        pitch,
-        cx,
-        cy,
-        scale,
-        isProf ? 'rgba(45, 212, 191, 0.75)' : 'rgba(147, 197, 253, 0.78)',
-        isProf ? 'rgba(17, 64, 68, 0.72)' : 'rgba(23, 55, 94, 0.74)',
-        isProf ? 'rgba(20, 184, 166, 0.34)' : 'rgba(56, 189, 248, 0.32)'
-      );
+          ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+          ctx.lineWidth = avgZ < 0 ? 1.45 : 0.75;
+          ctx.beginPath();
+          ctx.moveTo(p1.px, p1.py);
+          ctx.lineTo(p2.px, p2.py);
+          ctx.stroke();
 
-      // Layer 3 (Top): IEEE Documentation & Simulation / ATS Career Execution Module
-      const topPts = drawIsoPlate(
-        -explodeGap,
-        0.54,
-        0.54,
-        0.08,
-        yaw,
-        pitch,
-        cx,
-        cy,
-        scale,
-        isProf ? 'rgba(255, 138, 101, 0.9)' : 'rgba(251, 146, 60, 0.9)',
-        isProf ? 'rgba(154, 52, 18, 0.68)' : 'rgba(124, 45, 18, 0.65)',
-        isProf ? 'rgba(234, 88, 12, 0.42)' : 'rgba(234, 88, 12, 0.40)'
-      );
+          // Travelling glowing signal pulse along selected edges
+          if (eIdx % 5 === 0) {
+            const pulsePos = (t * 1.4 + eIdx * 0.37) % 1;
+            const sx = p1.px + (p2.px - p1.px) * pulsePos;
+            const sy = p1.py + (p2.py - p1.py) * pulsePos;
+            ctx.fillStyle = '#FF7A1A';
+            ctx.beginPath();
+            ctx.arc(sx, sy, avgZ < 0 ? 2.6 : 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
 
-      // Crisp CAD corner registration nodes on top assembly
-      for (const pt of topPts) {
-        ctx.fillStyle = isProf ? '#FBBF24' : '#38BDF8';
-        ctx.beginPath();
-        ctx.arc(pt.px, pt.py, 2.8, 0, Math.PI * 2);
-        ctx.fill();
+        // Depth-sorted nodes
+        const sortedIndices = projPts
+          .map((_, idx) => idx)
+          .sort((a, b) => projPts[b].z - projPts[a].z);
+
+        for (const idx of sortedIndices) {
+          const p = projPts[idx];
+          const front = p.z < 0;
+          ctx.fillStyle = front ? (idx % 4 === 0 ? '#FF7A1A' : '#38BDF8') : 'rgba(148, 163, 184, 0.35)';
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, front ? 3.4 * p.persp : 1.9 * p.persp, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // PROFESSIONAL MODE: 3D Rising Career Double-Helix with Milestone Rungs
+        const rungs = 22;
+        const strandA: { px: number; py: number; z: number; persp: number }[] = [];
+        const strandB: { px: number; py: number; z: number; persp: number }[] = [];
+
+        for (let i = 0; i < rungs; i++) {
+          const norm = i / (rungs - 1); // 0..1
+          const y = (norm - 0.5) * 2.15;
+          const angle = norm * Math.PI * 3.2 + t * 1.1;
+          const rad = 0.78;
+
+          strandA.push(project(Math.cos(angle) * rad, y, Math.sin(angle) * rad, rotX * 0.45, rotY * 0.5, cx, cy, scale));
+          strandB.push(
+            project(
+              Math.cos(angle + Math.PI) * rad,
+              y,
+              Math.sin(angle + Math.PI) * rad,
+              rotX * 0.45,
+              rotY * 0.5,
+              cx,
+              cy,
+              scale
+            )
+          );
+        }
+
+        // Draw cross-linking career milestone rungs
+        for (let i = 0; i < rungs; i++) {
+          const a = strandA[i];
+          const b = strandB[i];
+          const front = (a.z + b.z) * 0.5 < 0;
+          ctx.strokeStyle = front ? 'rgba(251, 191, 36, 0.52)' : 'rgba(129, 140, 248, 0.22)';
+          ctx.lineWidth = front ? 1.6 : 0.9;
+          ctx.beginPath();
+          ctx.moveTo(a.px, a.py);
+          ctx.lineTo(b.px, b.py);
+          ctx.stroke();
+        }
+
+        // Draw Strand A (Coral-Orange) & Strand B (Mint-Cyan)
+        const drawStrand = (pts: typeof strandA, color: string) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          pts.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.px, p.py);
+            else ctx.lineTo(p.px, p.py);
+          });
+          ctx.stroke();
+
+          pts.forEach((p) => {
+            ctx.fillStyle = p.z < 0 ? '#FFFFFF' : color;
+            ctx.beginPath();
+            ctx.arc(p.px, p.py, p.z < 0 ? 3.5 : 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        };
+
+        drawStrand(strandA, '#FF6B4A');
+        drawStrand(strandB, '#2DD4BF');
       }
 
       animId = requestAnimationFrame(render);
@@ -287,15 +257,14 @@ export function WorkspaceHero3DCanvas({ mode }: WorkspaceHero3DProps) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-90"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-95"
     />
   );
 }
 
 /**
- * Scroll-Linked Assembly Grid Container:
- * Smoothly snaps exploded cards into alignment as the section enters the viewport,
- * without sideways collisions or overlapping layouts.
+ * 3D Z-Depth Emergence Grid Container:
+ * Gives the grid real 1,400px perspective depth so cards rise out of Z-space smoothly on scroll.
  */
 export function CardDeck3DUnfold({
   children,
@@ -306,37 +275,10 @@ export function CardDeck3DUnfold({
   className?: string;
   triggerKey?: string;
 }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [assembled, setAssembled] = useState(false);
-
-  useEffect(() => {
-    setAssembled(false);
-    const timer = window.setTimeout(() => setAssembled(true), 90);
-    return () => window.clearTimeout(timer);
-  }, [triggerKey]);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setAssembled(true);
-        }
-      },
-      { threshold: 0.06, rootMargin: '0px 0px -30px 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [triggerKey]);
-
   return (
     <div
-      ref={containerRef}
-      data-assembled={assembled ? 'true' : 'false'}
-      style={{ perspective: '1200px' }}
+      key={triggerKey}
+      style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
       className={className}
     >
       {children}
@@ -345,9 +287,9 @@ export function CardDeck3DUnfold({
 }
 
 /**
- * Magnetic 3D Tilt + Dynamic Specular Glare Card:
- * - Enters with a crisp vertical assembly snap (translateY + subtle rotateX settle)
- * - Tilts toward the cursor in 3D with a smooth light sheen across the glass/matte surface
+ * Z-Depth Emergence + Magnetic 3D Tilt & Specular Glare Card:
+ * - Emerges forward from deep Z-space (-140px) with a crisp vertical pitch settle (-16deg -> 0deg)
+ * - Hovering tilts the card in 3D and sweeps a cursor-tracked dual-tone specular light across the surface
  */
 export function DeckCardItem({
   index,
@@ -360,13 +302,34 @@ export function DeckCardItem({
   className?: string;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false });
 
   useEffect(() => {
-    const delay = Math.min(index * 45, 420);
-    const id = window.setTimeout(() => setMounted(true), 40 + delay);
-    return () => window.clearTimeout(id);
+    const el = cardRef.current;
+    if (!el) return;
+
+    let timerId = 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          const stagger = Math.min((index % 6) * 55, 320);
+          timerId = window.setTimeout(() => setVisible(true), stagger);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
+    );
+
+    observer.observe(el);
+    // Safety fallback so cards never stay hidden
+    const fallback = window.setTimeout(() => setVisible(true), 650 + Math.min(index * 30, 300));
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timerId);
+      window.clearTimeout(fallback);
+    };
   }, [index]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -376,8 +339,8 @@ export function DeckCardItem({
     const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
     setTilt({
-      rx: (0.5 - py) * 7.5,
-      ry: (px - 0.5) * 7.5,
+      rx: (0.5 - py) * 9,
+      ry: (px - 0.5) * 9,
       gx: Math.round(px * 100),
       gy: Math.round(py * 100),
       hovered: true,
@@ -388,12 +351,12 @@ export function DeckCardItem({
     setTilt((prev) => ({ ...prev, rx: 0, ry: 0, hovered: false }));
   };
 
-  const transformStyle = !mounted
-    ? 'translate3d(0, 22px, 0) rotateX(6deg) scale(0.975)'
+  const transformValue = !visible
+    ? 'translate3d(0, 38px, -140px) rotateX(-16deg) scale(0.93)'
     : tilt.hovered
-    ? `translate3d(0, -4px, 0) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(
+    ? `translate3d(0, -6px, 24px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(
         2
-      )}deg) scale(1.012)`
+      )}deg) scale(1.018)`
     : 'translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1)';
 
   return (
@@ -403,21 +366,21 @@ export function DeckCardItem({
       onMouseLeave={handleMouseLeave}
       style={{
         transformStyle: 'preserve-3d',
-        opacity: mounted ? 1 : 0,
-        transform: transformStyle,
+        opacity: visible ? 1 : 0,
+        transform: transformValue,
         transition: tilt.hovered
-          ? 'transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease-out'
-          : 'transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease-out',
+          ? 'transform 130ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms ease-out'
+          : 'transform 580ms cubic-bezier(0.16, 1, 0.3, 1), opacity 480ms ease-out',
       }}
       className={`relative h-full will-change-transform ${className}`}
     >
       {children}
-      {/* Dynamic Cursor-Tracked Specular Glare */}
+      {/* Cursor-Tracked Specular Glare */}
       <div
         aria-hidden="true"
         style={{
           opacity: tilt.hovered ? 1 : 0,
-          background: `radial-gradient(360px circle at ${tilt.gx}% ${tilt.gy}%, rgba(56, 189, 248, 0.14), rgba(255, 122, 26, 0.06) 40%, transparent 72%)`,
+          background: `radial-gradient(380px circle at ${tilt.gx}% ${tilt.gy}%, rgba(56, 189, 248, 0.16), rgba(255, 107, 74, 0.08) 42%, transparent 74%)`,
         }}
         className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-200"
       />
