@@ -115,7 +115,7 @@ export function WorkspaceHero3DCanvas({ mode }: WorkspaceHero3DProps) {
       ctx.clearRect(0, 0, w, h);
 
       const isProf = modeRef.current === 'professional';
-      const cx = w > 768 ? w * 0.78 : w * 0.5;
+      const cx = w > 768 ? w * 0.26 : w * 0.32;
       const cy = h * 0.5;
       const scale = Math.min(w, h) * (w > 768 ? 0.36 : 0.27);
 
@@ -257,7 +257,7 @@ export function WorkspaceHero3DCanvas({ mode }: WorkspaceHero3DProps) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-95"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-55"
     />
   );
 }
@@ -387,3 +387,4 @@ export function DeckCardItem({
     </div>
   );
 }
+
