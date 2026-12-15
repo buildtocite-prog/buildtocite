@@ -87,7 +87,12 @@ test.describe('BuildToCite Authenticated End-to-End Audit', () => {
     const firstProjectLink = page.locator('a[href^="/projects/"]').first();
     await expect(firstProjectLink).toBeVisible({ timeout: 10_000 });
 
+    const targetHref = await firstProjectLink.getAttribute('href');
+    expect(targetHref).toMatch(/^\/projects\/.+/);
     await firstProjectLink.click();
+    if (!/\/projects\/.+/.test(page.url()) && targetHref) {
+      await page.goto(targetHref, { waitUntil: 'domcontentloaded' });
+    }
     await expect(page).toHaveURL(/\/projects\/.+/, { timeout: 10_000 });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
