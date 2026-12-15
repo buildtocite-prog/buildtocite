@@ -1,4 +1,7 @@
+import path from 'path';
 import { test, expect } from '@playwright/test';
+
+const PRO_AUTH_FILE = path.resolve(__dirname, '../../playwright/.auth/professional.json');
 
 const CORE_ROUTES = [
   '/',
@@ -8,10 +11,20 @@ const CORE_ROUTES = [
   '/recommendations',
   '/resume',
   '/community',
-  '/login',
+  '/dashboard',
+  '/saved',
 ];
 
-test.describe('BuildToCite End-to-End Platform Audit', () => {
+const HERO_IMAGES = [
+  '/images/hero/buildtocite-banner.png',
+  '/images/hero/cs-it.png',
+  '/images/hero/ece.png',
+  '/images/hero/mech.png',
+  '/images/hero/chem.png',
+  '/images/hero/civil.png',
+];
+
+test.describe('BuildToCite Authenticated End-to-End Audit', () => {
   test('all core routes render cleanly with zero console or page errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(`PageError: ${err.message}`));
@@ -30,47 +43,58 @@ test.describe('BuildToCite End-to-End Platform Audit', () => {
     expect(errors).toEqual([]);
   });
 
-  test('/workspace renders 6-image 2.5s hero slideshow, 3D canvas, and Student/Professional switch', async ({
+  test('Student workspace renders 6-image 2.5s slideshow, 3D canvas, and enforces Student role lock', async ({
     page,
   }) => {
     await page.goto('/workspace', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: /Build Real Projects/i })).toBeVisible({
+      timeout: 12_000,
+    });
 
-    // Wait for either the authenticated hero headline or the client-side redirect to /login
-    const heroHeadline = page.getByRole('heading', { name: /Build Real Projects/i });
-    const loginHeading = page.getByRole('heading', { name: /Welcome Back to BuildToCite/i });
-    await expect(heroHeadline.or(loginHeading)).toBeVisible({ timeout: 10_000 });
-
-    if (page.url().includes('/login')) {
-      await expect(loginHeading).toBeVisible();
-      return;
-    }
-
-    const expectedHeroImages = [
-      '/images/hero/buildtocite-banner.png',
-      '/images/hero/cs-it.png',
-      '/images/hero/ece.png',
-      '/images/hero/mech.png',
-      '/images/hero/chem.png',
-      '/images/hero/civil.png',
-    ];
-
-    for (const src of expectedHeroImages) {
+    for (const src of HERO_IMAGES) {
       await expect(page.locator(`img[src="${src}"]`)).toHaveCount(1);
     }
 
     await expect(page.locator('canvas').first()).toBeVisible();
 
     // Auto-retrying check for the 2.5s slide transition
-    const secondSlideWrapper = page.locator(`img[src="${expectedHeroImages[1]}"]`).locator('..');
-    await expect(secondSlideWrapper).toHaveCSS('opacity', '1', { timeout: 6000 });
+    const secondSlideWrapper = page.locator(`img[src="${HERO_IMAGES[1]}"]`).locator('..');
+    await expect(secondSlideWrapper).toHaveCSS('opacity', '1', { timeout: 6500 });
 
-    // Switch to Professional workflow and verify roadmap section
+    // Student account defaults to Student workspace
+    await expect(page.getByRole('button', { name: /Explore Projects/i })).toBeVisible();
+    await expect(page.getByText(/4-Phase Builder/i)).toBeVisible();
+
+    // Clicking Professional tab displays the role-reservation notice
     await page.getByRole('button', { name: /For Professionals/i }).click();
-    await expect(page.getByText(/Career Building Roadmap|20 Engineering Job Streams/i).first()).toBeVisible();
+    await expect(page.getByText(/reserved for Professional credentials/i)).toBeVisible();
+  });
 
-    // Switch to Student workflow and verify 10 streams section
-    await page.getByRole('button', { name: /For Students/i }).click();
-    await expect(page.getByText(/Engineering Stream|10 Engineering Streams/i).first()).toBeVisible();
+  test.describe('Professional Account Workflow', () => {
+    test.use({ storageState: PRO_AUTH_FILE });
+
+    test('Professional workspace renders 6-image slideshow, 3D helix canvas, and enforces Professional role lock', async ({
+      page,
+    }) => {
+      await page.goto('/workspace', { waitUntil: 'domcontentloaded' });
+      await expect(page.getByRole('heading', { name: /Build Real Projects/i })).toBeVisible({
+        timeout: 12_000,
+      });
+
+      for (const src of HERO_IMAGES) {
+        await expect(page.locator(`img[src="${src}"]`)).toHaveCount(1);
+      }
+
+      await expect(page.locator('canvas').first()).toBeVisible();
+
+      // Professional account defaults to Professional workspace
+      await expect(page.getByRole('button', { name: /Explore Job Paths/i })).toBeVisible();
+      await expect(page.getByText(/AI ATS Resume Builder/i).first()).toBeVisible();
+
+      // Clicking Student tab displays the role-reservation notice
+      await page.getByRole('button', { name: /For Students/i }).click();
+      await expect(page.getByText(/reserved for Student credentials/i)).toBeVisible();
+    });
   });
 
   test('/projects explorer loads 250+ blueprints and navigates to project detail page', async ({
@@ -79,22 +103,19 @@ test.describe('BuildToCite End-to-End Platform Audit', () => {
     await page.goto('/projects', { waitUntil: 'domcontentloaded' });
 
     const firstProjectLink = page.locator('a[href^="/projects/"]').first();
-    const loginHeading = page.getByRole('heading', { name: /Welcome Back to BuildToCite/i });
-    await expect(firstProjectLink.or(loginHeading)).toBeVisible({ timeout: 10_000 });
-
-    if (page.url().includes('/login')) {
-      await expect(loginHeading).toBeVisible();
-      return;
-    }
+    await expect(firstProjectLink).toBeVisible({ timeout: 12_000 });
 
     await firstProjectLink.click();
-    await expect(page).toHaveURL(/\/projects\/.+/);
+    await expect(page).toHaveURL(/\/projects\/.+/, { timeout: 10_000 });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
   test('mobile viewport has zero horizontal layout overflow', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/workspace', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: /Build Real Projects/i })).toBeVisible({
+      timeout: 12_000,
+    });
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 2
