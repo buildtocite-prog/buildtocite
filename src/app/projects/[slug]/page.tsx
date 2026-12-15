@@ -43,6 +43,13 @@ const PHASE_3D_ICONS: Record<number, Icon3DType> = {
   4: 'spark-ai',
 };
 
+const PHASE_SURFACE_STYLES: Record<number, string> = {
+  1: 'border-sky-200/85 bg-gradient-to-br from-sky-500/[0.045] via-white to-blue-500/[0.025]',
+  2: 'border-indigo-200/85 bg-gradient-to-br from-indigo-500/[0.045] via-white to-cyan-500/[0.025]',
+  3: 'border-amber-200/85 bg-gradient-to-br from-amber-500/[0.05] via-white to-orange-500/[0.025]',
+  4: 'border-purple-200/85 bg-gradient-to-br from-purple-500/[0.045] via-white to-pink-500/[0.025]',
+};
+
 const PHASE_VERIFICATION_RULES: Record<
   number,
   {
@@ -576,13 +583,16 @@ export default function ProjectBlueprintPage() {
               ? 'shield-verify'
               : PHASE_3D_ICONS[p.step] || 'rocket-stage';
 
+            const phaseSurface =
+              PHASE_SURFACE_STYLES[p.step] || 'border-stone-200 bg-white';
+
             return (
-              <Tilt3DCard
+              <div
                 key={p.step}
-                maxTilt={2.5}
-                glowColor={done ? 'rgba(16, 185, 129, 0.2)' : 'rgba(56, 189, 248, 0.16)'}
-                className={`rounded-2xl border p-6 transition shadow-xs ${
-                  done ? 'border-emerald-300 bg-emerald-50/25' : 'border-stone-200 bg-white'
+                className={`rounded-2xl border p-6 transition-colors shadow-xs ${
+                  done
+                    ? 'border-emerald-300 bg-gradient-to-br from-emerald-500/[0.06] via-white to-teal-500/[0.03]'
+                    : phaseSurface
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -732,7 +742,7 @@ export default function ProjectBlueprintPage() {
                     </button>
                   </div>
                 </div>
-              </Tilt3DCard>
+              </div>
             );
           })}
         </div>
@@ -740,13 +750,13 @@ export default function ProjectBlueprintPage() {
 
       {tab === 'overview' && (
         <div className="space-y-6 animate-enter">
-          <Tilt3DCard maxTilt={3} className="rounded-2xl border border-stone-200 bg-white p-6">
+          <section className="rounded-2xl border border-cyan-200/85 bg-gradient-to-br from-cyan-500/[0.04] via-white to-sky-500/[0.02] p-6 shadow-xs">
             <div className="flex items-center gap-2.5 mb-2">
               <Icon3D type="neural-core" size={30} />
               <h2 className="text-base font-bold text-stone-900">Engineering Problem Statement</h2>
             </div>
             <p className="text-sm text-stone-700 leading-relaxed">{project.problemStatement}</p>
-          </Tilt3DCard>
+          </section>
 
           <section className="rounded-2xl border border-stone-200 bg-white p-6">
             <div className="flex items-center gap-2.5 mb-4">
