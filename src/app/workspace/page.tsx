@@ -73,7 +73,7 @@ export default function HomePage() {
       <PageAmbient3DBackground />
       {/* Main Hero Banner Section */}
       <section className="animate-enter relative overflow-hidden rounded-3xl border border-slate-800/80 bg-[#08172E] shadow-xl mb-10">
-        <WorkspaceHero3DCanvas mode={'student'} />
+        <WorkspaceHero3DCanvas mode={accountRole === 'professional' ? 'professional' : 'student'} />
         <img
           src="/images/hero-banner.jpg"
           alt="BuildToCite Engineering & Career Workbench Banner"
@@ -257,15 +257,15 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <CardDeck3DUnfold triggerKey={accountRole} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {(Object.entries(STREAM_META) as [StreamCode, (typeof STREAM_META)[StreamCode]][]).map(
-              ([code, meta]) => {
+              ([code, meta], streamIdx) => {
                 const count = ALL_PROJECTS.filter((p) => p.stream === code).length;
                 const isUserStream = userStream === code;
 
                 return (
+                  <DeckCardItem key={code} index={streamIdx} total={11}>
                   <Link
-                    key={code}
                     href={`/projects?stream=${code}`}
                     className={`card-tactile group overflow-hidden rounded-2xl border bg-white flex flex-col justify-between transition ${
                       isUserStream
@@ -306,10 +306,12 @@ export default function HomePage() {
                       </div>
                     </div>
                   </Link>
+                  </DeckCardItem>
                 );
               }
             )}
 
+            <DeckCardItem index={10} total={11} className="sm:col-span-2 lg:col-span-2">
             <Link
               href="/recommendations"
               className="card-tactile group rounded-2xl border border-orange-200 bg-gradient-to-br from-[#0F294A] to-[#1A3F6E] p-6 text-white shadow-md flex flex-col justify-between sm:col-span-2 lg:col-span-2"
@@ -333,7 +335,8 @@ export default function HomePage() {
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </div>
             </Link>
-          </div>
+            </DeckCardItem>
+          </CardDeck3DUnfold>
         </section>
       )}
 
@@ -379,11 +382,11 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleCareers.map((track) => (
+          <CardDeck3DUnfold triggerKey={`${accountRole}-${careerFilter}`} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleCareers.map((track, careerIdx) => (
+              <DeckCardItem key={track.id} index={careerIdx} total={visibleCareers.length + 1}>
               <div
-                key={track.id}
-                className="card-tactile group overflow-hidden rounded-2xl border border-stone-200/90 bg-white flex flex-col justify-between hover:border-[#C2410C]"
+                className="h-full card-tactile group overflow-hidden rounded-2xl border border-stone-200/90 bg-white flex flex-col justify-between hover:border-[#C2410C]"
               >
                 <div>
                   <div className="relative h-36 w-full overflow-hidden bg-[#08172E]">
@@ -435,11 +438,13 @@ export default function HomePage() {
                   </Link>
                 </div>
               </div>
+              </DeckCardItem>
             ))}
 
+            <DeckCardItem index={visibleCareers.length} total={visibleCareers.length + 1}>
             <Link
               href="/resume"
-              className="card-tactile group rounded-2xl border border-orange-200 bg-gradient-to-br from-[#0F294A] to-[#1A3F6E] p-6 text-white shadow-md flex flex-col justify-between"
+              className="h-full card-tactile group rounded-2xl border border-orange-200 bg-gradient-to-br from-[#0F294A] to-[#1A3F6E] p-6 text-white shadow-md flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -460,13 +465,13 @@ export default function HomePage() {
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </div>
             </Link>
-          </div>
+            </DeckCardItem>
+          </CardDeck3DUnfold>
         </section>
       )}
     </div>
   );
 }
-
 
 
 
