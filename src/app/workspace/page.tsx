@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { WorkspaceHero3DCanvas, CardDeck3DUnfold, DeckCardItem } from '@/components/Workspace3DCanvas';
+import { HeroBannerSlideshow } from '@/components/HeroBannerSlideshow';
 import { TiltCard3D, PageAmbient3DBackground } from '@/components/TiltCard3D';
 import { STREAM_META, StreamCode, ALL_PROJECTS, normalizeStreamCode } from '@/data/projects';
 import { CAREER_ROADMAPS, CareerCategory } from '@/data/careers';
@@ -73,7 +74,8 @@ export default function HomePage() {
       <PageAmbient3DBackground />
       {/* Main Hero Banner Section */}
       <section className="animate-enter relative overflow-hidden rounded-3xl border border-slate-800/80 bg-[#08172E] shadow-xl mb-10">
-        <WorkspaceHero3DCanvas mode={accountRole === 'professional' ? 'professional' : 'student'} />
+        <HeroBannerSlideshow />
+<WorkspaceHero3DCanvas mode={accountRole === 'professional' ? 'professional' : 'student'} />
         <img
           src="/images/hero-banner.jpg"
           alt="BuildToCite Engineering & Career Workbench Banner"
@@ -472,6 +474,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 
