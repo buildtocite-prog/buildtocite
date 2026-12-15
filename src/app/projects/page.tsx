@@ -3,10 +3,11 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import FolderReveal from '@/components/ui/folder-reveal';
+import FolderReveal, { FolderRevealColor } from '@/components/ui/folder-reveal';
+import { CardDeck3DUnfold, DeckCardItem } from '@/components/Workspace3DCanvas';
 import { ALL_PROJECTS, STREAM_META, StreamCode } from '@/data/projects';
 import { supabase } from '@/lib/supabase';
-import { Search, ArrowUpRight, SlidersHorizontal, Plus, Users, X } from 'lucide-react';
+import { Search, ArrowUpRight, SlidersHorizontal, Plus, Users, X, FolderOpen } from 'lucide-react';
 
 const DIFFICULTY_LABELS: Record<string, string> = {
   ALL: 'All Levels',
@@ -14,6 +15,19 @@ const DIFFICULTY_LABELS: Record<string, string> = {
   capstone: 'Final-Year Capstone',
   research_grade: 'Research Grade',
 };
+
+const FOLDER_COLORS: FolderRevealColor[] = [
+  'blue',
+  'brand',
+  'green',
+  'slate',
+  'manila',
+  'blue',
+  'brand',
+  'green',
+  'slate',
+  'manila',
+];
 
 interface CommunityBlueprintRow {
   id: string;
@@ -120,6 +134,13 @@ function ExplorerInner() {
 
   const q = searchQuery.trim().toLowerCase();
 
+  // Show the 10-Folder 3D Reveal grid when "All (250)" is active and no search/filter narrows it
+  const showTenStreamFolders =
+    selectedStream === 'ALL' &&
+    selectedDifficulty === 'ALL' &&
+    maxBudget === 15000 &&
+    !q;
+
   const filteredCore =
     selectedStream === 'COMMUNITY'
       ? []
@@ -150,6 +171,11 @@ function ExplorerInner() {
 
     return matchesStream && matchesBudget && matchesQuery;
   });
+
+  const streamEntries = Object.entries(STREAM_META) as [
+    StreamCode,
+    (typeof STREAM_META)[StreamCode],
+  ][];
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 animate-enter">
@@ -219,13 +245,11 @@ function ExplorerInner() {
               onChange={(e) => setNewStream(e.target.value as StreamCode)}
               className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900"
             >
-              {(Object.entries(STREAM_META) as [StreamCode, (typeof STREAM_META)[StreamCode]][]).map(
-                ([code, meta]) => (
-                  <option key={code} value={code}>
-                    {meta.label}
-                  </option>
-                )
-              )}
+              {streamEntries.map(([code, meta]) => (
+                <option key={code} value={code}>
+                  {meta.label}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -352,21 +376,19 @@ function ExplorerInner() {
             All ({ALL_PROJECTS.length + communityProjects.length})
           </button>
 
-          {(Object.entries(STREAM_META) as [StreamCode, (typeof STREAM_META)[StreamCode]][]).map(
-            ([code, meta]) => (
-              <button
-                key={code}
-                onClick={() => setSelectedStream(code)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  selectedStream === code
-                    ? 'bg-[#0F294A] text-white'
-                    : 'border border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 hover:text-stone-900'
-                }`}
-              >
-                {meta.short} (25)
-              </button>
-            )
-          )}
+          {streamEntries.map(([code, meta]) => (
+            <button
+              key={code}
+              onClick={() => setSelectedStream(code)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                selectedStream === code
+                  ? 'bg-[#0F294A] text-white'
+                  : 'border border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 hover:text-stone-900'
+              }`}
+            >
+              {meta.short} (25)
+            </button>
+          ))}
 
           <button
             onClick={() => setSelectedStream('COMMUNITY')}
@@ -382,228 +404,282 @@ function ExplorerInner() {
         </div>
       </div>
 
-      {/* Dedicated Community Projects Section with 3D FolderReveal */}
-      {filteredCommunity.length > 0 && (
-        <section className="mb-12">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-orange-100 text-[#C2410C]">
-                <Users className="h-3.5 w-3.5" />
-              </span>
+      {/* VIEW A: 10 Stream Folders (when "All (250)" is active) */}
+      {showTenStreamFolders ? (
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
               <h2 className="text-lg font-extrabold text-stone-950">
-                Community-Submitted Blueprints ({filteredCommunity.length})
+                10 Engineering Stream Folders ({ALL_PROJECTS.length} Blueprints)
               </h2>
+              <p className="text-xs text-stone-500 mt-0.5">
+                Hover a folder to preview sample blueprints, or tap <strong className="text-[#0F294A]">Tap to Reveal</strong> to unfold all 25 blueprints in that stream.
+              </p>
             </div>
-            <span className="font-mono text-[11px] text-stone-500">
-              Hover folder to fan blueprint docs · Click to open
-            </span>
           </div>
 
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 pt-4">
-            {filteredCommunity.map((cp) => (
-              <Link
-                key={cp.id}
-                href={`/projects/community-${cp.id}`}
-                className="group block focus:outline-none"
-              >
-                <FolderReveal
-                  color="brand"
-                  size={300}
-                  spread={56}
-                  rotation={7}
-                  label={STREAM_META[cp.stream]?.short || 'COMMUNITY'}
-                  items={[
-                    {
-                      id: `${cp.id}-stack`,
-                      color: '#fff7ed',
+          <div className="grid gap-x-6 gap-y-11 sm:grid-cols-2 lg:grid-cols-3 pt-4">
+            {streamEntries.map(([code, meta], idx) => {
+              const streamProjects = ALL_PROJECTS.filter((p) => p.stream === code);
+              const sampleCards = streamProjects.slice(0, 3);
+              const folderColor = FOLDER_COLORS[idx % FOLDER_COLORS.length];
+
+              return (
+                <div
+                  key={code}
+                  onClick={() => setSelectedStream(code)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedStream(code);
+                    }
+                  }}
+                  className="group cursor-pointer focus:outline-none"
+                >
+                  <FolderReveal
+                    color={folderColor}
+                    size={305}
+                    spread={56}
+                    rotation={7}
+                    label={`${meta.short} · ${streamProjects.length}`}
+                    items={sampleCards.map((proj, cIdx) => ({
+                      id: proj.id,
+                      color: cIdx === 2 ? '#ffffff' : cIdx === 1 ? '#f8fafc' : '#fff7ed',
                       content: (
                         <div className="p-2.5 text-[10px] text-stone-800">
-                          <div className="font-mono font-bold text-[#C2410C] uppercase">Hardware Stack</div>
-                          <div className="mt-1 line-clamp-3 font-medium">{cp.hardware_stack}</div>
+                          <div className="font-mono font-bold text-[#0F294A] uppercase truncate">
+                            {proj.tags[0] || meta.short}
+                          </div>
+                          <div className="mt-1 font-bold text-stone-950 line-clamp-2 leading-tight">
+                            {proj.title}
+                          </div>
+                          <div className="mt-1 font-mono text-[9px] text-stone-500">
+                            {proj.costInr > 0 ? `₹${proj.costInr.toLocaleString('en-IN')}` : '₹0'} · {proj.weeks}w
+                          </div>
                         </div>
                       ),
-                    },
-                    {
-                      id: `${cp.id}-phases`,
-                      color: '#f8fafc',
-                      content: (
-                        <div className="p-2.5 text-[10px] text-stone-800">
-                          <div className="font-mono font-bold text-[#0F294A] uppercase">4-Phase AI Tracker</div>
-                          <div className="mt-1 text-stone-600">Literature · Build · Ablation · IEEE</div>
+                    }))}
+                    footer={
+                      <div className="flex h-full flex-col justify-between text-white">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="rounded bg-black/25 px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+                            {streamProjects.length} Blueprints
+                          </span>
+                          <span className="font-mono text-[10px] font-semibold text-white/90">
+                            4-Phase AI + IEEE
+                          </span>
                         </div>
-                      ),
-                    },
-                    {
-                      id: `${cp.id}-meta`,
-                      color: '#ffffff',
-                      content: (
-                        <div className="p-2.5 text-[10px] text-stone-800">
-                          <div className="font-mono font-bold text-emerald-700 uppercase">By {cp.author_name}</div>
-                          <div className="mt-1 line-clamp-2 text-stone-600">{cp.subtitle}</div>
+
+                        <div>
+                          <h3 className="text-base font-extrabold leading-snug drop-shadow-xs">
+                            {meta.label}
+                          </h3>
+                          <p className="mt-0.5 text-[11px] text-white/85 line-clamp-1">
+                            {sampleCards.map((s) => s.tags[0]).filter(Boolean).join(' · ')}
+                          </p>
                         </div>
-                      ),
-                    },
-                  ]}
-                  footer={
-                    <div className="flex h-full flex-col justify-between text-white">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="rounded bg-black/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase">
-                          By {cp.author_name}
-                        </span>
-                        <span className="font-mono text-[10px] font-semibold text-white/90">
-                          {cp.cost_inr > 0 ? `~₹${cp.cost_inr.toLocaleString('en-IN')}` : '₹0'} · {cp.weeks || 8}w
-                        </span>
+
+                        <div className="flex items-center justify-between pt-1 border-t border-white/20 text-xs font-extrabold">
+                          <span className="inline-flex items-center gap-1.5">
+                            <FolderOpen className="h-3.5 w-3.5" /> Tap to Reveal
+                          </span>
+                          <span className="inline-flex items-center gap-0.5 font-mono text-[11px]">
+                            25 <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </span>
+                        </div>
                       </div>
-                      <h3 className="text-sm font-extrabold leading-snug line-clamp-2 drop-shadow-xs">
-                        {cp.title}
-                      </h3>
-                      <div className="flex items-center justify-between text-[11px] font-bold text-white/95">
-                        <span className="truncate max-w-[170px] font-mono text-[10px]">
-                          {(cp.tags || []).slice(0, 2).join(' · ')}
-                        </span>
-                        <span className="inline-flex items-center gap-0.5 shrink-0">
-                          Open <ArrowUpRight className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                    </div>
-                  }
-                />
+                    }
+                  />
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Also keep direct blueprint links accessible for quick scanning/SEO */}
+          <div className="sr-only">
+            {ALL_PROJECTS.slice(0, 5).map((p) => (
+              <Link key={p.id} href={`/projects/${p.slug}`}>
+                {p.title}
               </Link>
             ))}
           </div>
         </section>
-      )}
+      ) : (
+        <>
+          {/* VIEW B: Expanded 25 Blueprints in Selected Stream with Mild 3D Card Animation */}
+          {filteredCommunity.length > 0 && (
+            <section className="mb-10">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-orange-100 text-[#C2410C]">
+                    <Users className="h-3.5 w-3.5" />
+                  </span>
+                  <h2 className="text-lg font-extrabold text-stone-950">
+                    Community-Submitted Blueprints ({filteredCommunity.length})
+                  </h2>
+                </div>
+                <span className="font-mono text-[11px] text-stone-500">
+                  Includes AI-Verified 4-Phase Tracker
+                </span>
+              </div>
 
-      {/* Core 125 Curated Blueprints Section with 3D FolderReveal */}
-      {selectedStream !== 'COMMUNITY' && (
-        <section>
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-extrabold text-stone-950">
-              Curated Engineering Blueprints ({filteredCore.length})
-            </h2>
-            <span className="hidden sm:inline font-mono text-[11px] text-stone-500">
-              Hover folder to fan blueprint files · Click to launch
-            </span>
-          </div>
+              <CardDeck3DUnfold className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {filteredCommunity.map((cp, pIdx) => (
+                  <DeckCardItem key={cp.id || pIdx} index={pIdx}>
+                    <Link
+                      key={cp.id}
+                      href={`/projects/community-${cp.id}`}
+                      className="card-tactile group flex flex-col justify-between rounded-2xl border border-orange-200/90 bg-gradient-to-b from-orange-50/40 to-white p-5 hover:border-[#C2410C]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <span className="font-mono text-[11px] font-bold uppercase text-[#C2410C]">
+                            COMMUNITY · {STREAM_META[cp.stream]?.short || 'ECE & EEE'}
+                          </span>
+                          <span className="rounded-md bg-orange-100 px-2 py-0.5 font-mono text-[10px] font-bold text-[#C2410C]">
+                            By {cp.author_name}
+                          </span>
+                        </div>
 
-          {filteredCore.length === 0 ? (
-            <div className="rounded-2xl border border-stone-200 bg-white p-12 text-center">
-              <p className="text-sm font-semibold text-stone-800">
-                No curated blueprints matched your active filters.
-              </p>
-              <button
-                onClick={() => {
-                  setSelectedStream('ALL');
-                  setSelectedDifficulty('ALL');
-                  setMaxBudget(15000);
-                  setSearchQuery('');
-                }}
-                className="mt-3 rounded-lg border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
-              >
-                Reset All Filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 pt-4">
-              {filteredCore.map((project) => {
-                const folderColor =
-                  project.difficulty === 'research_grade'
-                    ? 'brand'
-                    : project.difficulty === 'capstone'
-                    ? 'blue'
-                    : 'green';
+                        <h3 className="text-base font-bold text-stone-950 group-hover:text-[#C2410C] transition line-clamp-2">
+                          {cp.title}
+                        </h3>
+                        <p className="mt-2 text-xs text-stone-600 leading-relaxed line-clamp-3">
+                          {cp.subtitle}
+                        </p>
 
-                return (
-                  <Link
-                    key={project.id}
-                    href={`/projects/${project.slug}`}
-                    className="group block focus:outline-none"
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {(cp.tags || []).map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-md border border-orange-200/80 bg-white px-2 py-0.5 font-mono text-[10px] text-stone-700"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between font-mono text-xs text-stone-500">
+                        <span>
+                          {cp.cost_inr > 0 ? `~₹${cp.cost_inr.toLocaleString('en-IN')}` : '₹0 (Software)'} ·{' '}
+                          {cp.weeks || 8}w
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 font-sans font-bold text-[#C2410C]">
+                          Open Tracker <ArrowUpRight className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  </DeckCardItem>
+                ))}
+              </CardDeck3DUnfold>
+            </section>
+          )}
+
+          {selectedStream !== 'COMMUNITY' && (
+            <section>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 className="text-lg font-extrabold text-stone-950">
+                  {selectedStream !== 'ALL' && STREAM_META[selectedStream as StreamCode]
+                    ? `${STREAM_META[selectedStream as StreamCode].label} (${filteredCore.length} Blueprints)`
+                    : `Curated Engineering Blueprints (${filteredCore.length})`}
+                </h2>
+
+                {selectedStream !== 'ALL' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedStream('ALL')}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-bold text-stone-700 hover:border-[#0F294A] hover:text-[#0F294A] transition cursor-pointer"
                   >
-                    <FolderReveal
-                      color={folderColor}
-                      size={300}
-                      spread={56}
-                      rotation={7}
-                      label={STREAM_META[project.stream].short}
-                      items={[
-                        {
-                          id: `${project.id}-ieee`,
-                          color: '#f8fafc',
-                          content: (
-                            <div className="p-2.5 text-[10px] text-stone-800">
-                              <div className="font-mono font-bold text-[#0F294A] uppercase">
-                                IEEE Paper &amp; PPT
-                              </div>
-                              <div className="mt-1 line-clamp-3 text-stone-600">
-                                Auto-exports .docx Conference Paper, A4 Report &amp; .pptx Deck
-                              </div>
-                            </div>
-                          ),
-                        },
-                        {
-                          id: `${project.id}-phases`,
-                          color: '#fff7ed',
-                          content: (
-                            <div className="p-2.5 text-[10px] text-stone-800">
-                              <div className="font-mono font-bold text-[#C2410C] uppercase">
-                                4-Phase AI Tracker
-                              </div>
-                              <div className="mt-1 line-clamp-3 text-stone-600">
-                                {project.phases.map((ph) => ph.title).slice(0, 2).join(' · ')}
-                              </div>
-                            </div>
-                          ),
-                        },
-                        {
-                          id: `${project.id}-summary`,
-                          color: '#ffffff',
-                          content: (
-                            <div className="p-2.5 text-[10px] text-stone-800">
-                              <div className="font-mono font-bold text-emerald-700 uppercase">
-                                {DIFFICULTY_LABELS[project.difficulty]}
-                              </div>
-                              <div className="mt-1 line-clamp-3 text-stone-600">
-                                {project.subtitle}
-                              </div>
-                            </div>
-                          ),
-                        },
-                      ]}
-                      footer={
-                        <div className="flex h-full flex-col justify-between text-white">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="rounded bg-black/25 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase">
+                    ← Back to All 10 Folders
+                  </button>
+                )}
+              </div>
+
+              {filteredCore.length === 0 ? (
+                <div className="rounded-2xl border border-stone-200 bg-white p-12 text-center">
+                  <p className="text-sm font-semibold text-stone-800">
+                    No curated blueprints matched your active filters.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSelectedStream('ALL');
+                      setSelectedDifficulty('ALL');
+                      setMaxBudget(15000);
+                      setSearchQuery('');
+                    }}
+                    className="mt-3 rounded-lg border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+                  >
+                    Reset All Filters
+                  </button>
+                </div>
+              ) : (
+                <CardDeck3DUnfold className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {filteredCore.map((project, pIdx) => (
+                    <DeckCardItem key={project.slug || project.id || pIdx} index={pIdx}>
+                      <Link
+                        key={project.id}
+                        href={`/projects/${project.slug}`}
+                        className="card-tactile group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 hover:border-[#0F294A]"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <span className="font-mono text-[11px] font-bold uppercase text-[#0F294A]">
+                              {STREAM_META[project.stream].short}
+                            </span>
+                            <span
+                              className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                                project.difficulty === 'research_grade'
+                                  ? 'bg-orange-50 text-[#C2410C] border border-orange-200'
+                                  : project.difficulty === 'capstone'
+                                  ? 'bg-blue-50 text-[#0F294A] border border-blue-200'
+                                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                              }`}
+                            >
                               {DIFFICULTY_LABELS[project.difficulty]}
                             </span>
-                            <span className="font-mono text-[10px] font-semibold text-white/95">
-                              {project.costInr > 0
-                                ? `~₹${project.costInr.toLocaleString('en-IN')}`
-                                : '₹0'}{' '}
-                              · {project.weeks}w
-                            </span>
                           </div>
 
-                          <h3 className="text-sm font-extrabold leading-snug line-clamp-2 drop-shadow-xs">
+                          <h3 className="text-base font-bold text-stone-950 group-hover:text-[#0F294A] transition line-clamp-2">
                             {project.title}
                           </h3>
+                          <p className="mt-2 text-xs text-stone-600 leading-relaxed line-clamp-3">
+                            {project.subtitle}
+                          </p>
 
-                          <div className="flex items-center justify-between text-[11px] font-bold text-white/95">
-                            <span className="truncate max-w-[180px] font-mono text-[10px]">
-                              {project.tags.slice(0, 3).join(' · ')}
-                            </span>
-                            <span className="inline-flex items-center gap-0.5 shrink-0">
-                              Blueprint <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                            </span>
+                          <div className="mt-4 flex flex-wrap gap-1.5">
+                            {project.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 font-mono text-[10px] text-stone-600"
+                              >
+                                {tag}
+                              </span>
+                            ))}
                           </div>
                         </div>
-                      }
-                    />
-                  </Link>
-                );
-              })}
-            </div>
+
+                        <div className="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between font-mono text-xs text-stone-500">
+                          <span>
+                            {project.costInr > 0
+                              ? `~₹${project.costInr.toLocaleString('en-IN')}`
+                              : '₹0 (Software)'}{' '}
+                            · {project.weeks}w
+                          </span>
+                          <span className="inline-flex items-center gap-0.5 font-sans font-bold text-[#0F294A]">
+                            Blueprint <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </span>
+                        </div>
+                      </Link>
+                    </DeckCardItem>
+                  ))}
+                </CardDeck3DUnfold>
+              )}
+            </section>
           )}
-        </section>
+        </>
       )}
     </div>
   );
