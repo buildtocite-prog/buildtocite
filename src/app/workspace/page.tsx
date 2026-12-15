@@ -379,8 +379,9 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleCareers.map((track) => (
+          <CardDeck3DUnfold className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleCareers.map((track, idx) => (
+            <DeckCardItem key={track.id || idx} index={idx} total={visibleCareers.length}>
               <div
                 key={track.id}
                 className="card-tactile group overflow-hidden rounded-2xl border border-stone-200/90 bg-white flex flex-col justify-between hover:border-[#C2410C]"
@@ -466,6 +467,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 

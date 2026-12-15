@@ -255,138 +255,131 @@ export function WorkspaceHero3DCanvas({ mode }: WorkspaceHero3DProps) {
   );
 }
 
+import React, { createContext, useContext, useState } from 'react';
+
+const DeckProgressContext = createContext<number>(0);
 
 /**
- * Scroll-driven 3D Deck-of-Cards Container & Card Item:
- * Cards begin stacked/fanned in 3D space and smoothly unfold into grid slots as you scroll down.
+ * Scroll-driven 3D Deck-of-Cards Container:
+ * Tracks viewport scroll position and broadcasts smooth 0 -> 1 unfold progress to every card in the deck.
  */
-import { useState } from 'react';
-
-interface CardDeck3DUnfoldProps {
+export function CardDeck3DUnfold({
+  children,
+  className = '',
+}: {
   children: React.ReactNode;
   className?: string;
-}
-
-export function CardDeck3DUnfold({ children, className = '' }: CardDeck3DUnfoldProps) {
+}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [unfoldProgress, setUnfoldProgress] = useState(0);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
     let rafId = 0;
-    const updateProgress = () => {
+    const measure = () => {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 800;
 
-      // Start unfolding when top enters bottom 92% of viewport; finish by 48% of viewport
-      const startY = vh * 0.92;
-      const endY = vh * 0.46;
-      const raw = (startY - rect.top) / Math.max(startY - endY, 1);
+      // Start unfolding as soon as top enters bottom 96% of screen; finish unfolding by 42% of screen
+      const startTop = vh * 0.96;
+      const endTop = vh * 0.42;
+      const raw = (startTop - rect.top) / Math.max(startTop - endTop, 1);
       const clamped = Math.max(0, Math.min(1, raw));
-
-      // Smooth cubic ease-out curve
+      // Smooth cubic ease-out
       const eased = 1 - Math.pow(1 - clamped, 3);
-      setUnfoldProgress(eased);
+      setProgress(eased);
     };
 
-    const onScrollOrResize = () => {
+    const onScroll = () => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(updateProgress);
+      rafId = requestAnimationFrame(measure);
     };
 
-    updateProgress();
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize);
+    measure();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      style={
-        {
-          perspective: '1500px',
-          transformStyle: 'preserve-3d',
-          '--deck-p': unfoldProgress.toFixed(4),
-        } as React.CSSProperties
-      }
-      className={className}
-    >
-      {children}
-    </div>
+    <DeckProgressContext.Provider value={progress}>
+      <div
+        ref={containerRef}
+        style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
+        className={className}
+      >
+        {children}
+      </div>
+    </DeckProgressContext.Provider>
   );
 }
 
-interface DeckCardItemProps {
+/**
+ * Individual Card inside the 3D Deck:
+ * Starts stacked & fanned like a physical deck of cards, then fans open smoothly as you scroll down.
+ */
+export function DeckCardItem({
+  index,
+  total = 12,
+  children,
+  className = '',
+}: {
   index: number;
   total?: number;
   children: React.ReactNode;
   className?: string;
-}
+}) {
+  const deckProgress = useContext(DeckProgressContext);
+  const [hoverTilt, setHoverTilt] = useState({ rx: 0, ry: 0 });
 
-export function DeckCardItem({ index, total = 10, children, className = '' }: DeckCardItemProps) {
-  const cardRef = useRef<HTMLDivElement | null>(null);
+  // Staggered sequential deal from the deck
+  const stagger = Math.min(index * 0.04, 0.36);
+  const localP = Math.max(0, Math.min(1, (deckProgress - stagger) / Math.max(1 - stagger, 0.01)));
+  const inv = 1 - localP;
 
-  // Stagger each card slightly across the deck unfold (earlier cards lead, later cards fan out behind)
+  // Fan geometry: pulls cards toward center stack when inv = 1, releases to grid slot when inv = 0
   const col = index % 4;
-  const centerBias = (1.5 - col) * 26; // px pull toward deck center when stacked
-  const fanYaw = (col - 1.5) * 9;      // deg fan angle when stacked
-  const staggerOffset = Math.min(index * 0.045, 0.35);
+  const tx = ((1.5 - col) * 42 * inv).toFixed(1);
+  const ty = ((26 + (index % 3) * 10) * inv).toFixed(1);
+  const tz = (-index * 18 * inv).toFixed(1);
+  const rx = (24 * inv + hoverTilt.rx).toFixed(2);
+  const ry = ((col - 1.5) * 13 * inv + hoverTilt.ry).toFixed(2);
+  const rz = ((index % 2 === 0 ? -4.5 : 4.5) * inv).toFixed(2);
+  const scale = (0.88 + 0.12 * localP).toFixed(3);
+  const opacity = (0.28 + 0.72 * localP).toFixed(3);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
+    const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
-    el.style.setProperty('--hover-rx', `${((0.5 - py) * 10).toFixed(2)}deg`);
-    el.style.setProperty('--hover-ry', `${((px - 0.5) * 10).toFixed(2)}deg`);
+    setHoverTilt({
+      rx: (0.5 - py) * 10,
+      ry: (px - 0.5) * 10,
+    });
   };
 
   const handleMouseLeave = () => {
-    const el = cardRef.current;
-    if (!el) return;
-    el.style.setProperty('--hover-rx', '0deg');
-    el.style.setProperty('--hover-ry', '0deg');
+    setHoverTilt({ rx: 0, ry: 0 });
   };
 
   return (
     <div
-      ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={
-        {
-          '--hover-rx': '0deg',
-          '--hover-ry': '0deg',
-          '--stagger': staggerOffset.toFixed(3),
-          // Local card progress p_i = clamp((--deck-p - stagger) / (1 - stagger), 0, 1)
-          '--pi': 'clamp(0, calc((var(--deck-p, 1) - var(--stagger)) / (1 - var(--stagger))), 1)',
-          '--inv': 'calc(1 - var(--pi))',
-          transformStyle: 'preserve-3d',
-          zIndex: Math.max(1, total - index),
-          opacity: 'calc(0.35 + 0.65 * var(--pi))',
-          transform: `
-            translate3d(
-              calc(${centerBias}px * var(--inv)),
-              calc(${18 + (index % 3) * 8}px * var(--inv)),
-              calc(${-index * 14}px * var(--inv))
-            )
-            rotateX(calc(20deg * var(--inv) + var(--hover-rx)))
-            rotateY(calc(${fanYaw}deg * var(--inv) + var(--hover-ry)))
-            rotateZ(calc(${(index % 2 === 0 ? -1 : 1) * 2.5}deg * var(--inv)))
-            scale(calc(0.92 + 0.08 * var(--pi)))
-          `,
-        } as React.CSSProperties
-      }
-      className={`h-full transition-shadow duration-300 ease-out will-change-transform ${className}`}
+      style={{
+        transformStyle: 'preserve-3d',
+        zIndex: Math.max(1, total - index),
+        opacity: Number(opacity),
+        transform: `translate3d(${tx}px, ${ty}px, ${tz}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${scale})`,
+      }}
+      className={`h-full transition-shadow duration-200 will-change-transform ${className}`}
     >
       {children}
     </div>
