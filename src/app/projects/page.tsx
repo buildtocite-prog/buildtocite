@@ -1,9 +1,9 @@
-﻿'use client';
+'use client';
 
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CardDeck3DUnfold, DeckCardItem } from '@/components/Workspace3DCanvas';
+import FolderReveal from '@/components/ui/folder-reveal';
 import { ALL_PROJECTS, STREAM_META, StreamCode } from '@/data/projects';
 import { supabase } from '@/lib/supabase';
 import { Search, ArrowUpRight, SlidersHorizontal, Plus, Users, X } from 'lucide-react';
@@ -108,6 +108,8 @@ function ExplorerInner() {
       setCommunityProjects((prev) => [data as CommunityBlueprintRow, ...prev]);
       setNewTitle('');
       setNewSubtitle('');
+      setNewAuthor('');
+      setNewRole('');
       setNewStack('');
       setNewNovelty('');
       setNewTags('');
@@ -380,10 +382,10 @@ function ExplorerInner() {
         </div>
       </div>
 
-      {/* Dedicated Community Projects Section */}
+      {/* Dedicated Community Projects Section with 3D FolderReveal */}
       {filteredCommunity.length > 0 && (
-        <section className="mb-10">
-          <div className="flex items-center justify-between mb-4">
+        <section className="mb-12">
+          <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-orange-100 text-[#C2410C]">
                 <Users className="h-3.5 w-3.5" />
@@ -393,70 +395,95 @@ function ExplorerInner() {
               </h2>
             </div>
             <span className="font-mono text-[11px] text-stone-500">
-              Includes AI-Verified 4-Phase Tracker
+              Hover folder to fan blueprint docs · Click to open
             </span>
           </div>
 
-          <CardDeck3DUnfold className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredCommunity.map((cp, pIdx) => (
-            <DeckCardItem key={cp.id || pIdx} index={pIdx}>
+          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 pt-4">
+            {filteredCommunity.map((cp) => (
               <Link
                 key={cp.id}
                 href={`/projects/community-${cp.id}`}
-                className="card-tactile group flex flex-col justify-between rounded-2xl border border-orange-200/90 bg-gradient-to-b from-orange-50/40 to-white p-5 hover:border-[#C2410C]"
+                className="group block focus:outline-none"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="font-mono text-[11px] font-bold uppercase text-[#C2410C]">
-                      COMMUNITY · {STREAM_META[cp.stream]?.short || 'ECE & EEE'}
-                    </span>
-                    <span className="rounded-md bg-orange-100 px-2 py-0.5 font-mono text-[10px] font-bold text-[#C2410C]">
-                      By {cp.author_name}
-                    </span>
-                  </div>
-
-                  <h3 className="text-base font-bold text-stone-950 group-hover:text-[#C2410C] transition line-clamp-2">
-                    {cp.title}
-                  </h3>
-                  <p className="mt-2 text-xs text-stone-600 leading-relaxed line-clamp-3">
-                    {cp.subtitle}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {(cp.tags || []).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-md border border-orange-200/80 bg-white px-2 py-0.5 font-mono text-[10px] text-stone-700"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between font-mono text-xs text-stone-500">
-                  <span>
-                    {cp.cost_inr > 0 ? `~₹${cp.cost_inr.toLocaleString('en-IN')}` : '₹0 (Software)'} ·{' '}
-                    {cp.weeks || 8}w
-                  </span>
-                  <span className="inline-flex items-center gap-0.5 font-sans font-bold text-[#C2410C]">
-                    Open Tracker <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
+                <FolderReveal
+                  color="brand"
+                  size={300}
+                  spread={56}
+                  rotation={7}
+                  label={STREAM_META[cp.stream]?.short || 'COMMUNITY'}
+                  items={[
+                    {
+                      id: `${cp.id}-stack`,
+                      color: '#fff7ed',
+                      content: (
+                        <div className="p-2.5 text-[10px] text-stone-800">
+                          <div className="font-mono font-bold text-[#C2410C] uppercase">Hardware Stack</div>
+                          <div className="mt-1 line-clamp-3 font-medium">{cp.hardware_stack}</div>
+                        </div>
+                      ),
+                    },
+                    {
+                      id: `${cp.id}-phases`,
+                      color: '#f8fafc',
+                      content: (
+                        <div className="p-2.5 text-[10px] text-stone-800">
+                          <div className="font-mono font-bold text-[#0F294A] uppercase">4-Phase AI Tracker</div>
+                          <div className="mt-1 text-stone-600">Literature · Build · Ablation · IEEE</div>
+                        </div>
+                      ),
+                    },
+                    {
+                      id: `${cp.id}-meta`,
+                      color: '#ffffff',
+                      content: (
+                        <div className="p-2.5 text-[10px] text-stone-800">
+                          <div className="font-mono font-bold text-emerald-700 uppercase">By {cp.author_name}</div>
+                          <div className="mt-1 line-clamp-2 text-stone-600">{cp.subtitle}</div>
+                        </div>
+                      ),
+                    },
+                  ]}
+                  footer={
+                    <div className="flex h-full flex-col justify-between text-white">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="rounded bg-black/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase">
+                          By {cp.author_name}
+                        </span>
+                        <span className="font-mono text-[10px] font-semibold text-white/90">
+                          {cp.cost_inr > 0 ? `~₹${cp.cost_inr.toLocaleString('en-IN')}` : '₹0'} · {cp.weeks || 8}w
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-extrabold leading-snug line-clamp-2 drop-shadow-xs">
+                        {cp.title}
+                      </h3>
+                      <div className="flex items-center justify-between text-[11px] font-bold text-white/95">
+                        <span className="truncate max-w-[170px] font-mono text-[10px]">
+                          {(cp.tags || []).slice(0, 2).join(' · ')}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 shrink-0">
+                          Open <ArrowUpRight className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </div>
+                  }
+                />
               </Link>
-            </DeckCardItem>
-          ))}
-        </CardDeck3DUnfold>
+            ))}
+          </div>
         </section>
       )}
 
-      {/* Core 125 Curated Blueprints Section */}
+      {/* Core 125 Curated Blueprints Section with 3D FolderReveal */}
       {selectedStream !== 'COMMUNITY' && (
         <section>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-extrabold text-stone-950">
               Curated Engineering Blueprints ({filteredCore.length})
             </h2>
+            <span className="hidden sm:inline font-mono text-[11px] text-stone-500">
+              Hover folder to fan blueprint files · Click to launch
+            </span>
           </div>
 
           {filteredCore.length === 0 ? (
@@ -477,66 +504,104 @@ function ExplorerInner() {
               </button>
             </div>
           ) : (
-            <CardDeck3DUnfold className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredCore.map((project, pIdx) => (
-            <DeckCardItem key={project.slug || project.id || pIdx} index={pIdx}>
-              <Link
-                  key={project.id}
-                  href={`/projects/${project.slug}`}
-                  className="card-tactile group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 hover:border-[#0F294A]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="font-mono text-[11px] font-bold uppercase text-[#0F294A]">
-                        {STREAM_META[project.stream].short}
-                      </span>
-                      <span
-                        className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                          project.difficulty === 'research_grade'
-                            ? 'bg-orange-50 text-[#C2410C] border border-orange-200'
-                            : project.difficulty === 'capstone'
-                            ? 'bg-blue-50 text-[#0F294A] border border-blue-200'
-                            : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        }`}
-                      >
-                        {DIFFICULTY_LABELS[project.difficulty]}
-                      </span>
-                    </div>
+            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 pt-4">
+              {filteredCore.map((project) => {
+                const folderColor =
+                  project.difficulty === 'research_grade'
+                    ? 'brand'
+                    : project.difficulty === 'capstone'
+                    ? 'blue'
+                    : 'green';
 
-                    <h3 className="text-base font-bold text-stone-950 group-hover:text-[#0F294A] transition line-clamp-2">
-                      {project.title}
-                    </h3>
-                    <p className="mt-2 text-xs text-stone-600 leading-relaxed line-clamp-3">
-                      {project.subtitle}
-                    </p>
+                return (
+                  <Link
+                    key={project.id}
+                    href={`/projects/${project.slug}`}
+                    className="group block focus:outline-none"
+                  >
+                    <FolderReveal
+                      color={folderColor}
+                      size={300}
+                      spread={56}
+                      rotation={7}
+                      label={STREAM_META[project.stream].short}
+                      items={[
+                        {
+                          id: `${project.id}-ieee`,
+                          color: '#f8fafc',
+                          content: (
+                            <div className="p-2.5 text-[10px] text-stone-800">
+                              <div className="font-mono font-bold text-[#0F294A] uppercase">
+                                IEEE Paper &amp; PPT
+                              </div>
+                              <div className="mt-1 line-clamp-3 text-stone-600">
+                                Auto-exports .docx Conference Paper, A4 Report &amp; .pptx Deck
+                              </div>
+                            </div>
+                          ),
+                        },
+                        {
+                          id: `${project.id}-phases`,
+                          color: '#fff7ed',
+                          content: (
+                            <div className="p-2.5 text-[10px] text-stone-800">
+                              <div className="font-mono font-bold text-[#C2410C] uppercase">
+                                4-Phase AI Tracker
+                              </div>
+                              <div className="mt-1 line-clamp-3 text-stone-600">
+                                {project.phases.map((ph) => ph.title).slice(0, 2).join(' · ')}
+                              </div>
+                            </div>
+                          ),
+                        },
+                        {
+                          id: `${project.id}-summary`,
+                          color: '#ffffff',
+                          content: (
+                            <div className="p-2.5 text-[10px] text-stone-800">
+                              <div className="font-mono font-bold text-emerald-700 uppercase">
+                                {DIFFICULTY_LABELS[project.difficulty]}
+                              </div>
+                              <div className="mt-1 line-clamp-3 text-stone-600">
+                                {project.subtitle}
+                              </div>
+                            </div>
+                          ),
+                        },
+                      ]}
+                      footer={
+                        <div className="flex h-full flex-col justify-between text-white">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="rounded bg-black/25 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase">
+                              {DIFFICULTY_LABELS[project.difficulty]}
+                            </span>
+                            <span className="font-mono text-[10px] font-semibold text-white/95">
+                              {project.costInr > 0
+                                ? `~₹${project.costInr.toLocaleString('en-IN')}`
+                                : '₹0'}{' '}
+                              · {project.weeks}w
+                            </span>
+                          </div>
 
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {project.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 font-mono text-[10px] text-stone-600"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                          <h3 className="text-sm font-extrabold leading-snug line-clamp-2 drop-shadow-xs">
+                            {project.title}
+                          </h3>
 
-                  <div className="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between font-mono text-xs text-stone-500">
-                    <span>
-                      {project.costInr > 0
-                        ? `~₹${project.costInr.toLocaleString('en-IN')}`
-                        : '₹0 (Software)'}{' '}
-                      · {project.weeks}w
-                    </span>
-                    <span className="inline-flex items-center gap-0.5 font-sans font-bold text-[#0F294A]">
-                      Blueprint <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
-                  </div>
-                </Link>
-            </DeckCardItem>
-          ))}
-        </CardDeck3DUnfold>
+                          <div className="flex items-center justify-between text-[11px] font-bold text-white/95">
+                            <span className="truncate max-w-[180px] font-mono text-[10px]">
+                              {project.tags.slice(0, 3).join(' · ')}
+                            </span>
+                            <span className="inline-flex items-center gap-0.5 shrink-0">
+                              Blueprint <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            </span>
+                          </div>
+                        </div>
+                      }
+                    />
+                  </Link>
+                );
+              })}
+            </div>
           )}
         </section>
       )}
@@ -551,6 +616,3 @@ export default function ProjectsPage() {
     </Suspense>
   );
 }
-
-
-
