@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useRef } from 'react';
 
@@ -26,8 +26,8 @@ export function TiltCard3D({
     const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
 
-    const rotateY = (px - 0.5) * 14;
-    const rotateX = (0.5 - py) * 14;
+    const rotateY = (px - 0.5) * 3.0;
+    const rotateX = (0.5 - py) * 3.0;
     const isDark = document.documentElement.classList.contains('dark');
 
     el.style.setProperty('--rx', `${rotateX.toFixed(2)}deg`);
@@ -74,7 +74,7 @@ export function TiltCard3D({
           }}
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"
         />
-        <div style={{ transform: 'translateZ(20px)' }} className="relative z-10 h-full">
+        <div style={{ transform: 'translateZ(6px)' }} className="relative z-10 h-full">
           {children}
         </div>
       </div>

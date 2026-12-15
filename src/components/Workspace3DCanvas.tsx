@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -339,8 +339,8 @@ export function DeckCardItem({
     const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
     setTilt({
-      rx: (0.5 - py) * 9,
-      ry: (px - 0.5) * 9,
+      rx: (0.5 - py) * 3.2,
+      ry: (px - 0.5) * 3.2,
       gx: Math.round(px * 100),
       gy: Math.round(py * 100),
       hovered: true,
@@ -352,11 +352,11 @@ export function DeckCardItem({
   };
 
   const transformValue = !visible
-    ? 'translate3d(0, 38px, -140px) rotateX(-16deg) scale(0.93)'
+    ? 'translate3d(0, 14px, -36px) rotateX(-4deg) scale(0.98)'
     : tilt.hovered
-    ? `translate3d(0, -6px, 24px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(
+    ? `translate3d(0, -2px, 6px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(
         2
-      )}deg) scale(1.018)`
+      )}deg) scale(1.005)`
     : 'translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1)';
 
   return (

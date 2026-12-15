@@ -1,11 +1,12 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { WorkspaceHero3DCanvas, CardDeck3DUnfold, DeckCardItem } from '@/components/Workspace3DCanvas';
 import { HeroBannerSlideshow } from '@/components/HeroBannerSlideshow';
-import { TiltCard3D, PageAmbient3DBackground } from '@/components/TiltCard3D';
+import { PageAmbient3DBackground } from '@/components/TiltCard3D';
+import { Icon3D, Icon3DType } from '@/components/ThreeDUIComponents';
 import { STREAM_META, StreamCode, ALL_PROJECTS, normalizeStreamCode } from '@/data/projects';
 import { CAREER_ROADMAPS, CareerCategory } from '@/data/careers';
 import { supabase } from '@/lib/supabase';
@@ -23,6 +24,16 @@ import {
   AlertTriangle,
   X,
 } from 'lucide-react';
+
+const CARD_PALETTE_WASHES = [
+  'border-[#0F294A]/20 bg-gradient-to-br from-[#0F294A]/[0.045] via-white to-[#0F294A]/[0.015] hover:border-[#0F294A]/50',
+  'border-[#006272]/20 bg-gradient-to-br from-[#006272]/[0.045] via-white to-[#006272]/[0.015] hover:border-[#006272]/50',
+  'border-[#C2410C]/20 bg-gradient-to-br from-[#C2410C]/[0.045] via-white to-[#C2410C]/[0.015] hover:border-[#C2410C]/50',
+  'border-amber-600/20 bg-gradient-to-br from-amber-500/[0.045] via-white to-amber-500/[0.015] hover:border-amber-600/50',
+  'border-emerald-700/20 bg-gradient-to-br from-emerald-600/[0.045] via-white to-emerald-600/[0.015] hover:border-emerald-700/50',
+];
+
+const CARD_3D_ICONS: Icon3DType[] = ['neural-core', 'blueprint-cube', 'rocket-stage', 'spark-ai', 'shield-verify', 'trophy-badge'];
 
 export default function HomePage() {
   const [query, setQuery] = useState('');
@@ -260,6 +271,8 @@ export default function HomePage() {
               ([code, meta], streamIdx) => {
                 const count = ALL_PROJECTS.filter((p) => p.stream === code).length;
                 const isUserStream = userStream === code;
+                const washStyle = CARD_PALETTE_WASHES[streamIdx % CARD_PALETTE_WASHES.length];
+                const iconType = CARD_3D_ICONS[streamIdx % CARD_3D_ICONS.length];
 
                 return (
                   <DeckCardItem key={code} index={streamIdx} total={11}>
@@ -268,7 +281,7 @@ export default function HomePage() {
                     className={`card-tactile group overflow-hidden rounded-2xl border bg-white flex flex-col justify-between transition ${
                       isUserStream
                         ? 'border-[#C2410C] ring-2 ring-orange-500/20'
-                        : 'border-stone-200/90 hover:border-[#0F294A]'
+                        : washStyle
                     }`}
                   >
                     <div>
@@ -290,9 +303,9 @@ export default function HomePage() {
                       </div>
 
                       <div className="p-5">
-                        <h3 className="text-base sm:text-lg font-extrabold text-stone-950 group-hover:text-[#0F294A] transition">
+                        <div className="flex items-start gap-2.5"><Icon3D type={iconType} size={30} className="mt-0.5" /><h3 className="text-base sm:text-lg font-extrabold text-stone-950 group-hover:text-[#0F294A] transition">
                           {meta.label}
-                        </h3>
+                        </h3></div>
                         <p className="mt-1.5 text-xs text-stone-500 leading-relaxed">{meta.desc}</p>
                       </div>
                     </div>
@@ -381,10 +394,13 @@ export default function HomePage() {
           </div>
 
           <CardDeck3DUnfold triggerKey={`${accountRole}-${careerFilter}`} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleCareers.map((track, careerIdx) => (
+            {visibleCareers.map((track, careerIdx) => {
+              const washStyle = CARD_PALETTE_WASHES[careerIdx % CARD_PALETTE_WASHES.length];
+              const iconType = CARD_3D_ICONS[careerIdx % CARD_3D_ICONS.length];
+              return (
               <DeckCardItem key={track.id} index={careerIdx} total={visibleCareers.length + 1}>
               <div
-                className="h-full card-tactile group overflow-hidden rounded-2xl border border-stone-200/90 bg-white flex flex-col justify-between hover:border-[#C2410C]"
+                className={`h-full card-tactile group overflow-hidden rounded-2xl border flex flex-col justify-between transition ${washStyle}`}
               >
                 <div>
                   <div className="relative h-36 w-full overflow-hidden bg-[#08172E]">
@@ -405,7 +421,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="p-5 pb-0">
-                    <h3 className="text-lg font-extrabold text-stone-950">{track.title}</h3>
+                    <div className="flex items-start gap-2.5"><Icon3D type={iconType} size={30} className="mt-0.5" /><h3 className="text-lg font-extrabold text-stone-950">{track.title}</h3></div>
                     <p className="mt-2 text-xs text-stone-600 leading-relaxed">{track.tagline}</p>
 
                     <div className="mt-4 flex flex-wrap gap-1.5">
@@ -437,7 +453,8 @@ export default function HomePage() {
                 </div>
               </div>
               </DeckCardItem>
-            ))}
+            );
+            })}
 
             <DeckCardItem index={visibleCareers.length} total={visibleCareers.length + 1}>
             <Link
