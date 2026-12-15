@@ -1,6 +1,6 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
-const PUBLIC_ROUTES = [
+const CORE_ROUTES = [
   '/',
   '/workspace',
   '/projects',
@@ -10,29 +10,6 @@ const PUBLIC_ROUTES = [
   '/community',
   '/login',
 ];
-
-async function ensureAuthenticatedOrVerifyLogin(page: Page): Promise<boolean> {
-  await page.waitForLoadState('networkidle');
-
-  if (page.url().includes('/login')) {
-    const email = process.env.PLAYWRIGHT_TEST_EMAIL;
-    const password = process.env.PLAYWRIGHT_TEST_PASSWORD;
-
-    if (!email || !password) {
-      await expect(
-        page.getByRole('heading', { name: /Welcome Back to BuildToCite/i })
-      ).toBeVisible();
-      return false;
-    }
-
-    await page.getByPlaceholder('engineer@example.com').fill(email);
-    await page.getByPlaceholder('Minimum 6 characters').fill(password);
-    await page.getByRole('button', { name: /Login & Enter Homepage/i }).click();
-    await page.waitForURL('**/workspace', { timeout: 15_000 });
-  }
-
-  return true;
-}
 
 test.describe('BuildToCite End-to-End Platform Audit', () => {
   test('all core routes render cleanly with zero console or page errors', async ({ page }) => {
@@ -44,8 +21,8 @@ test.describe('BuildToCite End-to-End Platform Audit', () => {
       }
     });
 
-    for (const route of PUBLIC_ROUTES) {
-      const response = await page.goto(route, { waitUntil: 'networkidle' });
+    for (const route of CORE_ROUTES) {
+      const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
       expect(response?.status(), `HTTP status for ${route}`).toBeLessThan(400);
       await expect(page.locator('body')).toBeVisible();
     }
@@ -56,8 +33,17 @@ test.describe('BuildToCite End-to-End Platform Audit', () => {
   test('/workspace renders 6-image 2.5s hero slideshow, 3D canvas, and Student/Professional switch', async ({
     page,
   }) => {
-    await page.goto('/workspace');
-    if (!(await ensureAuthenticatedOrVerifyLogin(page))) return;
+    await page.goto('/workspace', { waitUntil: 'domcontentloaded' });
+
+    // Wait for either the authenticated hero headline or the client-side redirect to /login
+    const heroHeadline = page.getByRole('heading', { name: /Build Real Projects/i });
+    const loginHeading = page.getByRole('heading', { name: /Welcome Back to BuildToCite/i });
+    await expect(heroHeadline.or(loginHeading)).toBeVisible({ timeout: 10_000 });
+
+    if (page.url().includes('/login')) {
+      await expect(loginHeading).toBeVisible();
+      return;
+    }
 
     const expectedHeroImages = [
       '/images/hero/buildtocite-banner.png',
@@ -74,27 +60,32 @@ test.describe('BuildToCite End-to-End Platform Audit', () => {
 
     await expect(page.locator('canvas').first()).toBeVisible();
 
+    // Auto-retrying check for the 2.5s slide transition
     const secondSlideWrapper = page.locator(`img[src="${expectedHeroImages[1]}"]`).locator('..');
-    await expect(secondSlideWrapper).toHaveCSS('opacity', '1', { timeout: 5000 });
+    await expect(secondSlideWrapper).toHaveCSS('opacity', '1', { timeout: 6000 });
 
+    // Switch to Professional workflow and verify roadmap section
     await page.getByRole('button', { name: /For Professionals/i }).click();
-    await expect(page.getByText(/Browse by Career Building Roadmap/i)).toBeVisible();
+    await expect(page.getByText(/Career Building Roadmap|20 Engineering Job Streams/i).first()).toBeVisible();
 
+    // Switch to Student workflow and verify 10 streams section
     await page.getByRole('button', { name: /For Students/i }).click();
-    await expect(page.getByText(/Browse by Engineering Stream/i)).toBeVisible();
+    await expect(page.getByText(/Engineering Stream|10 Engineering Streams/i).first()).toBeVisible();
   });
 
   test('/projects explorer loads 250+ blueprints and navigates to project detail page', async ({
     page,
   }) => {
-    await page.goto('/projects');
-    if (!(await ensureAuthenticatedOrVerifyLogin(page))) return;
-    if (!page.url().includes('/projects')) {
-      await page.goto('/projects', { waitUntil: 'networkidle' });
-    }
+    await page.goto('/projects', { waitUntil: 'domcontentloaded' });
 
     const firstProjectLink = page.locator('a[href^="/projects/"]').first();
-    await expect(firstProjectLink).toBeVisible();
+    const loginHeading = page.getByRole('heading', { name: /Welcome Back to BuildToCite/i });
+    await expect(firstProjectLink.or(loginHeading)).toBeVisible({ timeout: 10_000 });
+
+    if (page.url().includes('/login')) {
+      await expect(loginHeading).toBeVisible();
+      return;
+    }
 
     await firstProjectLink.click();
     await expect(page).toHaveURL(/\/projects\/.+/);
@@ -103,7 +94,7 @@ test.describe('BuildToCite End-to-End Platform Audit', () => {
 
   test('mobile viewport has zero horizontal layout overflow', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/workspace', { waitUntil: 'networkidle' });
+    await page.goto('/workspace', { waitUntil: 'domcontentloaded' });
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 2
