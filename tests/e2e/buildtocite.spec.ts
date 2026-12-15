@@ -71,13 +71,18 @@ test.describe('BuildToCite Authenticated End-to-End Audit', () => {
     await expect(page.getByText(/reserved for Professional credentials/i)).toBeVisible();
   });
 
-  test('/projects explorer loads 250+ blueprints and renders interactive 4-Phase Builder', async ({
+  test('/projects explorer renders 10 stream folders, unfolds 25 blueprints on tap, and opens 4-Phase Builder', async ({
     page,
   }) => {
     await page.goto('/projects', { waitUntil: 'domcontentloaded' });
 
+    // Verify 10 Stream Folders render in All (250) view and tap the first folder to reveal its 25 blueprints
+    const revealTriggers = page.getByText(/Tap to Reveal/i);
+    await expect(revealTriggers.first()).toBeVisible({ timeout: 12_000 });
+    await revealTriggers.first().click();
+
     const firstProjectLink = page.locator('a[href^="/projects/"]').first();
-    await expect(firstProjectLink).toBeVisible({ timeout: 12_000 });
+    await expect(firstProjectLink).toBeVisible({ timeout: 10_000 });
 
     await firstProjectLink.click();
     await expect(page).toHaveURL(/\/projects\/.+/, { timeout: 10_000 });

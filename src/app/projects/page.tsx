@@ -497,14 +497,7 @@ function ExplorerInner() {
             })}
           </div>
 
-          {/* Also keep direct blueprint links accessible for quick scanning/SEO */}
-          <div className="sr-only">
-            {ALL_PROJECTS.slice(0, 5).map((p) => (
-              <Link key={p.id} href={`/projects/${p.slug}`}>
-                {p.title}
-              </Link>
-            ))}
-          </div>
+
         </section>
       ) : (
         <>
