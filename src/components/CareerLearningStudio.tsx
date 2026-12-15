@@ -217,7 +217,7 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
 
         {/* 4 Key Metrics with Interactive 3D Tilt & Isometric Icons */}
         <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-          <Tilt3DCard maxTilt={8} glowColor="rgba(56, 189, 248, 0.28)" className="rounded-xl bg-white/10 border border-white/15 p-3">
+          <Tilt3DCard maxTilt={8} glowColor="rgba(56, 189, 248, 0.28)" className="rounded-xl bg-gradient-to-br from-[#38BDF8]/12 via-white/[0.07] to-transparent border border-sky-300/20 p-3">
             <div className="flex items-center justify-between gap-1">
               <span className="font-mono text-[10px] uppercase text-slate-300">Stage Completion</span>
               <Icon3D type="rocket-stage" size={24} />
@@ -225,7 +225,7 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
             <div className="text-lg font-extrabold text-white mt-0.5">{overallPercent}%</div>
             <div className="text-[11px] text-slate-300">{passedStagesCount}/3 Assessments Passed</div>
           </Tilt3DCard>
-          <Tilt3DCard maxTilt={8} glowColor="rgba(34, 211, 238, 0.28)" className="rounded-xl bg-white/10 border border-white/15 p-3">
+          <Tilt3DCard maxTilt={8} glowColor="rgba(34, 211, 238, 0.28)" className="rounded-xl bg-gradient-to-br from-[#38BDF8]/12 via-white/[0.07] to-transparent border border-sky-300/20 p-3">
             <div className="flex items-center justify-between gap-1">
               <span className="font-mono text-[10px] uppercase text-slate-300">Topics Completed</span>
               <Icon3D type="blueprint-cube" size={24} />
@@ -235,7 +235,7 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
             </div>
             <div className="text-[11px] text-slate-300">Syllabus Milestones</div>
           </Tilt3DCard>
-          <Tilt3DCard maxTilt={8} glowColor="rgba(250, 204, 21, 0.28)" className="rounded-xl bg-white/10 border border-white/15 p-3">
+          <Tilt3DCard maxTilt={8} glowColor="rgba(250, 204, 21, 0.28)" className="rounded-xl bg-gradient-to-br from-[#38BDF8]/12 via-white/[0.07] to-transparent border border-sky-300/20 p-3">
             <div className="flex items-center justify-between gap-1">
               <span className="font-mono text-[10px] uppercase text-slate-300">Assessment Scores</span>
               <Icon3D type="trophy-badge" size={24} />
@@ -246,7 +246,7 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
             </div>
             <div className="text-[11px] text-slate-300">Pass Threshold: 20/25 (80%)</div>
           </Tilt3DCard>
-          <Tilt3DCard maxTilt={8} glowColor="rgba(52, 211, 153, 0.28)" className="rounded-xl bg-white/10 border border-white/15 p-3">
+          <Tilt3DCard maxTilt={8} glowColor="rgba(52, 211, 153, 0.28)" className="rounded-xl bg-gradient-to-br from-[#38BDF8]/12 via-white/[0.07] to-transparent border border-sky-300/20 p-3">
             <div className="flex items-center justify-between gap-1">
               <span className="font-mono text-[10px] uppercase text-slate-300">Capstone Evidence</span>
               <Icon3D type="shield-verify" size={24} />
@@ -273,6 +273,18 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
         {program.stages.map((st) => {
           const rec = progress.stages[st.stageNumber];
           const isActive = activeStageNum === st.stageNumber;
+          const stageIcon: Icon3DType =
+            st.stageNumber === 1
+              ? 'neural-core'
+              : st.stageNumber === 2
+              ? 'blueprint-cube'
+              : 'rocket-stage';
+          const stageWash =
+            st.stageNumber === 1
+              ? 'border-[#0F294A]/20 bg-gradient-to-br from-[#0F294A]/[0.045] via-white to-white hover:border-[#0F294A]/45'
+              : st.stageNumber === 2
+              ? 'border-[#006272]/20 bg-gradient-to-br from-[#006272]/[0.045] via-white to-white hover:border-[#006272]/45'
+              : 'border-[#C2410C]/20 bg-gradient-to-br from-[#C2410C]/[0.045] via-white to-white hover:border-[#C2410C]/45';
           return (
             <button
               key={st.stageNumber}
@@ -283,14 +295,15 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
                 setSubmittedQuiz(false);
                 setAnswers({});
               }}
-              className={`text-left rounded-2xl border p-4 transition cursor-pointer ${
+              className={`text-left rounded-2xl border p-4 transition-colors cursor-pointer ${
                 isActive
-                  ? 'border-[#C2410C] bg-orange-50/60 ring-1 ring-orange-500/30'
-                  : 'border-stone-200 bg-[#FAF8F5] hover:border-[#0F294A]'
+                  ? 'border-[#C2410C] bg-gradient-to-br from-[#C2410C]/[0.08] via-white to-amber-500/[0.04] ring-1 ring-[#C2410C]/30'
+                  : stageWash
               }`}
             >
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="font-mono text-[11px] font-bold text-[#C2410C]">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold text-[#C2410C]">
+                  <Icon3D type={stageIcon} size={24} />
                   STAGE 0{st.stageNumber} · {st.duration}
                 </span>
                 {rec.passed ? (
