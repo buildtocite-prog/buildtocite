@@ -5,15 +5,13 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   build-and-e2e:
     name: Next.js Build & Playwright Audit
     timeout-minutes: 20
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
 
     steps:
       - name: Checkout repository
@@ -24,7 +22,7 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -49,10 +47,10 @@ jobs:
           PLAYWRIGHT_PRO_EMAIL: ${{ secrets.PLAYWRIGHT_PRO_EMAIL }}
           PLAYWRIGHT_PRO_PASSWORD: ${{ secrets.PLAYWRIGHT_PRO_PASSWORD }}
 
-      - name: Upload Playwright HTML Report on failure
+      - name: Upload Playwright HTML Report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: web/playwright-report/
+          path: playwright-report/
           retention-days: 14
