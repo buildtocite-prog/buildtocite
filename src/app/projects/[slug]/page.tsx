@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -10,6 +10,12 @@ import {
   downloadIeeeBrandedReportDocx,
   downloadIeeePresentationPptx,
 } from '@/lib/ieeeGenerators';
+import {
+  Tilt3DCard,
+  Ambient3DOrbitalCanvas,
+  Icon3D,
+  Icon3DType,
+} from '@/components/ThreeDUIComponents';
 import type { User } from '@supabase/supabase-js';
 import {
   ArrowLeft,
@@ -29,6 +35,13 @@ import {
   Presentation,
   BookOpen,
 } from 'lucide-react';
+
+const PHASE_3D_ICONS: Record<number, Icon3DType> = {
+  1: 'neural-core',
+  2: 'blueprint-cube',
+  3: 'rocket-stage',
+  4: 'spark-ai',
+};
 
 const PHASE_VERIFICATION_RULES: Record<
   number,
@@ -467,37 +480,55 @@ export default function ProjectBlueprintPage() {
         </button>
       </div>
 
-      <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 mb-6 shadow-xs">
-        <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-xs">
-          <span className="rounded-md bg-[#0F294A] px-2.5 py-0.5 text-white font-semibold">
-            {STREAM_META[project.stream].short}
-          </span>
-          {project.slug.startsWith('community-') && (
-            <span className="rounded-md bg-orange-100 border border-orange-200 px-2.5 py-0.5 text-[#C2410C] font-bold">
-              COMMUNITY BLUEPRINT
-            </span>
-          )}
-          {project.branches.map((b) => (
-            <span
-              key={b}
-              className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-stone-700"
-            >
-              {b}
-            </span>
-          ))}
-          <span className="text-stone-400">·</span>
-          <span className="text-stone-600">{project.weeks} Weeks</span>
-          <span className="text-stone-400">·</span>
-          <span className="text-stone-600">
-            {project.costInr > 0
-              ? `Est. BOM: ₹${project.costInr.toLocaleString('en-IN')}`
-              : 'Software / ₹0 Hardware'}
-          </span>
-        </div>
+      {/* 3D Perspective Blueprint Hero Card with Live Rotating 3D Wireframe Polyhedron */}
+      <Tilt3DCard
+        maxTilt={4.5}
+        glowColor="rgba(249, 115, 22, 0.22)"
+        className="relative overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 mb-6 shadow-md"
+      >
+        <Ambient3DOrbitalCanvas
+          variant="blueprint"
+          className="hidden sm:block absolute right-4 top-2 h-44 w-44 opacity-85"
+        />
 
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-950">{project.title}</h1>
-        <p className="mt-2 text-sm text-stone-600 leading-relaxed">{project.subtitle}</p>
-      </div>
+        <div className="relative z-10 flex items-start gap-4 pr-0 sm:pr-44">
+          <div className="hidden xs:flex shrink-0 mt-1">
+            <Icon3D type="blueprint-cube" size={48} />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-xs">
+              <span className="rounded-md bg-[#0F294A] px-2.5 py-0.5 text-white font-semibold">
+                {STREAM_META[project.stream].short}
+              </span>
+              {project.slug.startsWith('community-') && (
+                <span className="rounded-md bg-orange-100 border border-orange-200 px-2.5 py-0.5 text-[#C2410C] font-bold">
+                  COMMUNITY BLUEPRINT
+                </span>
+              )}
+              {project.branches.map((b) => (
+                <span
+                  key={b}
+                  className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-stone-700"
+                >
+                  {b}
+                </span>
+              ))}
+              <span className="text-stone-400">·</span>
+              <span className="text-stone-600">{project.weeks} Weeks</span>
+              <span className="text-stone-400">·</span>
+              <span className="text-stone-600">
+                {project.costInr > 0
+                  ? `Est. BOM: ₹${project.costInr.toLocaleString('en-IN')}`
+                  : 'Software / ₹0 Hardware'}
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-950">{project.title}</h1>
+            <p className="mt-2 text-sm text-stone-600 leading-relaxed">{project.subtitle}</p>
+          </div>
+        </div>
+      </Tilt3DCard>
 
       <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
         {[
@@ -541,16 +572,22 @@ export default function ProjectBlueprintPage() {
             const rule = PHASE_VERIFICATION_RULES[p.step];
             const draftValue = draftOutputs[p.step] ?? '';
             const errorMsg = phaseErrors[p.step];
+            const phaseIconType: Icon3DType = done
+              ? 'shield-verify'
+              : PHASE_3D_ICONS[p.step] || 'rocket-stage';
 
             return (
-              <div
+              <Tilt3DCard
                 key={p.step}
-                className={`rounded-2xl border p-6 transition ${
+                maxTilt={2.5}
+                glowColor={done ? 'rgba(16, 185, 129, 0.2)' : 'rgba(56, 189, 248, 0.16)'}
+                className={`rounded-2xl border p-6 transition shadow-xs ${
                   done ? 'border-emerald-300 bg-emerald-50/25' : 'border-stone-200 bg-white'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <Icon3D type={phaseIconType} size={32} />
                     <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
                       {p.phase}
                     </span>
@@ -584,7 +621,7 @@ export default function ProjectBlueprintPage() {
                   </button>
                 </div>
 
-                <h3 className="text-lg font-bold mt-1.5 text-stone-950">{p.title}</h3>
+                <h3 className="text-lg font-bold mt-2 text-stone-950">{p.title}</h3>
                 <p className="mt-1.5 text-sm text-stone-600 leading-relaxed">{p.details}</p>
 
                 {isPromptsOpen && p.aiPrompts && p.aiPrompts.length > 0 && (
@@ -695,7 +732,7 @@ export default function ProjectBlueprintPage() {
                     </button>
                   </div>
                 </div>
-              </div>
+              </Tilt3DCard>
             );
           })}
         </div>
@@ -703,15 +740,21 @@ export default function ProjectBlueprintPage() {
 
       {tab === 'overview' && (
         <div className="space-y-6 animate-enter">
-          <section className="rounded-2xl border border-stone-200 bg-white p-6">
-            <h2 className="text-base font-bold text-stone-900 mb-2">Engineering Problem Statement</h2>
+          <Tilt3DCard maxTilt={3} className="rounded-2xl border border-stone-200 bg-white p-6">
+            <div className="flex items-center gap-2.5 mb-2">
+              <Icon3D type="neural-core" size={30} />
+              <h2 className="text-base font-bold text-stone-900">Engineering Problem Statement</h2>
+            </div>
             <p className="text-sm text-stone-700 leading-relaxed">{project.problemStatement}</p>
-          </section>
+          </Tilt3DCard>
 
           <section className="rounded-2xl border border-stone-200 bg-white p-6">
-            <h2 className="text-base font-bold text-stone-900 mb-4">
-              Bill of Materials (BOM) &amp; Toolchain
-            </h2>
+            <div className="flex items-center gap-2.5 mb-4">
+              <Icon3D type="blueprint-cube" size={30} />
+              <h2 className="text-base font-bold text-stone-900">
+                Bill of Materials (BOM) &amp; Toolchain
+              </h2>
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
@@ -739,9 +782,12 @@ export default function ProjectBlueprintPage() {
           </section>
 
           <section className="rounded-2xl border border-stone-200 bg-white p-6">
-            <h2 className="text-base font-bold text-stone-900 mb-4">
-              Panel Review &amp; Viva Preparation
-            </h2>
+            <div className="flex items-center gap-2.5 mb-4">
+              <Icon3D type="trophy-badge" size={30} />
+              <h2 className="text-base font-bold text-stone-900">
+                Panel Review &amp; Viva Preparation
+              </h2>
+            </div>
             <div className="divide-y divide-stone-100">
               {project.viva.map((item, idx) => (
                 <div key={idx} className="py-3.5 first:pt-0 last:pb-0">
@@ -762,8 +808,8 @@ export default function ProjectBlueprintPage() {
         <div className="space-y-6 animate-enter">
           <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-                AI Deliverable Synthesis Engine
+              <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
+                <Icon3D type="spark-ai" size={26} /> AI Deliverable Synthesis Engine
               </span>
               {allFourPhasesDone ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 font-mono text-xs font-bold text-emerald-800">
@@ -854,11 +900,14 @@ export default function ProjectBlueprintPage() {
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
+              <Tilt3DCard maxTilt={5} className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
                 <div>
-                  <div className="flex items-center gap-2 text-[#0F294A] font-bold text-sm">
-                    <FileText className="h-4 w-4" />
-                    <span>IEEE Conference Paper (US Letter .DOCX)</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-[#0F294A] font-bold text-sm">
+                      <FileText className="h-4 w-4" />
+                      <span>IEEE Conference Paper (US Letter .DOCX)</span>
+                    </div>
+                    <Icon3D type="blueprint-cube" size={28} />
                   </div>
                   <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
                     Formatted to standard <code className="font-mono">conference-template-letter</code> specs: Times New Roman, centered author header, italic Abstract/Keywords, two-column sections, and numbered <code className="font-mono">[1]</code> IEEE citations.
@@ -881,13 +930,16 @@ export default function ProjectBlueprintPage() {
                       : 'Download IEEE Conference Paper (.docx)'
                     : 'Complete All 4 Phases to Unlock'}
                 </button>
-              </div>
+              </Tilt3DCard>
 
-              <div className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
+              <Tilt3DCard maxTilt={5} className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
                 <div>
-                  <div className="flex items-center gap-2 text-[#006272] font-bold text-sm">
-                    <BookOpen className="h-4 w-4" />
-                    <span>IEEE Branded Technical Report (A4 .DOCX)</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-[#006272] font-bold text-sm">
+                      <BookOpen className="h-4 w-4" />
+                      <span>IEEE Branded Technical Report (A4 .DOCX)</span>
+                    </div>
+                    <Icon3D type="shield-verify" size={28} />
                   </div>
                   <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
                     Formatted to <code className="font-mono">Branded_Report_Template_A4</code>: IEEE Navy header bar, presenter metadata, Table of Contents, INR BOM table, and complete 4-phase verified execution log.
@@ -910,13 +962,16 @@ export default function ProjectBlueprintPage() {
                       : 'Download IEEE Technical Report (.docx)'
                     : 'Complete All 4 Phases to Unlock'}
                 </button>
-              </div>
+              </Tilt3DCard>
 
-              <div className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
+              <Tilt3DCard maxTilt={5} className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
                 <div>
-                  <div className="flex items-center gap-2 text-[#002855] font-bold text-sm">
-                    <Presentation className="h-4 w-4" />
-                    <span>IEEE Presentation Deck — Blue Version (.PPTX)</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-[#002855] font-bold text-sm">
+                      <Presentation className="h-4 w-4" />
+                      <span>IEEE Presentation Deck — Blue Version (.PPTX)</span>
+                    </div>
+                    <Icon3D type="neural-core" size={28} />
                   </div>
                   <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
                     16:9 widescreen PowerPoint matching <code className="font-mono">IEEE-Presentation-Template-Blue-Version</code> with IEEE Navy slides, tagline footer, BOM table, and ablation benchmarks.
@@ -939,13 +994,16 @@ export default function ProjectBlueprintPage() {
                       : 'Download IEEE Blue Presentation (.pptx)'
                     : 'Complete All 4 Phases to Unlock'}
                 </button>
-              </div>
+              </Tilt3DCard>
 
-              <div className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
+              <Tilt3DCard maxTilt={5} className="rounded-2xl border border-stone-200 p-5 flex flex-col justify-between bg-white">
                 <div>
-                  <div className="flex items-center gap-2 text-[#006272] font-bold text-sm">
-                    <Presentation className="h-4 w-4" />
-                    <span>IEEE Presentation Deck — Teal Version (.PPTX)</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-[#006272] font-bold text-sm">
+                      <Presentation className="h-4 w-4" />
+                      <span>IEEE Presentation Deck — Teal Version (.PPTX)</span>
+                    </div>
+                    <Icon3D type="rocket-stage" size={28} />
                   </div>
                   <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
                     16:9 widescreen PowerPoint matching <code className="font-mono">IEEE-Presentation-Template-Teal-Version</code> with IEEE Teal master chrome and all 4 verified phase summaries.
@@ -968,7 +1026,7 @@ export default function ProjectBlueprintPage() {
                       : 'Download IEEE Teal Presentation (.pptx)'
                     : 'Complete All 4 Phases to Unlock'}
                 </button>
-              </div>
+              </Tilt3DCard>
             </div>
           </div>
 

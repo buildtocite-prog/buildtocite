@@ -1,7 +1,8 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState, useRef } from 'react';
 import { getRoleLearningProgram, StageAssessmentModule } from '@/data/careerAssessments';
+import { Tilt3DCard, Ambient3DOrbitalCanvas, Icon3D, Icon3DType } from '@/components/ThreeDUIComponents';
 import {
   Copy,
   Check,
@@ -190,15 +191,15 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
   return (
     <div className="space-y-6 pt-2">
       {/* Skill Verification & Progress Dashboard */}
-      <div className="rounded-2xl border border-stone-200 bg-gradient-to-br from-[#08172E] to-[#112D54] p-5 sm:p-6 text-white shadow-sm">
+      <div className="relative overflow-hidden rounded-2xl border border-sky-400/20 bg-gradient-to-br from-[#08172E] to-[#112D54] p-5 sm:p-6 text-white shadow-md">`r`n        <Ambient3DOrbitalCanvas variant="career" className="hidden sm:block absolute -right-4 -top-4 h-36 w-36 opacity-55" />
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-orange-300">
               AI-Powered Career Learning &amp; Skill Verification
             </span>
-            <h3 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
+            <div className="flex items-center gap-2.5 mt-1"><Icon3D type="spark-ai" size={32} /><h3 className="text-lg sm:text-xl font-extrabold text-white">
               {program.roleTitle} · Competency Dashboard
-            </h3>
+            </h3></div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -214,35 +215,47 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
           </div>
         </div>
 
-        {/* 4 Key Metrics */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-          <div className="rounded-xl bg-white/8 border border-white/10 p-3">
-            <div className="font-mono text-[10px] uppercase text-slate-300">Stage Completion</div>
+        {/* 4 Key Metrics with Interactive 3D Tilt & Isometric Icons */}
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <Tilt3DCard maxTilt={8} glowColor="rgba(56, 189, 248, 0.28)" className="rounded-xl bg-white/10 border border-white/15 p-3">
+            <div className="flex items-center justify-between gap-1">
+              <span className="font-mono text-[10px] uppercase text-slate-300">Stage Completion</span>
+              <Icon3D type="rocket-stage" size={24} />
+            </div>
             <div className="text-lg font-extrabold text-white mt-0.5">{overallPercent}%</div>
             <div className="text-[11px] text-slate-300">{passedStagesCount}/3 Assessments Passed</div>
-          </div>
-          <div className="rounded-xl bg-white/8 border border-white/10 p-3">
-            <div className="font-mono text-[10px] uppercase text-slate-300">Topics Completed</div>
+          </Tilt3DCard>
+          <Tilt3DCard maxTilt={8} glowColor="rgba(34, 211, 238, 0.28)" className="rounded-xl bg-white/10 border border-white/15 p-3">
+            <div className="flex items-center justify-between gap-1">
+              <span className="font-mono text-[10px] uppercase text-slate-300">Topics Completed</span>
+              <Icon3D type="blueprint-cube" size={24} />
+            </div>
             <div className="text-lg font-extrabold text-white mt-0.5">
               {completedActivitiesCount}/{totalActivities}
             </div>
             <div className="text-[11px] text-slate-300">Syllabus Milestones</div>
-          </div>
-          <div className="rounded-xl bg-white/8 border border-white/10 p-3">
-            <div className="font-mono text-[10px] uppercase text-slate-300">Assessment Scores</div>
+          </Tilt3DCard>
+          <Tilt3DCard maxTilt={8} glowColor="rgba(250, 204, 21, 0.28)" className="rounded-xl bg-white/10 border border-white/15 p-3">
+            <div className="flex items-center justify-between gap-1">
+              <span className="font-mono text-[10px] uppercase text-slate-300">Assessment Scores</span>
+              <Icon3D type="trophy-badge" size={24} />
+            </div>
             <div className="text-sm font-extrabold text-orange-300 mt-1 font-mono">
               S1:{progress.stages[1].bestScore}/25 · S2:{progress.stages[2].bestScore}/25 · S3:
               {progress.stages[3].bestScore}/25
             </div>
             <div className="text-[11px] text-slate-300">Pass Threshold: 20/25 (80%)</div>
-          </div>
-          <div className="rounded-xl bg-white/8 border border-white/10 p-3">
-            <div className="font-mono text-[10px] uppercase text-slate-300">Capstone Evidence</div>
+          </Tilt3DCard>
+          <Tilt3DCard maxTilt={8} glowColor="rgba(52, 211, 153, 0.28)" className="rounded-xl bg-white/10 border border-white/15 p-3">
+            <div className="flex items-center justify-between gap-1">
+              <span className="font-mono text-[10px] uppercase text-slate-300">Capstone Evidence</span>
+              <Icon3D type="shield-verify" size={24} />
+            </div>
             <div className="text-sm font-extrabold text-emerald-300 mt-1">
               {progress.capstoneSubmitted ? 'Submitted ✓' : 'Pending Repo/Report'}
             </div>
             <div className="text-[11px] text-slate-300">Required for Stage 03</div>
-          </div>
+          </Tilt3DCard>
         </div>
 
         <p className="text-[11px] text-slate-300 leading-relaxed border-t border-white/10 pt-3">

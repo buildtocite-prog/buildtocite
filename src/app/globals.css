@@ -123,3 +123,16 @@ html.dark .bg-emerald-50 {
 
 html.dark .bg-white\/95, html.dark .bg-white\/90 { background-color: rgba(11, 20, 38, 0.95) !important; }
 
+
+@keyframes float3D {
+  0%, 100% {
+    transform: translateY(0px) rotateZ(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotateZ(2deg);
+  }
+}
+
+.animate-float-3d {
+  animation: float3D 3.6s ease-in-out infinite;
+}

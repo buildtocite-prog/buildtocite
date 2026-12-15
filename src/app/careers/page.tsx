@@ -1,10 +1,11 @@
-﻿'use client';
+'use client';
 
 import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { CAREER_ROADMAPS, CareerCategory } from '@/data/careers';
 import CareerLearningStudio from '@/components/CareerLearningStudio';
+import { Tilt3DCard, Ambient3DOrbitalCanvas, Icon3D } from '@/components/ThreeDUIComponents';
 import {
   Search,
   ExternalLink,
@@ -166,14 +167,14 @@ function CareersInner() {
         {/* Active Career Roadmap Detail Card */}
         <div className={isFocusedMode ? 'w-full' : 'lg:col-span-7'}>
           {activeRoadmap && (
-            <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-xs">
-              <div className="relative h-48 sm:h-60 w-full bg-[#08172E]">
+            <Tilt3DCard maxTilt={3} glowColor="rgba(56, 189, 248, 0.2)" className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-md">
+              <div className="relative h-48 sm:h-60 w-full bg-[#08172E] overflow-hidden">
                 <img
                   src={activeRoadmap.banner}
                   alt={activeRoadmap.title}
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#08172E]/88 via-[#08172E]/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#08172E]/88 via-[#08172E]/20 to-transparent" />`r`n                <Ambient3DOrbitalCanvas variant="career" className="hidden sm:block absolute right-4 top-3 h-40 w-40 opacity-90" />
                 <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-xs font-bold text-orange-300">
                     {activeRoadmap.trackCode}
@@ -196,9 +197,9 @@ function CareersInner() {
                     </span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-950">
+                  <div className="flex items-center gap-3 mt-1"><Icon3D type="neural-core" size={42} /><h2 className="text-2xl sm:text-3xl font-extrabold text-stone-950">
                     {activeRoadmap.title}
-                  </h2>
+                  </h2></div>
                   <p className="mt-2 text-sm text-stone-600 leading-relaxed">
                     {activeRoadmap.tagline}
                   </p>
@@ -270,7 +271,7 @@ function CareersInner() {
                   </Link>
                 </div>
               </div>
-            </div>
+            </Tilt3DCard>
           )}
         </div>
       </div>
