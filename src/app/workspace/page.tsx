@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { WorkspaceHero3DCanvas } from '@/components/Workspace3DCanvas';
+import { WorkspaceHero3DCanvas, CardDeck3DUnfold, DeckCardItem } from '@/components/Workspace3DCanvas';
 import { TiltCard3D, PageAmbient3DBackground } from '@/components/TiltCard3D';
 import { STREAM_META, StreamCode, ALL_PROJECTS, normalizeStreamCode } from '@/data/projects';
 import { CAREER_ROADMAPS, CareerCategory } from '@/data/careers';
@@ -466,6 +466,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 
