@@ -260,59 +260,83 @@ import React, { createContext, useContext, useState } from 'react';
 const DeckProgressContext = createContext<number>(0);
 
 /**
- * Scroll-driven 3D Deck-of-Cards Container:
- * Tracks viewport scroll position and broadcasts smooth 0 -> 1 unfold progress to every card in the deck.
+ * Scroll-driven + Mount-animated 3D Deck-of-Cards Container:
+ * Starts stacked like a physical deck of cards, then fans open smoothly as you scroll down
+ * (or whenever you switch between Student and Professional tabs).
  */
 export function CardDeck3DUnfold({
   children,
   className = '',
+  triggerKey = '',
 }: {
   children: React.ReactNode;
   className?: string;
+  triggerKey?: string;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(0);
+  const [scrollDelta, setScrollDelta] = useState(0);
+
+  // Reset to stacked deck whenever switching Student <-> Professional tab or filter
+  useEffect(() => {
+    setProgress(0);
+    setScrollDelta(0);
+  }, [triggerKey]);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
     let rafId = 0;
+    const initialTop = el.getBoundingClientRect().top + window.scrollY;
+
     const measure = () => {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 800;
 
-      // Start unfolding as soon as top enters bottom 96% of screen; finish unfolding by 42% of screen
-      const startTop = vh * 0.96;
-      const endTop = vh * 0.42;
-      const raw = (startTop - rect.top) / Math.max(startTop - endTop, 1);
-      const clamped = Math.max(0, Math.min(1, raw));
-      // Smooth cubic ease-out
+      // Measure both viewport position AND user scroll travel so grids near the fold still unfold visibly!
+      const scrolledFromStart = Math.max(0, window.scrollY);
+      setScrollDelta(scrolledFromStart);
+
+      // Start unfolding when grid top moves from 95% down viewport up to 22% from top
+      const startY = vh * 0.95;
+      const endY = vh * 0.22;
+      const posProgress = (startY - rect.top) / Math.max(startY - endY, 1);
+
+      // If the grid starts above the fold (initialTop < vh), blend with scroll travel (0 -> 260px scroll)
+      const effectiveProgress =
+        initialTop < vh * 0.88
+          ? Math.min(1, scrolledFromStart / 260)
+          : Math.max(0, Math.min(1, posProgress));
+
+      const clamped = Math.max(0, Math.min(1, effectiveProgress));
+      // Smooth quintic ease-out
       const eased = 1 - Math.pow(1 - clamped, 3);
       setProgress(eased);
     };
 
-    const onScroll = () => {
+    const onScrollOrResize = () => {
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(measure);
     };
 
     measure();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize);
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
     };
-  }, []);
+  }, [triggerKey]);
 
   return (
     <DeckProgressContext.Provider value={progress}>
       <div
         ref={containerRef}
-        style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
+        data-scroll-delta={scrollDelta}
+        style={{ perspective: '1300px', transformStyle: 'preserve-3d' }}
         className={className}
       >
         {children}
@@ -323,7 +347,7 @@ export function CardDeck3DUnfold({
 
 /**
  * Individual Card inside the 3D Deck:
- * Starts stacked & fanned like a physical deck of cards, then fans open smoothly as you scroll down.
+ * Starts stacked in the center with 34deg 3D tilt, then deals open card-by-card into its grid slot.
  */
 export function DeckCardItem({
   index,
@@ -339,21 +363,21 @@ export function DeckCardItem({
   const deckProgress = useContext(DeckProgressContext);
   const [hoverTilt, setHoverTilt] = useState({ rx: 0, ry: 0 });
 
-  // Staggered sequential deal from the deck
-  const stagger = Math.min(index * 0.04, 0.36);
+  // Staggered sequential deal from top card (index 0) to back of deck
+  const stagger = Math.min(index * 0.045, 0.42);
   const localP = Math.max(0, Math.min(1, (deckProgress - stagger) / Math.max(1 - stagger, 0.01)));
   const inv = 1 - localP;
 
-  // Fan geometry: pulls cards toward center stack when inv = 1, releases to grid slot when inv = 0
-  const col = index % 4;
-  const tx = ((1.5 - col) * 42 * inv).toFixed(1);
-  const ty = ((26 + (index % 3) * 10) * inv).toFixed(1);
-  const tz = (-index * 18 * inv).toFixed(1);
-  const rx = (24 * inv + hoverTilt.rx).toFixed(2);
-  const ry = ((col - 1.5) * 13 * inv + hoverTilt.ry).toFixed(2);
-  const rz = ((index % 2 === 0 ? -4.5 : 4.5) * inv).toFixed(2);
-  const scale = (0.88 + 0.12 * localP).toFixed(3);
-  const opacity = (0.28 + 0.72 * localP).toFixed(3);
+  // Strong 3-column deck fan geometry (pulls side columns inward toward center deck when stacked)
+  const col = index % 3;
+  const tx = ((1 - col) * 95 * inv).toFixed(1);
+  const ty = ((36 + Math.floor(index / 3) * 14) * inv).toFixed(1);
+  const tz = (-index * 24 * inv).toFixed(1);
+  const rx = (34 * inv + hoverTilt.rx).toFixed(2);
+  const ry = ((col - 1) * 20 * inv + hoverTilt.ry).toFixed(2);
+  const rz = ((index % 2 === 0 ? -7 : 7) * inv).toFixed(2);
+  const scale = (0.84 + 0.16 * localP).toFixed(3);
+  const opacity = (0.42 + 0.58 * localP).toFixed(3);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -379,7 +403,7 @@ export function DeckCardItem({
         opacity: Number(opacity),
         transform: `translate3d(${tx}px, ${ty}px, ${tz}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${scale})`,
       }}
-      className={`h-full transition-shadow duration-200 will-change-transform ${className}`}
+      className={`h-full transition-[box-shadow] duration-200 will-change-transform ${className}`}
     >
       {children}
     </div>
