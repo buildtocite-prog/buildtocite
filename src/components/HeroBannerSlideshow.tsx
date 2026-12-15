@@ -86,12 +86,13 @@ export function HeroBannerSlideshow() {
       {/* Clean Studio Gradient Scrim */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-10 bg-gradient-to-r from-[#08172E]/92 via-[#08172E]/74 to-[#08172E]/25"
+        className="absolute inset-0 z-10 bg-gradient-to-r from-[#08172E]/78 via-[#08172E]/42 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-10 bg-gradient-to-t from-[#08172E]/80 via-transparent to-[#08172E]/40"
+        className="absolute inset-0 z-10 bg-gradient-to-t from-[#08172E]/45 via-transparent to-transparent"
       />
     </div>
   );
 }
+
