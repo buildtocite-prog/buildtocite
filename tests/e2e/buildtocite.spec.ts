@@ -178,3 +178,53 @@ test.describe('3. Full-Site Functional Modules, Light/Dark World Toggle & Stabil
     }
   });
 });
+
+test.describe('4. Job Portal (/jobs) & Login College/Company Autocomplete + Others', () => {
+  test('Login Sign Up displays searchable University/Autonomous College & Company lists with Others option', async ({ browser }) => {
+    const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    const page = await context.newPage();
+    await page.context().clearCookies();
+    await page.goto('/login?mode=signup', { waitUntil: 'domcontentloaded' });
+
+    // Student track: search College / University / Autonomous list
+    const collegeInput = page.getByPlaceholder(/Search University \/ Autonomous College/i);
+    await expect(collegeInput).toBeVisible();
+    await collegeInput.fill('Kongu');
+    await expect(page.getByText(/Kongu Engineering College.*Autonomous/i)).toBeVisible();
+
+    // Select "Others" option and type custom institution
+    await page.getByText(/Others — Type custom University \/ Autonomous College name/i).click();
+    const customCollege = page.getByPlaceholder(/Type your College \/ University \/ Autonomous name/i);
+    await expect(customCollege).toBeVisible();
+    await customCollege.fill('Custom Autonomous Institute of Technology');
+
+    // Switch to Professional track: search Top MNC / Startup list
+    await page.getByRole('button', { name: /Professional/i }).first().click();
+    const companyInput = page.getByPlaceholder(/Search Top MNC \/ Startup/i);
+    await expect(companyInput).toBeVisible();
+    await companyInput.fill('Qualcomm');
+    await expect(page.getByText(/Qualcomm India/i)).toBeVisible();
+
+    // Select "Others" option for custom company
+    await page.getByText(/Others — Type custom Company \/ Organisation name/i).click();
+    const customCompany = page.getByPlaceholder(/Type your Company \/ Organisation name/i);
+    await expect(customCompany).toBeVisible();
+    await customCompany.fill('Custom Embedded R&D Labs');
+    await context.close();
+  });
+
+  test('Job Portal (/jobs) renders all 25 startup portals, Top MNC openings, search & filters cleanly', async ({ page }) => {
+    test.skip(!hasValidSession(STUDENT_AUTH_FILE) && !hasValidSession(STUDENT2_AUTH_FILE), 'No active session');
+    await page.goto('/jobs', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.getByRole('heading', { name: /Startup & Top MNC Engineering Job Portal/i })).toBeVisible();
+    await expect(page.getByText(/Wellfound/i).first()).toBeVisible();
+    await expect(page.getByText(/Remotive/i).first()).toBeVisible();
+    await expect(page.getByText(/Zoho Corporation/i).first()).toBeVisible();
+
+    // Test search filter
+    await page.getByPlaceholder(/Search role, skill/i).fill('Qualcomm');
+    await expect(page.getByText(/Qualcomm India/i).first()).toBeVisible();
+    await assertCleanPageHealth(page);
+  });
+});

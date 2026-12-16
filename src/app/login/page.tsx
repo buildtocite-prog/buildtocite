@@ -4,8 +4,11 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import LoginComet3D from '@/components/LoginComet3D';
 import { TiltCard3D } from '@/components/TiltCard3D';
+import {
+  INDIAN_COLLEGES_AND_UNIVERSITIES,
+  TOP_COMPANIES_AND_MNCS,
+} from '@/data/jobs';
 import {
   ArrowLeft,
   Mail,
@@ -25,6 +28,8 @@ import {
   Building2,
   FileUp,
   FileText,
+  ChevronDown,
+  PlusCircle,
 } from 'lucide-react';
 
 function createInitialsBadgeDataUrl(initials: string, isProfessional: boolean): string {
@@ -111,7 +116,7 @@ async function parseUploadedResumeFile(file: File): Promise<{
       .trim();
     textContent =
       cleaned.length > 80
-        ? cleaned.slice(0, 12000)
+        ? cleaned.slice(0, 8000)
         : `Uploaded Resume Document: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
   }
 
@@ -131,6 +136,8 @@ function AuthFormContent() {
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const resumeInputRef = useRef<HTMLInputElement | null>(null);
+  const customCollegeRef = useRef<HTMLInputElement | null>(null);
+  const customCompanyRef = useRef<HTMLInputElement | null>(null);
 
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
@@ -141,13 +148,17 @@ function AuthFormContent() {
   const [lastName, setLastName] = useState('');
   const [photoPreview, setPhotoPreview] = useState<string>('');
 
-  // Track & Role-Specific Fields
+  // Track & Role-Specific Fields (with Searchable Autocomplete + Others)
   const [persona, setPersona] = useState<'student' | 'professional'>('student');
   const [collegeName, setCollegeName] = useState('');
+  const [collegeDropdownOpen, setCollegeDropdownOpen] = useState(false);
+  const [collegeIsOther, setCollegeIsOther] = useState(false);
   const [degree, setDegree] = useState('B.E. / B.Tech');
   const [studyYear, setStudyYear] = useState('4th Year (Final Year)');
 
   const [organisationName, setOrganisationName] = useState('');
+  const [companyDropdownOpen, setCompanyDropdownOpen] = useState(false);
+  const [companyIsOther, setCompanyIsOther] = useState(false);
   const [profession, setProfession] = useState('');
   const [experienceYears, setExperienceYears] = useState('1–3 Years');
 
@@ -170,6 +181,18 @@ function AuthFormContent() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
+
+  const filteredColleges = useMemo(() => {
+    const q = collegeName.trim().toLowerCase();
+    if (!q) return INDIAN_COLLEGES_AND_UNIVERSITIES.slice(0, 12);
+    return INDIAN_COLLEGES_AND_UNIVERSITIES.filter((c) => c.toLowerCase().includes(q)).slice(0, 12);
+  }, [collegeName]);
+
+  const filteredCompanies = useMemo(() => {
+    const q = organisationName.trim().toLowerCase();
+    if (!q) return TOP_COMPANIES_AND_MNCS.slice(0, 12);
+    return TOP_COMPANIES_AND_MNCS.filter((c) => c.toLowerCase().includes(q)).slice(0, 12);
+  }, [organisationName]);
 
   useEffect(() => {
     const saved = localStorage.getItem('btc_theme');
@@ -252,11 +275,11 @@ function AuthFormContent() {
         return;
       }
       if (persona === 'student' && !collegeName.trim()) {
-        setErrorMsg('Please enter your College / University Name.');
+        setErrorMsg('Please select or enter your College / University / Autonomous Institution Name.');
         return;
       }
       if (persona === 'professional' && (!organisationName.trim() || !profession.trim())) {
-        setErrorMsg('Please enter both your Organisation Name and Profession / Job Title.');
+        setErrorMsg('Please select or enter your Organisation / Company Name and Profession.');
         return;
       }
     }
@@ -288,19 +311,17 @@ function AuthFormContent() {
             experience_years: experienceYears,
             designation: `${profession.trim()} at ${organisationName.trim()} (${experienceYears})`,
             existing_resume_name: parsedResume?.name || '',
-            existing_resume_text: parsedResume?.textContent?.slice(0, 6000) || '',
+            existing_resume_text: parsedResume?.textContent?.slice(0, 4000) || '',
           }),
     };
 
     if (parsedResume) {
       try {
-        localStorage.setItem('btc_existing_resume', JSON.stringify(parsedResume));
-      } catch {
         localStorage.setItem(
           'btc_existing_resume',
-          JSON.stringify({ ...parsedResume, dataUrl: '' })
+          JSON.stringify({ ...parsedResume, textContent: parsedResume.textContent.slice(0, 8000), dataUrl: '' })
         );
-      }
+      } catch {}
     }
 
     if (!supabase) {
@@ -351,31 +372,29 @@ function AuthFormContent() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#FAF8F5] dark:bg-[#070E1C] flex flex-col justify-center py-8 px-3.5 sm:px-6 transition-colors duration-300">
-      <LoginComet3D />
-
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-transparent flex items-start sm:items-center justify-center py-8 sm:py-12 px-3.5 sm:px-6 transition-colors duration-300">
       <div
-        className={`relative z-10 mx-auto w-full ${
+        className={`relative z-10 my-auto mx-auto w-full ${
           mode === 'signup' ? 'max-w-lg' : 'max-w-md'
         } space-y-4 transition-all duration-300`}
       >
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 px-3 py-1.5 text-xs font-bold text-stone-700 dark:text-slate-200 hover:border-[#0F294A] dark:hover:border-sky-400 backdrop-blur-xs transition"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200/95 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 hover:border-[#0F294A] dark:hover:border-sky-400 backdrop-blur-md transition shadow-xs"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to About
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-orange-50 dark:bg-orange-950/70 border border-orange-200 dark:border-orange-800/70 px-2.5 py-1 font-mono text-[11px] font-bold text-[#C2410C] dark:text-amber-300">
-              STEP 2 OF 3
+            <span className="rounded-lg bg-amber-100/95 dark:bg-amber-950/85 border border-amber-300 dark:border-amber-600/60 px-2.5 py-1 font-arcade text-[11px] font-bold text-[#B91C1C] dark:text-amber-300 shadow-xs">
+              PLAYER SELECT
             </span>
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle Light and Dark Mode"
-              className="inline-flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/90 p-2 text-stone-700 dark:text-amber-300 hover:border-sky-500 backdrop-blur-xs transition cursor-pointer"
+              className="inline-flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 p-2 text-slate-800 dark:text-amber-300 hover:border-sky-500 backdrop-blur-md transition cursor-pointer shadow-xs"
             >
               {theme === 'light' ? (
                 <Moon className="h-3.5 w-3.5 text-[#0F294A]" />
@@ -387,9 +406,9 @@ function AuthFormContent() {
         </div>
 
         <TiltCard3D
-          lightGlow="rgba(67, 56, 202, 0.16)"
-          darkGlow="rgba(56, 189, 248, 0.22)"
-          className="rounded-3xl border border-stone-200/95 dark:border-slate-800 bg-white/95 dark:bg-[#0F172A]/95 p-5 sm:p-7 shadow-xl backdrop-blur-md"
+          lightGlow="rgba(67, 56, 202, 0.14)"
+          darkGlow="rgba(56, 189, 248, 0.20)"
+          className="rounded-3xl border-2 border-slate-200/95 dark:border-slate-700/90 bg-white/95 dark:bg-[#0B1426]/95 p-5 sm:p-7 shadow-xl backdrop-blur-md"
         >
           <div className="space-y-4">
             <div className="flex items-center gap-3">
@@ -399,10 +418,10 @@ function AuthFormContent() {
                 className="h-11 w-11 rounded-xl object-contain shrink-0"
               />
               <div>
-                <h1 className="text-lg sm:text-xl font-extrabold text-stone-950 dark:text-white">
+                <h1 className="text-lg sm:text-xl font-extrabold text-slate-950 dark:text-white">
                   {mode === 'signup' ? 'Create Your Engineering Profile' : 'Welcome Back to BuildToCite'}
                 </h1>
-                <p className="text-xs text-stone-600 dark:text-slate-300">
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   {mode === 'signup'
                     ? 'Complete your student or professional profile to enter the studio'
                     : 'Existing user login to continue your projects & assessments'}
@@ -410,7 +429,7 @@ function AuthFormContent() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 rounded-xl bg-stone-100 dark:bg-slate-900 p-1 border border-stone-200/70 dark:border-slate-800">
+            <div className="grid grid-cols-2 rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200/80 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => {
@@ -421,7 +440,7 @@ function AuthFormContent() {
                 className={`rounded-lg py-2 text-xs font-bold transition cursor-pointer ${
                   mode === 'login'
                     ? 'bg-white dark:bg-sky-600 text-[#0F294A] dark:text-white shadow-xs'
-                    : 'text-stone-600 dark:text-slate-300 hover:text-stone-950 dark:hover:text-white'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
                 Existing User · Login
@@ -436,7 +455,7 @@ function AuthFormContent() {
                 className={`rounded-lg py-2 text-xs font-bold transition cursor-pointer ${
                   mode === 'signup'
                     ? 'bg-gradient-to-r from-[#EA580C] to-[#FF6B4A] text-white shadow-xs'
-                    : 'text-stone-600 dark:text-slate-300 hover:text-stone-950 dark:hover:text-white'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
                 New User · Sign Up
@@ -462,7 +481,7 @@ function AuthFormContent() {
                 <>
                   {/* Role Track Toggle: Student vs Professional */}
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-stone-700 dark:text-slate-200">
+                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                       Select Your Primary Track
                     </label>
                     <div className="grid grid-cols-2 gap-2.5">
@@ -472,7 +491,7 @@ function AuthFormContent() {
                         className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition cursor-pointer ${
                           persona === 'student'
                             ? 'border-[#0F294A] dark:border-sky-500 bg-[#0F294A] dark:bg-sky-600 text-white shadow-xs'
-                            : 'border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 text-stone-700 dark:text-slate-200'
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         <GraduationCap className="h-4 w-4" /> Student
@@ -483,7 +502,7 @@ function AuthFormContent() {
                         className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition cursor-pointer ${
                           persona === 'professional'
                             ? 'border-[#C2410C] bg-[#C2410C] text-white shadow-xs'
-                            : 'border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 text-stone-700 dark:text-slate-200'
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         <Briefcase className="h-4 w-4" /> Professional
@@ -492,7 +511,7 @@ function AuthFormContent() {
                   </div>
 
                   {/* Profile Photo Upload OR Auto-Generated First+Last Initials Badge */}
-                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-stone-50/80 dark:bg-slate-900/75 p-3">
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/85 p-3">
                     <div className="flex items-center gap-3 min-w-0">
                       {photoPreview ? (
                         <img
@@ -512,10 +531,10 @@ function AuthFormContent() {
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="text-xs font-extrabold text-stone-900 dark:text-white truncate">
+                        <p className="text-xs font-extrabold text-slate-950 dark:text-white truncate">
                           {fullName || 'Your Profile Badge'}
                         </p>
-                        <p className="text-[11px] text-stone-500 dark:text-slate-400 leading-tight mt-0.5">
+                        <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-tight mt-0.5">
                           {photoPreview
                             ? 'Custom profile photo attached'
                             : `Auto badge "${initials}" from First & Last name`}
@@ -534,7 +553,7 @@ function AuthFormContent() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-stone-800 dark:text-slate-100 hover:border-[#0F294A] dark:hover:border-sky-400 transition cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-100 hover:border-[#0F294A] dark:hover:border-sky-400 transition cursor-pointer"
                       >
                         <Camera className="h-3.5 w-3.5 text-[#C2410C] dark:text-amber-400" />
                         <span>{photoPreview ? 'Change' : 'Add Photo'}</span>
@@ -547,7 +566,7 @@ function AuthFormContent() {
                             if (fileInputRef.current) fileInputRef.current.value = '';
                           }}
                           title="Use initials badge instead"
-                          className="rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1.5 text-stone-500 hover:text-rose-600 transition cursor-pointer"
+                          className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1.5 text-slate-600 hover:text-rose-600 transition cursor-pointer"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -558,24 +577,24 @@ function AuthFormContent() {
                   {/* First Name, Middle Name, Last Name */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div className="space-y-1">
-                      <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                      <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                         First Name <span className="text-rose-500">*</span>
                       </label>
                       <div className="relative">
-                        <User className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                        <User className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-3" />
                         <input
                           type="text"
                           required
                           value={firstName}
                           onChange={(e) => setFirstName(e.target.value)}
                           placeholder="First"
-                          className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-2.5 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-2.5 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                      <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                         Middle Name
                       </label>
                       <input
@@ -583,12 +602,12 @@ function AuthFormContent() {
                         value={middleName}
                         onChange={(e) => setMiddleName(e.target.value)}
                         placeholder="Optional"
-                        className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                      <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                         Last Name <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -597,59 +616,133 @@ function AuthFormContent() {
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
                         placeholder="Last"
-                        className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                       />
                     </div>
                   </div>
 
-                  {/* Role-Specific Fields */}
+                  {/* Role-Specific Fields with Searchable University/Autonomous College & Company Autocomplete + "Others" */}
                   {persona === 'student' ? (
                     <div className="space-y-2.5">
-                      <div className="space-y-1">
-                        <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
-                          College / University Name <span className="text-rose-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <Building2 className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
-                          <input
-                            type="text"
-                            required
-                            value={collegeName}
-                            onChange={(e) => setCollegeName(e.target.value)}
-                            placeholder="e.g. Anna University / NIT Trichy / Kongu Engineering College"
-                            className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
-                          />
+                      <div className="space-y-1 relative">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
+                            College / University / Autonomous Institution <span className="text-rose-500">*</span>
+                          </label>
+                          {collegeIsOther && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCollegeIsOther(false);
+                                setCollegeName('');
+                                setCollegeDropdownOpen(true);
+                              }}
+                              className="text-[10px] font-bold text-[#0F294A] dark:text-sky-300 underline cursor-pointer"
+                            >
+                              Back to Institution List
+                            </button>
+                          )}
                         </div>
+
+                        {collegeIsOther ? (
+                          <div className="relative">
+                            <Building2 className="h-3.5 w-3.5 text-[#C2410C] absolute left-3 top-3" />
+                            <input
+                              ref={customCollegeRef}
+                              type="text"
+                              required
+                              value={collegeName}
+                              onChange={(e) => setCollegeName(e.target.value)}
+                              placeholder="Type your College / University / Autonomous name..."
+                              className="w-full rounded-xl border-2 border-amber-400 dark:border-amber-500 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:outline-hidden"
+                            />
+                          </div>
+                        ) : (
+                          <div className="relative">
+                            <Building2 className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-3" />
+                            <input
+                              type="text"
+                              required
+                              value={collegeName}
+                              onFocus={() => setCollegeDropdownOpen(true)}
+                              onBlur={() => setTimeout(() => setCollegeDropdownOpen(false), 180)}
+                              onChange={(e) => {
+                                setCollegeName(e.target.value);
+                                setCollegeDropdownOpen(true);
+                              }}
+                              placeholder="Search University / Autonomous College (e.g. Anna University, Kongu, PSG)..."
+                              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-8 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                            />
+                            <ChevronDown className="h-3.5 w-3.5 text-slate-500 absolute right-3 top-3 pointer-events-none" />
+
+                            {collegeDropdownOpen && (
+                              <div
+                                role="listbox"
+                                aria-label="University and Autonomous College suggestions"
+                                className="absolute z-30 mt-1 w-full max-h-52 overflow-y-auto rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl divide-y divide-slate-100 dark:divide-slate-800"
+                              >
+                                {filteredColleges.map((item) => (
+                                  <button
+                                    key={item}
+                                    type="button"
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      setCollegeName(item);
+                                      setCollegeDropdownOpen(false);
+                                    }}
+                                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 hover:bg-sky-50 dark:hover:bg-sky-950/70 transition cursor-pointer"
+                                  >
+                                    {item}
+                                  </button>
+                                ))}
+                                <button
+                                  type="button"
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    setCollegeIsOther(true);
+                                    setCollegeName('');
+                                    setCollegeDropdownOpen(false);
+                                    setTimeout(() => customCollegeRef.current?.focus(), 30);
+                                  }}
+                                  className="w-full text-left px-3.5 py-2.5 text-xs font-extrabold text-[#C2410C] dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-950/80 flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  <PlusCircle className="h-3.5 w-3.5 shrink-0" />
+                                  <span>Others — Type custom University / Autonomous College name</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div className="space-y-1">
-                          <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                          <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                             Degree &amp; Branch <span className="text-rose-500">*</span>
                           </label>
                           <div className="relative">
-                            <Award className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                            <Award className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-3" />
                             <input
                               type="text"
                               required
                               value={degree}
                               onChange={(e) => setDegree(e.target.value)}
                               placeholder="e.g. B.E. ECE / B.Tech CSE"
-                              className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                             />
                           </div>
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                          <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                             Year of Study <span className="text-rose-500">*</span>
                           </label>
                           <div className="relative">
-                            <Calendar className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3 pointer-events-none" />
+                            <Calendar className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-3 pointer-events-none" />
                             <select
                               value={studyYear}
                               onChange={(e) => setStudyYear(e.target.value)}
-                              className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-slate-950 dark:text-white focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                             >
                               <option>1st Year</option>
                               <option>2nd Year</option>
@@ -664,51 +757,125 @@ function AuthFormContent() {
                     </div>
                   ) : (
                     <div className="space-y-2.5">
-                      <div className="space-y-1">
-                        <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
-                          Organisation / Company Name <span className="text-rose-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <Building2 className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
-                          <input
-                            type="text"
-                            required
-                            value={organisationName}
-                            onChange={(e) => setOrganisationName(e.target.value)}
-                            placeholder="e.g. TCS / Qualcomm / Bosch / Independent Consultant"
-                            className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
-                          />
+                      <div className="space-y-1 relative">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
+                            Organisation / Company Name <span className="text-rose-500">*</span>
+                          </label>
+                          {companyIsOther && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCompanyIsOther(false);
+                                setOrganisationName('');
+                                setCompanyDropdownOpen(true);
+                              }}
+                              className="text-[10px] font-bold text-[#0F294A] dark:text-sky-300 underline cursor-pointer"
+                            >
+                              Back to Company List
+                            </button>
+                          )}
                         </div>
+
+                        {companyIsOther ? (
+                          <div className="relative">
+                            <Building2 className="h-3.5 w-3.5 text-[#C2410C] absolute left-3 top-3" />
+                            <input
+                              ref={customCompanyRef}
+                              type="text"
+                              required
+                              value={organisationName}
+                              onChange={(e) => setOrganisationName(e.target.value)}
+                              placeholder="Type your Company / Organisation name..."
+                              className="w-full rounded-xl border-2 border-amber-400 dark:border-amber-500 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:outline-hidden"
+                            />
+                          </div>
+                        ) : (
+                          <div className="relative">
+                            <Building2 className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-3" />
+                            <input
+                              type="text"
+                              required
+                              value={organisationName}
+                              onFocus={() => setCompanyDropdownOpen(true)}
+                              onBlur={() => setTimeout(() => setCompanyDropdownOpen(false), 180)}
+                              onChange={(e) => {
+                                setOrganisationName(e.target.value);
+                                setCompanyDropdownOpen(true);
+                              }}
+                              placeholder="Search Top MNC / Startup (e.g. TCS, Zoho, Qualcomm, Bosch)..."
+                              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-8 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                            />
+                            <ChevronDown className="h-3.5 w-3.5 text-slate-500 absolute right-3 top-3 pointer-events-none" />
+
+                            {companyDropdownOpen && (
+                              <div
+                                role="listbox"
+                                aria-label="Company and Organisation suggestions"
+                                className="absolute z-30 mt-1 w-full max-h-52 overflow-y-auto rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl divide-y divide-slate-100 dark:divide-slate-800"
+                              >
+                                {filteredCompanies.map((item) => (
+                                  <button
+                                    key={item}
+                                    type="button"
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      setOrganisationName(item);
+                                      setCompanyDropdownOpen(false);
+                                    }}
+                                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 hover:bg-sky-50 dark:hover:bg-sky-950/70 transition cursor-pointer"
+                                  >
+                                    {item}
+                                  </button>
+                                ))}
+                                <button
+                                  type="button"
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    setCompanyIsOther(true);
+                                    setOrganisationName('');
+                                    setCompanyDropdownOpen(false);
+                                    setTimeout(() => customCompanyRef.current?.focus(), 30);
+                                  }}
+                                  className="w-full text-left px-3.5 py-2.5 text-xs font-extrabold text-[#C2410C] dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-950/80 flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  <PlusCircle className="h-3.5 w-3.5 shrink-0" />
+                                  <span>Others — Type custom Company / Organisation name</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div className="space-y-1">
-                          <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                          <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                             Profession / Job Title <span className="text-rose-500">*</span>
                           </label>
                           <div className="relative">
-                            <Briefcase className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                            <Briefcase className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-3" />
                             <input
                               type="text"
                               required
                               value={profession}
                               onChange={(e) => setProfession(e.target.value)}
                               placeholder="e.g. Embedded Systems Engineer"
-                              className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                             />
                           </div>
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                          <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                             Years of Experience <span className="text-rose-500">*</span>
                           </label>
                           <div className="relative">
-                            <Calendar className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3 pointer-events-none" />
+                            <Calendar className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-3 pointer-events-none" />
                             <select
                               value={experienceYears}
                               onChange={(e) => setExperienceYears(e.target.value)}
-                              className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-slate-950 dark:text-white focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                             >
                               <option>0–1 Years (Fresher / Intern)</option>
                               <option>1–3 Years</option>
@@ -723,7 +890,7 @@ function AuthFormContent() {
 
                       {/* Upload Existing Resume Option for Professionals */}
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                        <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                           Upload Existing Resume (Optional · PDF, DOCX, TEX, TXT)
                         </label>
                         <input
@@ -734,14 +901,14 @@ function AuthFormContent() {
                           className="hidden"
                         />
                         {parsedResume ? (
-                          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/50 px-3 py-2">
+                          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/60 px-3 py-2">
                             <div className="flex items-center gap-2 min-w-0">
                               <FileText className="h-4 w-4 text-emerald-700 dark:text-teal-300 shrink-0" />
                               <div className="min-w-0">
-                                <p className="text-xs font-bold text-stone-900 dark:text-white truncate">
+                                <p className="text-xs font-bold text-slate-950 dark:text-white truncate">
                                   {parsedResume.name}
                                 </p>
-                                <p className="text-[10px] text-stone-600 dark:text-slate-300">
+                                <p className="text-[10px] text-slate-600 dark:text-slate-300">
                                   {parsedResume.sizeKb} KB · Ready to view &amp; upgrade in AI Resume Studio
                                 </p>
                               </div>
@@ -750,7 +917,7 @@ function AuthFormContent() {
                               <button
                                 type="button"
                                 onClick={() => resumeInputRef.current?.click()}
-                                className="rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[10px] font-bold text-stone-700 dark:text-slate-200 cursor-pointer"
+                                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[10px] font-bold text-slate-800 dark:text-slate-200 cursor-pointer"
                               >
                                 Replace
                               </button>
@@ -761,7 +928,7 @@ function AuthFormContent() {
                                   setParsedResume(null);
                                   if (resumeInputRef.current) resumeInputRef.current.value = '';
                                 }}
-                                className="rounded-lg p-1 text-stone-500 hover:text-rose-600 cursor-pointer"
+                                className="rounded-lg p-1 text-slate-500 hover:text-rose-600 cursor-pointer"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -771,7 +938,7 @@ function AuthFormContent() {
                           <button
                             type="button"
                             onClick={() => resumeInputRef.current?.click()}
-                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-orange-300 dark:border-orange-700/80 bg-orange-50/40 dark:bg-orange-950/25 py-2.5 px-3 text-xs font-bold text-[#C2410C] dark:text-amber-300 hover:bg-orange-50 dark:hover:bg-orange-950/45 transition cursor-pointer"
+                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-orange-300 dark:border-orange-700/80 bg-orange-50/60 dark:bg-orange-950/35 py-2.5 px-3 text-xs font-bold text-[#C2410C] dark:text-amber-300 hover:bg-orange-50 dark:hover:bg-orange-950/55 transition cursor-pointer"
                           >
                             <FileUp className="h-4 w-4" />
                             <span>Attach Existing Resume to Display &amp; Upgrade Later</span>
@@ -785,18 +952,18 @@ function AuthFormContent() {
 
               {/* Email Address */}
               <div className="space-y-1">
-                <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                   Email Address <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
-                  <Mail className="h-4 w-4 text-stone-400 absolute left-3.5 top-2.5" />
+                  <Mail className="h-4 w-4 text-slate-500 absolute left-3.5 top-2.5" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="engineer@example.com"
-                    className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-3.5 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-3.5 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                   />
                 </div>
               </div>
@@ -805,11 +972,11 @@ function AuthFormContent() {
               {mode === 'signup' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                    <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                       Set Password <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative">
-                      <Lock className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                      <Lock className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-3" />
                       <input
                         type="password"
                         required
@@ -817,17 +984,17 @@ function AuthFormContent() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Min 6 chars"
-                        className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                    <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                       Confirm Password <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative">
-                      <Lock className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-3" />
+                      <Lock className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-3" />
                       <input
                         type="password"
                         required
@@ -835,10 +1002,10 @@ function AuthFormContent() {
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-enter password"
-                        className={`w-full rounded-xl border bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:outline-hidden ${
+                        className={`w-full rounded-xl border bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:outline-hidden ${
                           confirmPassword && confirmPassword !== password
                             ? 'border-rose-400 focus:border-rose-500'
-                            : 'border-stone-300 dark:border-slate-700 focus:border-[#0F294A] dark:focus:border-sky-400'
+                            : 'border-slate-300 dark:border-slate-700 focus:border-[#0F294A] dark:focus:border-sky-400'
                         }`}
                       />
                     </div>
@@ -846,11 +1013,11 @@ function AuthFormContent() {
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold text-stone-700 dark:text-slate-200">
+                  <label className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">
                     Password
                   </label>
                   <div className="relative">
-                    <Lock className="h-4 w-4 text-stone-400 absolute left-3.5 top-2.5" />
+                    <Lock className="h-4 w-4 text-slate-500 absolute left-3.5 top-2.5" />
                     <input
                       type="password"
                       required
@@ -858,7 +1025,7 @@ function AuthFormContent() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
-                      className="w-full rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-3.5 py-2 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-3.5 py-2 text-xs sm:text-sm text-slate-950 dark:text-white placeholder-slate-400 focus:border-[#0F294A] dark:focus:border-sky-400 focus:outline-hidden"
                     />
                   </div>
                 </div>
@@ -867,7 +1034,7 @@ function AuthFormContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-gradient-to-r from-[#0F294A] to-[#1E3A8A] dark:from-sky-500 dark:to-indigo-600 py-3 text-sm font-bold text-white hover:opacity-95 disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                className="retro-stage-btn w-full rounded-xl bg-gradient-to-r from-[#0F294A] to-[#1E3A8A] dark:from-sky-500 dark:to-indigo-600 py-3 text-sm font-bold text-white hover:opacity-95 disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>
@@ -886,7 +1053,7 @@ function AuthFormContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF8F5] dark:bg-[#070E1C]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-transparent" />}>
       <AuthFormContent />
     </Suspense>
   );

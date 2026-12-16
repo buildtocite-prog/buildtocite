@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -98,6 +98,12 @@ export default function Navbar() {
               className="rounded-xl px-2.5 py-2 text-[#0F294A] dark:text-sky-300 bg-blue-500/10 dark:bg-sky-500/15 hover:bg-blue-500/15 dark:hover:bg-sky-500/25 transition"
             >
               Careers
+            </Link>
+            <Link
+              href="/jobs"
+              className="rounded-xl px-2.5 py-2 text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 dark:bg-emerald-500/15 hover:bg-emerald-500/20 transition"
+            >
+              Jobs (25+)
             </Link>
             <Link
               href="/resume"
@@ -227,6 +233,13 @@ export default function Navbar() {
               className="rounded-xl border border-orange-200 dark:border-orange-800 bg-orange-50/80 dark:bg-orange-950/60 px-3 py-2.5 text-[#C2410C] dark:text-orange-300"
             >
               AI ATS Resume
+            </Link>
+            <Link
+              href="/jobs"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/60 px-3 py-2.5 text-emerald-800 dark:text-emerald-300"
+            >
+              Startup &amp; MNC Jobs
             </Link>
             <Link
               href="/saved"
