@@ -26,11 +26,11 @@ import {
 } from 'lucide-react';
 
 const CARD_PALETTE_WASHES = [
-  'border-[#0F294A]/20 bg-gradient-to-br from-[#0F294A]/[0.045] via-white to-[#0F294A]/[0.015] hover:border-[#0F294A]/50',
-  'border-[#006272]/20 bg-gradient-to-br from-[#006272]/[0.045] via-white to-[#006272]/[0.015] hover:border-[#006272]/50',
-  'border-[#C2410C]/20 bg-gradient-to-br from-[#C2410C]/[0.045] via-white to-[#C2410C]/[0.015] hover:border-[#C2410C]/50',
-  'border-amber-600/20 bg-gradient-to-br from-amber-500/[0.045] via-white to-amber-500/[0.015] hover:border-amber-600/50',
-  'border-emerald-700/20 bg-gradient-to-br from-emerald-600/[0.045] via-white to-emerald-600/[0.015] hover:border-emerald-700/50',
+  'border-[#0F294A]/20 bg-gradient-to-br from-[#0F294A]/[0.045] via-white/95 dark:via-[#0F172A]/95 to-[#0F294A]/[0.015] hover:border-[#0F294A]/50',
+  'border-[#006272]/20 bg-gradient-to-br from-[#006272]/[0.045] via-white/95 dark:via-[#0F172A]/95 to-[#006272]/[0.015] hover:border-[#006272]/50',
+  'border-[#C2410C]/20 bg-gradient-to-br from-[#C2410C]/[0.045] via-white/95 dark:via-[#0F172A]/95 to-[#C2410C]/[0.015] hover:border-[#C2410C]/50',
+  'border-amber-600/20 bg-gradient-to-br from-amber-500/[0.045] via-white/95 dark:via-[#0F172A]/95 to-amber-500/[0.015] hover:border-amber-600/50',
+  'border-emerald-700/20 bg-gradient-to-br from-emerald-600/[0.045] via-white/95 dark:via-[#0F172A]/95 to-emerald-600/[0.015] hover:border-emerald-700/50',
 ];
 
 const CARD_3D_ICONS: Icon3DType[] = ['neural-core', 'blueprint-cube', 'rocket-stage', 'spark-ai', 'shield-verify', 'trophy-badge'];

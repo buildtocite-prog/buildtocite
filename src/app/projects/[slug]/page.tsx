@@ -44,10 +44,10 @@ const PHASE_3D_ICONS: Record<number, Icon3DType> = {
 };
 
 const PHASE_SURFACE_STYLES: Record<number, string> = {
-  1: 'border-sky-200/85 bg-gradient-to-br from-sky-500/[0.045] via-white to-blue-500/[0.025]',
-  2: 'border-indigo-200/85 bg-gradient-to-br from-indigo-500/[0.045] via-white to-cyan-500/[0.025]',
-  3: 'border-amber-200/85 bg-gradient-to-br from-amber-500/[0.05] via-white to-orange-500/[0.025]',
-  4: 'border-purple-200/85 bg-gradient-to-br from-purple-500/[0.045] via-white to-pink-500/[0.025]',
+  1: 'border-sky-200/85 bg-gradient-to-br from-sky-500/[0.045] via-white/95 dark:via-[#0F172A]/95 to-blue-500/[0.025]',
+  2: 'border-indigo-200/85 bg-gradient-to-br from-indigo-500/[0.045] via-white/95 dark:via-[#0F172A]/95 to-cyan-500/[0.025]',
+  3: 'border-amber-200/85 bg-gradient-to-br from-amber-500/[0.05] via-white/95 dark:via-[#0F172A]/95 to-orange-500/[0.025]',
+  4: 'border-purple-200/85 bg-gradient-to-br from-purple-500/[0.045] via-white/95 dark:via-[#0F172A]/95 to-pink-500/[0.025]',
 };
 
 const PHASE_VERIFICATION_RULES: Record<
@@ -750,7 +750,7 @@ export default function ProjectBlueprintPage() {
 
       {tab === 'overview' && (
         <div className="space-y-6 animate-enter">
-          <section className="rounded-2xl border border-cyan-200/85 bg-gradient-to-br from-cyan-500/[0.04] via-white to-sky-500/[0.02] p-6 shadow-xs">
+          <section className="rounded-2xl border border-cyan-200/85 bg-gradient-to-br from-cyan-500/[0.04] via-white/95 dark:via-[#0F172A]/95 to-sky-500/[0.02] p-6 shadow-xs">
             <div className="flex items-center gap-2.5 mb-2">
               <Icon3D type="neural-core" size={30} />
               <h2 className="text-base font-bold text-stone-900">Engineering Problem Statement</h2>
