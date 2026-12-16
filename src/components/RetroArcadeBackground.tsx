@@ -206,7 +206,7 @@ export function RetroArcadeBackground() {
       {/* Full-Viewport Retro Game World Scenery Wallpaper (Light World & Dark World) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat opacity-35 dark:opacity-45 transition-opacity duration-500 bg-[url('/images/retro-world-light.svg')] dark:bg-[url('/images/retro-world-dark.svg')]"
+        className="pointer-events-none fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat opacity-70 dark:opacity-75 transition-opacity duration-500 bg-[url('/images/retro-world-light.svg')] dark:bg-[url('/images/retro-world-dark.svg')]"
       />
       {/* Animated Floating Retro Game Sprites Layer */}
       <canvas

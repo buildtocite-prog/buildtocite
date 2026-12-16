@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body className="min-h-screen flex flex-col font-sans text-stone-900 bg-[#FAF8F5]/75 antialiased selection:bg-[#0F294A] selection:text-white">
+      <body className="min-h-screen flex flex-col font-sans text-stone-900 bg-transparent antialiased selection:bg-[#0F294A] selection:text-white">
         <RetroArcadeBackground />
         <Navbar />
         <main className="flex-1">
