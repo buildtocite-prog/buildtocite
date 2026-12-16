@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="skyLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0267C1"/>
+      <stop offset="55%" stop-color="#1E88E5"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <linearGradient id="pipeGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4ADE80"/>
+      <stop offset="45%" stop-color="#16A34A"/>
+      <stop offset="100%" stop-color="#14532D"/>
+    </linearGradient>
+    <linearGradient id="hillGreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </linearGradient>
+    <pattern id="checkerBar" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#FFFFFF"/>
+      <rect x="12" width="12" height="12" fill="#334155"/>
+      <rect y="12" width="12" height="12" fill="#334155"/>
+      <rect x="12" y="12" width="12" height="12" fill="#FFFFFF"/>
+    </pattern>
+  </defs>
+
+  <!-- Super Mario World Cobalt Sky -->
+  <rect width="1600" height="900" fill="url(#skyLight)"/>
+
+  <!-- Distant Beveled Mountain Peaks (Super Mario World Style) -->
+  <polygon points="120,760 310,480 500,760" fill="#F5F5DC" stroke="#CBD5E1" stroke-width="4"/>
+  <polygon points="310,480 500,760 370,760" fill="#E2E8F0"/>
+  <polygon points="410,760 610,530 810,760" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="4"/>
+  <polygon points="1020,760 1240,460 1460,760" fill="#F5F5DC" stroke="#CBD5E1" stroke-width="4"/>
+  <polygon points="1240,460 1460,760 1310,760" fill="#E2E8F0"/>
+
+  <!-- Happy Mario World Clouds -->
+  <g transform="translate(220,160)">
+    <ellipse cx="70" cy="42" rx="68" ry="34" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+    <ellipse cx="35" cy="48" rx="34" ry="22" fill="#FFFFFF"/>
+    <ellipse cx="105" cy="48" rx="34" ry="22" fill="#FFFFFF"/>
+    <rect x="58" y="32" width="5" height="14" rx="2.5" fill="#0F172A"/>
+    <rect x="76" y="32" width="5" height="14" rx="2.5" fill="#0F172A"/>
+  </g>
+  <g transform="translate(1150,130)">
+    <ellipse cx="80" cy="45" rx="76" ry="36" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+    <rect x="66" y="34" width="5" height="15" rx="2.5" fill="#0F172A"/>
+    <rect x="86" y="34" width="5" height="15" rx="2.5" fill="#0F172A"/>
+  </g>
+
+  <!-- Fluffy Foreground Cloud Bank (Right) -->
+  <g fill="#E0F2FE" stroke="#BAE6FD" stroke-width="4">
+    <circle cx="1180" cy="730" r="95"/>
+    <circle cx="1310" cy="690" r="115"/>
+    <circle cx="1450" cy="720" r="105"/>
+    <circle cx="1560" cy="740" r="90"/>
+  </g>
+
+  <!-- Rounded Mario Overworld Hills -->
+  <path d="M40,770 C40,560 220,560 220,770 Z" fill="url(#hillGreen)" stroke="#052E16" stroke-width="4"/>
+  <path d="M840,770 C840,610 1000,610 1000,770 Z" fill="url(#hillGreen)" stroke="#052E16" stroke-width="4"/>
+
+  <!-- Adventure Island Retro Palm Tree (Left-Center) -->
+  <g transform="translate(740,530)">
+    <rect x="26" y="75" width="16" height="165" rx="4" fill="#92400E" stroke="#451A03" stroke-width="3"/>
+    <path d="M34,80 C-10,55 -35,85 -45,105 C-15,95 10,90 34,85 Z" fill="#16A34A" stroke="#052E16" stroke-width="3"/>
+    <path d="M34,80 C78,55 105,85 115,105 C85,95 60,90 34,85 Z" fill="#16A34A" stroke="#052E16" stroke-width="3"/>
+    <path d="M34,76 C5,35 -25,45 -35,62 C-10,60 12,68 34,78 Z" fill="#22C55E" stroke="#052E16" stroke-width="3"/>
+    <path d="M34,76 C63,35 93,45 103,62 C78,60 56,68 34,78 Z" fill="#22C55E" stroke="#052E16" stroke-width="3"/>
+  </g>
+
+  <!-- Classic Green Warp Pipes (Left & Right) -->
+  <g transform="translate(95,620)">
+    <rect x="10" y="34" width="68" height="116" fill="url(#pipeGreen)" stroke="#052E16" stroke-width="4"/>
+    <rect x="0" y="0" width="88" height="36" rx="6" fill="url(#pipeGreen)" stroke="#052E16" stroke-width="4"/>
+  </g>
+  <g transform="translate(1390,590)">
+    <rect x="10" y="34" width="76" height="146" fill="url(#pipeGreen)" stroke="#052E16" stroke-width="4"/>
+    <rect x="0" y="0" width="96" height="38" rx="6" fill="url(#pipeGreen)" stroke="#052E16" stroke-width="4"/>
+  </g>
+
+  <!-- Floating ? Mystery Blocks, Brick Blocks & Spinning Gold Coins -->
+  <g transform="translate(490,340)">
+    <rect x="0" y="0" width="46" height="46" rx="6" fill="#C2410C" stroke="#0F172A" stroke-width="3.5"/>
+    <rect x="46" y="0" width="46" height="46" rx="6" fill="#FACC15" stroke="#0F172A" stroke-width="3.5"/>
+    <text x="69" y="33" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" fill="#78350F">?</text>
+    <rect x="92" y="0" width="46" height="46" rx="6" fill="#C2410C" stroke="#0F172A" stroke-width="3.5"/>
+  </g>
+
+  <!-- Gold Coins Row -->
+  <g fill="#FDE047" stroke="#854D0E" stroke-width="3">
+    <ellipse cx="515" cy="285" rx="11" ry="16"/>
+    <ellipse cx="555" cy="285" rx="11" ry="16"/>
+    <ellipse cx="595" cy="285" rx="11" ry="16"/>
+    <ellipse cx="1015" cy="390" rx="11" ry="16"/>
+    <ellipse cx="1055" cy="390" rx="11" ry="16"/>
+  </g>
+
+  <!-- Super Mario World Checkered Platform (Right Midground) -->
+  <rect x="1080" y="540" width="230" height="26" rx="13" fill="url(#checkerBar)" stroke="#0F172A" stroke-width="3.5"/>
+
+  <!-- Overworld Grass & Terracotta Brick Ground -->
+  <rect x="0" y="766" width="1600" height="26" fill="#22C55E" stroke="#052E16" stroke-width="3.5"/>
+  <rect x="0" y="792" width="1600" height="108" fill="#B45309" stroke="#451A03" stroke-width="3.5"/>
+</svg>

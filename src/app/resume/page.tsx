@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { CAREER_ROADMAPS } from '@/data/careers';
-import { Icon3D } from '@/components/ThreeDUIComponents';
+import { Icon3D, Ambient3DOrbitalCanvas } from '@/components/ThreeDUIComponents';
 import {
   FileText,
   Sparkles,
@@ -340,34 +340,38 @@ ${coursesLatex}
   return (
     <div className="mx-auto w-full max-w-6xl overflow-x-hidden px-3.5 sm:px-6 py-6 sm:py-10 space-y-6 animate-enter">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <Link
-            href="/workspace"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 hover:text-[#0F294A] mb-2"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Homepage
-          </Link>
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-            AI ATS Resume &amp; Course Upgrade Studio
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-950 dark:text-white mt-0.5 flex items-center gap-2.5"><Icon3D type="spark-ai" size={34} bob />
-            Existing Resume Viewer &amp; Skill Upgrade Generator
-          </h1>
-        </div>
+      <div className="relative overflow-hidden rounded-3xl border-2 border-sky-300/85 dark:border-sky-500/40 bg-gradient-to-r from-sky-100/90 via-white/95 to-amber-100/85 dark:from-[#0B192C] dark:via-[#112240] dark:to-[#1E1B4B] p-5 sm:p-6 shadow-xs">
+        <Ambient3DOrbitalCanvas variant="career" className="absolute right-2 top-1/2 -translate-y-1/2 h-36 w-36 opacity-80" />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <Link
+              href="/workspace"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 dark:text-slate-300 hover:text-[#0F294A] dark:hover:text-white mb-2"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Homepage
+            </Link>
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C] dark:text-amber-300">
+              AI ATS Resume &amp; Course Upgrade Studio
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-950 dark:text-white mt-0.5 flex items-center gap-2.5">
+              <Icon3D type="spark-ai" size={34} bob />
+              <span>Existing Resume Viewer &amp; Skill Upgrade Generator</span>
+            </h1>
+          </div>
 
-        <div className="flex items-center gap-2">
-          <select
-            value={selectedTrackId}
-            onChange={(e) => setSelectedTrackId(e.target.value)}
-            className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-900 focus:border-[#0F294A] focus:outline-hidden"
-          >
-            {CAREER_ROADMAPS.map((t) => (
-              <option key={t.id} value={t.id}>
-                Target Role: {t.title}
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2">
+            <select
+              value={selectedTrackId}
+              onChange={(e) => setSelectedTrackId(e.target.value)}
+              className="rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-stone-900 dark:text-slate-100 focus:border-[#0F294A] focus:outline-hidden"
+            >
+              {CAREER_ROADMAPS.map((t) => (
+                <option key={t.id} value={t.id}>
+                  Target Role: {t.title}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 

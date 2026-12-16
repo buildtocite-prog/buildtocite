@@ -12,7 +12,7 @@ interface Tilt3DCardProps {
 export function Tilt3DCard({
   children,
   className = '',
-  maxTilt = 2.0,
+  maxTilt = 3.2,
   glowColor = 'rgba(234, 179, 8, 0.16)',
 }: Tilt3DCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -206,7 +206,7 @@ export function Icon3D({
   type,
   size = 38,
   className = '',
-  bob = false,
+  bob = true,
 }: {
   type: Icon3DType;
   size?: number;
