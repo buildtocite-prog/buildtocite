@@ -15,6 +15,7 @@ import {
   Ambient3DOrbitalCanvas,
   Icon3D,
   Icon3DType,
+  MarioWorldStageMap,
 } from '@/components/ThreeDUIComponents';
 import type { User } from '@supabase/supabase-js';
 import {
@@ -44,10 +45,10 @@ const PHASE_3D_ICONS: Record<number, Icon3DType> = {
 };
 
 const PHASE_SURFACE_STYLES: Record<number, string> = {
-  1: 'border-sky-200/85 bg-gradient-to-br from-sky-500/[0.045] via-white/95 dark:via-[#0F172A]/95 to-blue-500/[0.025]',
-  2: 'border-indigo-200/85 bg-gradient-to-br from-indigo-500/[0.045] via-white/95 dark:via-[#0F172A]/95 to-cyan-500/[0.025]',
-  3: 'border-amber-200/85 bg-gradient-to-br from-amber-500/[0.05] via-white/95 dark:via-[#0F172A]/95 to-orange-500/[0.025]',
-  4: 'border-purple-200/85 bg-gradient-to-br from-purple-500/[0.045] via-white/95 dark:via-[#0F172A]/95 to-pink-500/[0.025]',
+  1: 'border-amber-400/75 dark:border-amber-500/45 bg-gradient-to-br from-amber-100/85 via-yellow-50/75 to-sky-100/70 dark:from-amber-500/[0.18] dark:via-[#0F172A]/95 dark:to-sky-950/60',
+  2: 'border-emerald-400/75 dark:border-emerald-500/45 bg-gradient-to-br from-emerald-100/85 via-teal-50/75 to-sky-100/70 dark:from-emerald-500/[0.18] dark:via-[#0F172A]/95 dark:to-teal-950/60',
+  3: 'border-rose-400/75 dark:border-orange-500/45 bg-gradient-to-br from-rose-100/85 via-orange-50/75 to-amber-100/70 dark:from-rose-500/[0.18] dark:via-[#0F172A]/95 dark:to-orange-950/60',
+  4: 'border-sky-400/75 dark:border-sky-500/45 bg-gradient-to-br from-sky-100/85 via-indigo-50/75 to-amber-100/70 dark:from-sky-500/[0.18] dark:via-[#0F172A]/95 dark:to-indigo-950/60',
 };
 
 const PHASE_VERIFICATION_RULES: Record<
@@ -631,8 +632,8 @@ export default function ProjectBlueprintPage() {
                   </button>
                 </div>
 
-                <h3 className="text-lg font-bold mt-2 text-stone-950">{p.title}</h3>
-                <p className="mt-1.5 text-sm text-stone-600 leading-relaxed">{p.details}</p>
+                <h3 className="text-lg font-extrabold mt-2 text-stone-950 dark:text-white">{p.title}</h3>
+                <p className="mt-1.5 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">{p.details}</p>
 
                 {isPromptsOpen && p.aiPrompts && p.aiPrompts.length > 0 && (
                   <div className="mt-4 pt-4 border-t border-stone-200/80 space-y-3">

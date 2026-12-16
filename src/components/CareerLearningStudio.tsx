@@ -191,7 +191,7 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
   return (
     <div className="space-y-6 pt-2">
       {/* Skill Verification & Progress Dashboard */}
-      <div className="relative overflow-hidden rounded-2xl border border-sky-400/20 bg-gradient-to-br from-[#08172E] to-[#112D54] p-5 sm:p-6 text-white shadow-md">`r`n        <Ambient3DOrbitalCanvas variant="career" className="hidden sm:block absolute -right-4 -top-4 h-36 w-36 opacity-55" />
+      <div className="relative overflow-hidden rounded-2xl border border-sky-400/20 bg-gradient-to-br from-[#08172E] to-[#112D54] p-5 sm:p-6 text-white shadow-md">        <Ambient3DOrbitalCanvas variant="career" className="hidden sm:block absolute -right-4 -top-4 h-36 w-36 opacity-55" />
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-orange-300">
@@ -281,10 +281,10 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
               : 'rocket-stage';
           const stageWash =
             st.stageNumber === 1
-              ? 'border-[#0F294A]/20 bg-gradient-to-br from-[#0F294A]/[0.045] via-white to-white hover:border-[#0F294A]/45'
+              ? 'border-amber-400/80 dark:border-amber-500/45 bg-gradient-to-br from-amber-100/90 via-yellow-50/80 to-sky-100/75 dark:from-amber-500/[0.20] dark:via-[#0F172A]/95 dark:to-sky-950/60 hover:border-amber-500'
               : st.stageNumber === 2
-              ? 'border-[#006272]/20 bg-gradient-to-br from-[#006272]/[0.045] via-white to-white hover:border-[#006272]/45'
-              : 'border-[#C2410C]/20 bg-gradient-to-br from-[#C2410C]/[0.045] via-white to-white hover:border-[#C2410C]/45';
+              ? 'border-emerald-400/80 dark:border-emerald-500/45 bg-gradient-to-br from-emerald-100/90 via-teal-50/80 to-sky-100/75 dark:from-emerald-500/[0.20] dark:via-[#0F172A]/95 dark:to-teal-950/60 hover:border-emerald-500'
+              : 'border-rose-400/80 dark:border-orange-500/45 bg-gradient-to-br from-rose-100/90 via-orange-50/80 to-amber-100/75 dark:from-rose-500/[0.20] dark:via-[#0F172A]/95 dark:to-orange-950/60 hover:border-rose-500';
           return (
             <button
               key={st.stageNumber}
@@ -297,7 +297,7 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
               }}
               className={`text-left rounded-2xl border p-4 transition-colors cursor-pointer ${
                 isActive
-                  ? 'border-[#C2410C] bg-gradient-to-br from-[#C2410C]/[0.08] via-white to-amber-500/[0.04] ring-1 ring-[#C2410C]/30'
+                  ? 'border-amber-500 bg-gradient-to-br from-amber-200/80 via-yellow-100/70 to-emerald-100/75 dark:from-amber-500/30 dark:via-[#0F172A] dark:to-emerald-950/80 ring-2 ring-amber-400/40'
                   : stageWash
               }`}
             >
@@ -316,7 +316,7 @@ export default function CareerLearningStudio({ roleId }: { roleId: string }) {
                   </span>
                 )}
               </div>
-              <div className="text-sm font-extrabold text-stone-950">{st.title}</div>
+              <div className="text-sm font-extrabold text-stone-950 dark:text-white">{st.title}</div>
               <div className="text-[11px] text-stone-500 mt-0.5">{st.subtitle}</div>
             </button>
           );
