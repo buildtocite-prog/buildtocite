@@ -71,16 +71,13 @@ function ResumeStudioContent() {
 
     try {
       const rawCached = localStorage.getItem('btc_existing_resume');
-      if (rawCached && rawCached.length < 1_500_000) {
+      if (rawCached && rawCached.length < 250_000) {
         const cachedResume = JSON.parse(rawCached);
         if (cachedResume && cachedResume.name) {
           setExistingResume({
             ...cachedResume,
-            textContent: String(cachedResume.textContent || '').slice(0, 12000),
-            dataUrl:
-              typeof cachedResume.dataUrl === 'string' && cachedResume.dataUrl.length < 800_000
-                ? cachedResume.dataUrl
-                : '',
+            textContent: String(cachedResume.textContent || '').slice(0, 8000),
+            dataUrl: '',
           });
         }
       } else if (rawCached) {
@@ -117,13 +114,13 @@ function ResumeStudioContent() {
 
     const client = supabase;
     if (!client) return;
-    client.auth.getUser().then(async ({ data }) => {
-      const u = data.user;
+    client.auth.getSession().then(async ({ data }) => {
+      const u = data.session?.user;
       if (!u) return;
       const rawMeta = (u.user_metadata || {}) as Record<string, string>;
       const meta: Record<string, string> = {};
       for (const [k, v] of Object.entries(rawMeta)) {
-        if (typeof v === 'string') meta[k] = v.slice(0, 10000);
+        if (typeof v === 'string') meta[k] = v.slice(0, 4000);
       }
       setProfile((prev) => ({ ...prev, ...meta }));
       if (u.email) setCandidateEmail(u.email);
@@ -207,7 +204,7 @@ function ResumeStudioContent() {
     };
     setExistingResume(stored);
     try {
-      localStorage.setItem('btc_existing_resume', JSON.stringify(stored));
+      localStorage.setItem('btc_existing_resume', JSON.stringify({ ...stored, textContent: stored.textContent.slice(0, 8000), dataUrl: '' }));
     } catch {
       localStorage.setItem('btc_existing_resume', JSON.stringify({ ...stored, dataUrl: '' }));
     }
