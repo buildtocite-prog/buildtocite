@@ -2,8 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import { test as setup, expect, type Page } from '@playwright/test';
 
-const STUDENT_AUTH_FILE = path.resolve(__dirname, '../../playwright/.auth/student.json');
-const PRO_AUTH_FILE = path.resolve(__dirname, '../../playwright/.auth/professional.json');
+const AUTH_DIR = path.resolve(__dirname, '../../playwright/.auth');
+const STUDENT_AUTH_FILE = path.join(AUTH_DIR, 'student.json');
+const PRO_AUTH_FILE = path.join(AUTH_DIR, 'professional.json');
+const STUDENT2_AUTH_FILE = path.join(AUTH_DIR, 'student2.json');
+const PRO2_AUTH_FILE = path.join(AUTH_DIR, 'pro2.json');
+const EXTRA_AUTH_FILE = path.join(AUTH_DIR, 'extra.json');
 
 async function loginAndSaveState(
   page: Page,
@@ -31,7 +35,7 @@ async function loginAndSaveState(
   await page.context().storageState({ path: outFile });
 }
 
-setup('authenticate student session', async ({ page }) => {
+setup('1. authenticate primary student account', async ({ page }) => {
   await loginAndSaveState(
     page,
     process.env.PLAYWRIGHT_STUDENT_EMAIL,
@@ -40,11 +44,38 @@ setup('authenticate student session', async ({ page }) => {
   );
 });
 
-setup('authenticate professional session', async ({ page }) => {
+setup('2. authenticate primary professional account', async ({ page }) => {
   await loginAndSaveState(
     page,
     process.env.PLAYWRIGHT_PRO_EMAIL,
     process.env.PLAYWRIGHT_PRO_PASSWORD,
     PRO_AUTH_FILE
+  );
+});
+
+setup('3. authenticate new student account (testsubject1@gmail.com)', async ({ page }) => {
+  await loginAndSaveState(
+    page,
+    process.env.PLAYWRIGHT_STUDENT2_EMAIL,
+    process.env.PLAYWRIGHT_STUDENT2_PASSWORD,
+    STUDENT2_AUTH_FILE
+  );
+});
+
+setup('4. authenticate new professional account (testsubject2@gmail.com)', async ({ page }) => {
+  await loginAndSaveState(
+    page,
+    process.env.PLAYWRIGHT_PRO2_EMAIL,
+    process.env.PLAYWRIGHT_PRO2_PASSWORD,
+    PRO2_AUTH_FILE
+  );
+});
+
+setup('5. authenticate optional extra account if configured', async ({ page }) => {
+  await loginAndSaveState(
+    page,
+    process.env.PLAYWRIGHT_EXTRA_EMAIL,
+    process.env.PLAYWRIGHT_EXTRA_PASSWORD,
+    EXTRA_AUTH_FILE
   );
 });

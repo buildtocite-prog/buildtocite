@@ -13,18 +13,23 @@ if (fs.existsSync(envTestPath)) {
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000';
 export const STUDENT_AUTH_FILE = path.resolve(__dirname, 'playwright/.auth/student.json');
 export const PRO_AUTH_FILE = path.resolve(__dirname, 'playwright/.auth/professional.json');
+export const STUDENT2_AUTH_FILE = path.resolve(__dirname, 'playwright/.auth/student2.json');
+export const PRO2_AUTH_FILE = path.resolve(__dirname, 'playwright/.auth/pro2.json');
+export const EXTRA_AUTH_FILE = path.resolve(__dirname, 'playwright/.auth/extra.json');
 
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 1,
-  workers: process.env.CI ? 1 : 3,
+  workers: process.env.CI ? 2 : 3,
+  timeout: 45_000,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
   projects: [
     {
@@ -35,6 +40,7 @@ export default defineConfig({
       name: 'chromium-desktop',
       use: {
         ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
         storageState: STUDENT_AUTH_FILE,
       },
       dependencies: ['setup'],

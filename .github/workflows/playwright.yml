@@ -1,4 +1,4 @@
-name: BuildToCite CI & Playwright E2E
+name: BuildToCite Intensive E2E & Multi-Account Audit
 
 on:
   push:
@@ -7,22 +7,29 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-and-e2e:
-    name: Next.js Build & Playwright Audit
-    timeout-minutes: 20
+  intensive-e2e-audit:
+    name: Build, Typecheck & Multi-Account Playwright E2E (Desktop + Mobile)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v5
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -30,27 +37,37 @@ jobs:
       - name: Install Playwright Chromium browser
         run: npx playwright install --with-deps chromium
 
-      - name: Build Next.js production bundle
-        run: npm run build
+      - name: TypeScript & Production Next.js Build
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          npx tsc --noEmit
+          npm run build
 
-      - name: Run Playwright E2E test suite
-        run: npx playwright test
+      - name: Run Intensive Multi-Account Playwright Suite (Desktop Chrome + Mobile Pixel 7)
         env:
-          CI: 'true'
+          CI: true
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
           PLAYWRIGHT_STUDENT_EMAIL: ${{ secrets.PLAYWRIGHT_STUDENT_EMAIL }}
           PLAYWRIGHT_STUDENT_PASSWORD: ${{ secrets.PLAYWRIGHT_STUDENT_PASSWORD }}
           PLAYWRIGHT_PRO_EMAIL: ${{ secrets.PLAYWRIGHT_PRO_EMAIL }}
           PLAYWRIGHT_PRO_PASSWORD: ${{ secrets.PLAYWRIGHT_PRO_PASSWORD }}
+          PLAYWRIGHT_STUDENT2_EMAIL: ${{ secrets.PLAYWRIGHT_STUDENT2_EMAIL }}
+          PLAYWRIGHT_STUDENT2_PASSWORD: ${{ secrets.PLAYWRIGHT_STUDENT2_PASSWORD }}
+          PLAYWRIGHT_PRO2_EMAIL: ${{ secrets.PLAYWRIGHT_PRO2_EMAIL }}
+          PLAYWRIGHT_PRO2_PASSWORD: ${{ secrets.PLAYWRIGHT_PRO2_PASSWORD }}
+        run: npx playwright test
 
-      - name: Upload Playwright HTML Report
+      - name: Upload Playwright HTML Report & Failure Traces
+        uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v5
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: buildtocite-intensive-e2e-report
+          path: |
+            web/playwright-report/
+            web/test-results/
           retention-days: 14
