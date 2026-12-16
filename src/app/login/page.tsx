@@ -362,7 +362,7 @@ function AuthFormContent() {
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200/90 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs font-bold text-stone-700 dark:text-slate-200 hover:border-[#0F294A] dark:hover:border-sky-400 backdrop-blur-xs transition"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 px-3 py-1.5 text-xs font-bold text-stone-700 dark:text-slate-200 hover:border-[#0F294A] dark:hover:border-sky-400 backdrop-blur-xs transition"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to About
           </Link>
@@ -375,7 +375,7 @@ function AuthFormContent() {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle Light and Dark Mode"
-              className="inline-flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 p-2 text-stone-700 dark:text-amber-300 hover:border-sky-500 backdrop-blur-xs transition cursor-pointer"
+              className="inline-flex items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/90 p-2 text-stone-700 dark:text-amber-300 hover:border-sky-500 backdrop-blur-xs transition cursor-pointer"
             >
               {theme === 'light' ? (
                 <Moon className="h-3.5 w-3.5 text-[#0F294A]" />

@@ -358,7 +358,7 @@ export function MarioWorldStageMap({
   return (
     <div className="rounded-2xl border-2 border-sky-300/85 dark:border-emerald-500/40 bg-gradient-to-r from-sky-100/90 via-amber-50/85 to-emerald-100/85 dark:from-[#0B192C] dark:via-[#15193B] dark:to-[#0F291E] p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#C84C0C] dark:bg-amber-500/20 dark:border dark:border-amber-400/40 px-2.5 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-white dark:text-amber-300">
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#C84C0C] dark:bg-amber-500/20 dark:border dark:border-amber-400/40 px-2.5 py-1 font-pixel text-[10px] leading-relaxed uppercase tracking-wider text-white dark:text-amber-300 drop-shadow-[0_1px_0_rgba(0,0,0,0.45)]">
           ★ {worldTitle}
         </span>
         <span className="font-mono text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
@@ -375,12 +375,12 @@ export function MarioWorldStageMap({
                 ? 'border-emerald-400 bg-emerald-100/85 dark:border-emerald-500/50 dark:bg-emerald-950/65'
                 : st.active
                 ? 'border-amber-400 bg-amber-100/85 dark:border-amber-400/50 dark:bg-amber-950/50'
-                : 'border-sky-200/90 bg-white/90 dark:border-slate-700/80 dark:bg-slate-900/80'
+                : 'border-sky-200/90 bg-white/95 dark:border-slate-700 dark:bg-slate-900/95'
             }`}
           >
             <Icon3D type={st.completed ? 'shield-verify' : st.icon} size={30} bob={st.active && !st.completed} />
             <div className="min-w-0">
-              <div className="font-mono text-[10px] font-extrabold uppercase text-[#C84C0C] dark:text-amber-300">
+              <div className="font-arcade text-[11px] font-bold uppercase text-[#B91C1C] dark:text-amber-300">
                 {st.code} {st.completed ? '· CLEAR!' : ''}
               </div>
               <div className="text-xs font-bold text-stone-900 dark:text-slate-100 truncate">

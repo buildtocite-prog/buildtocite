@@ -162,3 +162,74 @@ html.dark .bg-white\/95, html.dark .bg-white\/90 { background-color: rgba(11, 20
 .retro-stage-btn:active {
   transform: translateY(1.5px);
 }
+
+/* ==========================================================================
+   Retro Game Typography & High-Contrast Light/Dark World Legibility
+   ========================================================================== */
+.font-pixel {
+  font-family: var(--font-pixel), monospace;
+  letter-spacing: 0.04em;
+}
+
+.font-arcade {
+  font-family: var(--font-arcade), monospace;
+  letter-spacing: 0.03em;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+/* Apply Retro Display font to major headings */
+h1, h2 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Boost low-contrast stone/gray text in both Light & Dark Worlds */
+.text-stone-400,
+.text-stone-500 {
+  color: #334155 !important;
+}
+.dark .text-stone-400,
+.dark .text-stone-500 {
+  color: #CBD5E1 !important;
+}
+
+.text-stone-600,
+.text-stone-700 {
+  color: #1E293B !important;
+}
+.dark .text-stone-600,
+.dark .text-stone-700 {
+  color: #E2E8F0 !important;
+}
+
+.text-stone-800,
+.text-stone-900,
+.text-stone-950 {
+  color: #090D16 !important;
+}
+.dark .text-stone-800,
+.dark .text-stone-900,
+.dark .text-stone-950 {
+  color: #F8FAFC !important;
+}
+
+/* Ensure crisp contrast on navy/terracotta accents in Dark Mode */
+.dark .text-\[\#0F294A\] {
+  color: #7DD3FC !important;
+}
+.dark .text-\[\#C2410C\] {
+  color: #FDBA74 !important;
+}
+.dark .text-\[\#006272\] {
+  color: #5EEAD4 !important;
+}
+
+/* Retro arcade HUD badge style */
+.retro-hud-badge {
+  font-family: var(--font-arcade), monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
