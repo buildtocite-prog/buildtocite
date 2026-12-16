@@ -70,11 +70,25 @@ function ResumeStudioContent() {
     } catch {}
 
     try {
-      const cachedResume = JSON.parse(localStorage.getItem('btc_existing_resume') || 'null');
-      if (cachedResume && cachedResume.name) {
-        setExistingResume(cachedResume);
+      const rawCached = localStorage.getItem('btc_existing_resume');
+      if (rawCached && rawCached.length < 1_500_000) {
+        const cachedResume = JSON.parse(rawCached);
+        if (cachedResume && cachedResume.name) {
+          setExistingResume({
+            ...cachedResume,
+            textContent: String(cachedResume.textContent || '').slice(0, 12000),
+            dataUrl:
+              typeof cachedResume.dataUrl === 'string' && cachedResume.dataUrl.length < 800_000
+                ? cachedResume.dataUrl
+                : '',
+          });
+        }
+      } else if (rawCached) {
+        localStorage.removeItem('btc_existing_resume');
       }
-    } catch {}
+    } catch {
+      try { localStorage.removeItem('btc_existing_resume'); } catch {}
+    }
 
     const localCompleted: { trackTitle: string; stageName: string; deliverable: string; score?: number }[] = [];
     try {
