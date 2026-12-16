@@ -591,7 +591,7 @@ export default function ProjectBlueprintPage() {
                 key={p.step}
                 className={`rounded-2xl border p-6 transition-colors shadow-xs ${
                   done
-                    ? 'border-emerald-300 bg-gradient-to-br from-emerald-500/[0.06] via-white to-teal-500/[0.03]'
+                    ? 'border-emerald-300 bg-gradient-to-br from-emerald-500/[0.11] via-emerald-500/[0.04] to-teal-500/[0.07]'
                     : phaseSurface
                 }`}
               >

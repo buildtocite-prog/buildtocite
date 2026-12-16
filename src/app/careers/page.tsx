@@ -167,7 +167,7 @@ function CareersInner() {
         {/* Active Career Roadmap Detail Card */}
         <div className={isFocusedMode ? 'w-full' : 'lg:col-span-7'}>
           {activeRoadmap && (
-            <Tilt3DCard maxTilt={3} glowColor="rgba(56, 189, 248, 0.2)" className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-md">
+            <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-md">
               <div className="relative h-48 sm:h-60 w-full bg-[#08172E] overflow-hidden">
                 <img
                   src={activeRoadmap.banner}
@@ -271,7 +271,7 @@ function CareersInner() {
                   </Link>
                 </div>
               </div>
-            </Tilt3DCard>
+            </div>
           )}
         </div>
       </div>
