@@ -120,7 +120,11 @@ function ResumeStudioContent() {
     client.auth.getUser().then(async ({ data }) => {
       const u = data.user;
       if (!u) return;
-      const meta = (u.user_metadata || {}) as Record<string, string>;
+      const rawMeta = (u.user_metadata || {}) as Record<string, string>;
+      const meta: Record<string, string> = {};
+      for (const [k, v] of Object.entries(rawMeta)) {
+        if (typeof v === 'string') meta[k] = v.slice(0, 10000);
+      }
       setProfile((prev) => ({ ...prev, ...meta }));
       if (u.email) setCandidateEmail(u.email);
       if (meta.full_name) setCandidateName(meta.full_name);
