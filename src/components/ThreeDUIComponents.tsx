@@ -12,7 +12,7 @@ interface Tilt3DCardProps {
 export function Tilt3DCard({
   children,
   className = '',
-  maxTilt = 2.2,
+  maxTilt = 2.0,
   glowColor = 'rgba(234, 179, 8, 0.16)',
 }: Tilt3DCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -50,7 +50,7 @@ export function Tilt3DCard({
         transform,
         transformStyle: 'preserve-3d',
         transition: glare.opacity
-          ? 'transform 100ms ease-out'
+          ? 'transform 110ms ease-out'
           : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
       className={`relative will-change-transform ${className}`}
@@ -88,9 +88,9 @@ export function Ambient3DOrbitalCanvas({
     let animId = 0;
     let angle = 0;
 
-    // Super Mario Coin Gold (#EAB308) & Warp-Pipe Emerald (#16A34A) / Sky Blue (#0284C7)
+    // Sonic Ring Gold & Warp-Pipe Emerald / Tetris Violet
     const primaryColor = variant === 'career' ? '#16A34A' : '#EAB308';
-    const secondaryColor = variant === 'career' ? '#0284C7' : '#DC2626';
+    const secondaryColor = variant === 'career' ? '#2563EB' : '#9333EA';
 
     const phi = (1 + Math.sqrt(5)) / 2;
     const rawVerts: [number, number, number][] = [
@@ -194,13 +194,13 @@ export type Icon3DType =
   | 'spark-ai';
 
 /**
- * Super Mario 3D Voxel Icons:
- * - neural-core    -> 3D Golden "?" Mystery Block
- * - blueprint-cube -> 3D Glossy Emerald Warp Pipe
- * - rocket-stage   -> 3D Super Power Mushroom / Fire Core
- * - spark-ai       -> 3D Beveled Super Star
- * - shield-verify  -> 3D Emerald Goal Flag / Verified Coin
- * - trophy-badge   -> 3D Mario Brick & Coin Trophy Block
+ * Multi-Franchise Retro Arcade 3D Voxel Icons:
+ * - neural-core    -> Mario Golden "?" Mystery Block
+ * - blueprint-cube -> Mario Glossy Emerald Warp Pipe
+ * - rocket-stage   -> Sonic Golden Speed Ring & Emerald Gem
+ * - spark-ai       -> Tetris 3D Purple T-Tetromino Block
+ * - shield-verify  -> Retro Arcade 1-UP / Stage Clear Check Block
+ * - trophy-badge   -> Pac-Man Arcade Trophy & Power Pellet
  */
 export function Icon3D({
   type,
@@ -216,28 +216,28 @@ export function Icon3D({
   const uid = React.useId().replace(/:/g, '');
 
   const palettes: Record<Icon3DType, { top: string; left: string; right: string; rim: string }> = {
-    // ? Mystery Block (Coin Gold & Amber)
+    // Mario ? Mystery Block (Coin Gold)
     'neural-core': { top: '#FDE047', left: '#F59E0B', right: '#B45309', rim: '#FEF9C3' },
-    // Warp Pipe (Super Mario Pipe Emerald Green)
+    // Mario Warp Pipe (Emerald Green)
     'blueprint-cube': { top: '#4ADE80', left: '#16A34A', right: '#14532D', rim: '#DCFCE7' },
-    // Power-Up Mushroom / Fire Brick (Mario Red & Terracotta)
-    'rocket-stage': { top: '#F87171', left: '#DC2626', right: '#7F1D1D', rim: '#FEE2E2' },
-    // Super Star (Radiant Gold & Sky Highlight)
-    'spark-ai': { top: '#FEF08A', left: '#EAB308', right: '#A16207', rim: '#FFFFFF' },
-    // Goal Flagpole / Verified Clear (Emerald & Sky Cyan)
+    // Sonic Speed Ring (Sonic Cobalt & Gold Ring)
+    'rocket-stage': { top: '#FEF08A', left: '#EAB308', right: '#2563EB', rim: '#FFFFFF' },
+    // Tetris T-Tetromino (Tetris Violet & Magenta)
+    'spark-ai': { top: '#D8B4FE', left: '#9333EA', right: '#581C87', rim: '#F3E8FF' },
+    // Arcade 1-UP Clear (Teal Emerald)
     'shield-verify': { top: '#34D399', left: '#059669', right: '#064E3B', rim: '#D1FAE5' },
-    // Overworld Sky & Castle Trophy (Royal Mario Blue)
-    'trophy-badge': { top: '#60A5FA', left: '#2563EB', right: '#1E3A8A', rim: '#DBEAFE' },
+    // Pac-Man Arcade Trophy (Arcade Red & Gold)
+    'trophy-badge': { top: '#FCA5A5', left: '#DC2626', right: '#7F1D1D', rim: '#FEE2E2' },
   };
 
   const p = palettes[type];
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center drop-shadow-[0_6px_12px_rgba(15,23,42,0.24)] ${
-        bob ? 'animate-bounce' : ''
+      className={`inline-flex shrink-0 items-center justify-center drop-shadow-[0_5px_10px_rgba(15,23,42,0.22)] ${
+        bob ? 'animate-retro-float' : ''
       } ${className}`}
-      style={{ width: size, height: size, animationDuration: bob ? '2.6s' : undefined }}
+      style={{ width: size, height: size }}
     >
       <svg viewBox="0 0 64 64" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -256,50 +256,43 @@ export function Icon3D({
         </defs>
 
         {type === 'blueprint-cube' ? (
-          /* 3D Isometric Mario Warp Pipe */
+          /* Mario 3D Warp Pipe */
           <>
-            {/* Pipe Shaft */}
             <path d="M18 24H46V52C46 55.3 39.7 58 32 58C24.3 58 18 55.3 18 52V24Z" fill={`url(#left-${uid})`} />
             <path d="M32 24H46V52C46 55.3 39.7 58 32 58V24Z" fill={`url(#right-${uid})`} />
-            {/* Pipe Lip Collar */}
             <rect x="13" y="13" width="38" height="14" rx="5" fill={`url(#left-${uid})`} />
             <ellipse cx="32" cy="14" rx="19" ry="6" fill={`url(#top-${uid})`} />
             <ellipse cx="32" cy="14" rx="13" ry="3.8" fill="#052E16" />
           </>
-        ) : type === 'spark-ai' ? (
-          /* 3D Beveled Super Star */
-          <>
-            <polygon
-              points="32,6 39.8,21.8 57.2,24.3 44.6,36.6 47.6,54 32,45.8 16.4,54 19.4,36.6 6.8,24.3 24.2,21.8"
-              fill={`url(#left-${uid})`}
-              stroke={p.right}
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-            <polygon
-              points="32,6 39.8,21.8 57.2,24.3 44.6,36.6 47.6,54 32,45.8"
-              fill={`url(#right-${uid})`}
-              fillOpacity="0.45"
-            />
-            {/* Mario Star Eyes */}
-            <rect x="27.5" y="26" width="2.6" height="7" rx="1.3" fill="#1E293B" />
-            <rect x="33.9" y="26" width="2.6" height="7" rx="1.3" fill="#1E293B" />
-          </>
         ) : type === 'rocket-stage' ? (
-          /* 3D Power-Up Mushroom */
+          /* Sonic 3D Golden Ring on Sonic Blue Pedestal */
           <>
-            {/* Mushroom Stem */}
-            <path d="M22 36H42V50C42 53.5 37.5 56 32 56C26.5 56 22 53.5 22 50V36Z" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.4" />
-            <rect x="27.5" y="40" width="2.2" height="5.5" rx="1.1" fill="#1E293B" />
-            <rect x="34.3" y="40" width="2.2" height="5.5" rx="1.1" fill="#1E293B" />
-            {/* Mushroom Cap */}
-            <path d="M10 34C10 18.5 19.8 9 32 9C44.2 9 54 18.5 54 34C54 37.5 44.2 39 32 39C19.8 39 10 37.5 10 34Z" fill={`url(#left-${uid})`} />
-            <circle cx="32" cy="21" r="6.5" fill="#FFFFFF" />
-            <circle cx="17" cy="28" r="4.2" fill="#FFFFFF" />
-            <circle cx="47" cy="28" r="4.2" fill="#FFFFFF" />
+            <ellipse cx="32" cy="52" rx="18" ry="6" fill="#1D4ED8" />
+            <circle cx="32" cy="29" r="18" stroke="#B45309" strokeWidth="7" />
+            <circle cx="32" cy="29" r="18" stroke={`url(#top-${uid})`} strokeWidth="5" />
+            <path d="M22 17C26 13 33 12 39 15" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+          </>
+        ) : type === 'spark-ai' ? (
+          /* Tetris 3D T-Tetromino Voxel Cluster */
+          <>
+            <rect x="10" y="16" width="14" height="14" rx="2.5" fill={`url(#top-${uid})`} stroke={p.right} strokeWidth="1.5" />
+            <rect x="25" y="16" width="14" height="14" rx="2.5" fill={`url(#left-${uid})`} stroke={p.right} strokeWidth="1.5" />
+            <rect x="40" y="16" width="14" height="14" rx="2.5" fill={`url(#top-${uid})`} stroke={p.right} strokeWidth="1.5" />
+            <rect x="25" y="31" width="14" height="14" rx="2.5" fill={`url(#right-${uid})`} stroke={p.right} strokeWidth="1.5" />
+            <line x1="13" y1="19" x2="21" y2="19" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.5" />
+            <line x1="28" y1="19" x2="36" y2="19" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.5" />
+            <line x1="43" y1="19" x2="51" y2="19" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.5" />
+          </>
+        ) : type === 'trophy-badge' ? (
+          /* Pac-Man & Power Pellet 3D Emblem */
+          <>
+            <circle cx="30" cy="32" r="21" fill="#FACC15" stroke="#B45309" strokeWidth="1.8" />
+            <path d="M30 32L50 20A21 21 0 0 1 50 44Z" fill="#0F172A" />
+            <circle cx="27" cy="21" r="2.6" fill="#0F172A" />
+            <circle cx="53" cy="32" r="4" fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.2" />
           </>
         ) : (
-          /* 3D Isometric Mario Block (? Mystery Block / Goal Block / Trophy Block) */
+          /* 3D Isometric Mario ? Block / 1-UP Clear Block */
           <>
             <polygon points="32,7 54,19.5 32,32 10,19.5" fill={`url(#top-${uid})`} />
             <polygon points="10,19.5 32,32 32,57 10,44.5" fill={`url(#left-${uid})`} />
@@ -312,8 +305,6 @@ export function Icon3D({
               strokeLinecap="round"
             />
             <line x1="32" y1="32" x2="32" y2="57" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="1.2" />
-
-            {/* Corner Rivets like a Mario ? Block */}
             <circle cx="15" cy="25" r="1.4" fill="#78350F" fillOpacity="0.55" />
             <circle cx="28" cy="33" r="1.4" fill="#78350F" fillOpacity="0.55" />
             <circle cx="15" cy="42" r="1.4" fill="#78350F" fillOpacity="0.55" />
@@ -341,9 +332,6 @@ export function Icon3D({
                 strokeLinejoin="round"
               />
             )}
-            {type === 'trophy-badge' && (
-              <ellipse cx="21" cy="38" rx="4" ry="6" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.2" />
-            )}
           </>
         )}
       </svg>
@@ -352,7 +340,7 @@ export function Icon3D({
 }
 
 /**
- * Super Mario Overworld (Light Mode) & Underground Castle (Dark Mode) World Stage Track
+ * Retro Arcade World Stage Map (Mario Overworld + Sonic Zone + Tetris Matrix)
  */
 export function MarioWorldStageMap({
   worldTitle,
@@ -368,13 +356,13 @@ export function MarioWorldStageMap({
   }[];
 }) {
   return (
-    <div className="rounded-2xl border-2 border-sky-300/80 dark:border-emerald-500/35 bg-gradient-to-r from-sky-100/90 via-emerald-50/85 to-amber-100/85 dark:from-[#0B192C] dark:via-[#0F2439] dark:to-[#132A1E] p-4 shadow-xs">
+    <div className="rounded-2xl border-2 border-sky-300/85 dark:border-emerald-500/40 bg-gradient-to-r from-sky-100/90 via-amber-50/85 to-emerald-100/85 dark:from-[#0B192C] dark:via-[#15193B] dark:to-[#0F291E] p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#C84C0C] dark:bg-amber-500/20 dark:border dark:border-amber-400/40 px-2.5 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-white dark:text-amber-300">
           ★ {worldTitle}
         </span>
         <span className="font-mono text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
-          {stages.filter((s) => s.completed).length} / {stages.length} World Levels Cleared
+          {stages.filter((s) => s.completed).length} / {stages.length} World Stages Cleared
         </span>
       </div>
 
@@ -384,10 +372,10 @@ export function MarioWorldStageMap({
             key={st.code}
             className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors ${
               st.completed
-                ? 'border-emerald-400 bg-emerald-100/80 dark:border-emerald-500/50 dark:bg-emerald-950/60'
+                ? 'border-emerald-400 bg-emerald-100/85 dark:border-emerald-500/50 dark:bg-emerald-950/65'
                 : st.active
-                ? 'border-amber-400 bg-amber-100/80 dark:border-amber-400/50 dark:bg-amber-950/45'
-                : 'border-sky-200/90 bg-white/85 dark:border-slate-700/80 dark:bg-slate-900/75'
+                ? 'border-amber-400 bg-amber-100/85 dark:border-amber-400/50 dark:bg-amber-950/50'
+                : 'border-sky-200/90 bg-white/90 dark:border-slate-700/80 dark:bg-slate-900/80'
             }`}
           >
             <Icon3D type={st.completed ? 'shield-verify' : st.icon} size={30} bob={st.active && !st.completed} />

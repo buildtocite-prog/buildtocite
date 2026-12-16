@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next';
+import { RetroArcadeBackground } from '@/components/RetroArcadeBackground';
+import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import LiveBlueprintBackground from '@/components/LiveBlueprintBackground';
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen flex flex-col font-sans text-stone-900 bg-[#FAF8F5]/75 antialiased selection:bg-[#0F294A] selection:text-white">
         <LiveBlueprintBackground />
+        <RetroArcadeBackground />
         <Navbar />
         <main className="flex-1">
           <AuthGate>{children}</AuthGate>

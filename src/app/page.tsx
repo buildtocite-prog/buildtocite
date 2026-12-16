@@ -1,4 +1,6 @@
-﻿'use client';
+'use client';
+
+import { Icon3D } from '@/components/ThreeDUIComponents';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
