@@ -1,10 +1,11 @@
-﻿'use client';
+'use client';
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { CAREER_ROADMAPS } from '@/data/careers';
+import { Icon3D } from '@/components/ThreeDUIComponents';
 import {
   FileText,
   Sparkles,
@@ -335,7 +336,7 @@ ${coursesLatex}
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#C2410C]">
             AI ATS Resume &amp; Course Upgrade Studio
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-0.5">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-950 dark:text-white mt-0.5 flex items-center gap-2.5"><Icon3D type="spark-ai" size={34} bob />
             Existing Resume Viewer &amp; Skill Upgrade Generator
           </h1>
         </div>
@@ -358,7 +359,7 @@ ${coursesLatex}
       {/* Split Layout: LEFT = Entire Existing Uploaded Resume + Bottom "New Resume" Button | RIGHT = Upgraded Resume */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* LEFT COLUMN (6 cols): Entire Existing Resume + Bottom Upgrade Button */}
-        <section className="lg:col-span-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
+        <section className="lg:col-span-6 rounded-3xl border-2 border-amber-300/85 dark:border-amber-500/40 bg-gradient-to-br from-amber-50/90 via-white/95 to-sky-50/80 dark:from-amber-500/[0.14] dark:via-[#0F172A]/95 dark:to-sky-950/60 p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3">
               <div className="flex items-center gap-2 min-w-0">
@@ -398,23 +399,46 @@ ${coursesLatex}
 
             {/* Full Existing Resume Display Area */}
             {existingResume ? (
-              existingResume.dataUrl &&
-              (existingResume.mimeType === 'application/pdf' ||
-                existingResume.name.toLowerCase().endsWith('.pdf')) ? (
-                <div className="overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
-                  <iframe
-                    src={existingResume.dataUrl}
-                    title="Existing Uploaded Resume PDF"
-                    className="w-full h-[540px] border-0"
-                  />
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300/80 dark:border-amber-500/40 bg-amber-50/85 dark:bg-amber-950/35 px-4 py-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Icon3D type="neural-core" size={28} />
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-stone-900 dark:text-white truncate">
+                        {existingResume.name}
+                      </p>
+                      <p className="font-mono text-[10px] text-stone-600 dark:text-slate-300">
+                        {existingResume.sizeKb} KB · Ready for ATS Upgrade
+                      </p>
+                    </div>
+                  </div>
+                  {existingResume.dataUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try {
+                          const parts = existingResume.dataUrl.split(',');
+                          const mime = parts[0].match(/:(.*?);/)?.[1] || 'application/pdf';
+                          const bin = atob(parts[1] || '');
+                          const bytes = new Uint8Array(bin.length);
+                          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                          const blobUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+                          window.open(blobUrl, '_blank', 'noopener,noreferrer');
+                        } catch {}
+                      }}
+                      className="retro-stage-btn rounded-xl bg-[#0F294A] dark:bg-sky-600 px-3 py-1.5 text-[11px] font-bold text-white cursor-pointer"
+                    >
+                      Open Original File ↗
+                    </button>
+                  )}
                 </div>
-              ) : (
-                <div className="rounded-2xl border border-stone-200 bg-[#FAF8F5] p-4 max-h-[540px] overflow-y-auto">
-                  <pre className="whitespace-pre-wrap font-mono text-xs text-stone-800 leading-relaxed">
-                    {existingResume.textContent}
+
+                <div className="rounded-2xl border border-stone-200 dark:border-slate-700/80 bg-[#FAF8F5] dark:bg-slate-950/90 p-4 max-h-[460px] overflow-y-auto">
+                  <pre className="whitespace-pre-wrap font-mono text-xs text-stone-800 dark:text-slate-200 leading-relaxed">
+                    {existingResume.textContent || `Uploaded document: ${existingResume.name}`}
                   </pre>
                 </div>
-              )
+              </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-stone-300 bg-[#FAF8F5] p-10 text-center space-y-3">
                 <FileUp className="h-8 w-8 text-stone-400 mx-auto" />
@@ -454,7 +478,7 @@ ${coursesLatex}
         </section>
 
         {/* RIGHT COLUMN (6 cols): Upgraded Resume Template + Completed Courses Injector */}
-        <section className="lg:col-span-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+        <section className="lg:col-span-6 rounded-3xl border-2 border-emerald-300/85 dark:border-emerald-500/40 bg-gradient-to-br from-emerald-50/90 via-white/95 to-purple-50/80 dark:from-emerald-500/[0.14] dark:via-[#0F172A]/95 dark:to-purple-950/60 p-5 sm:p-6 shadow-xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
             <div className="flex items-center gap-2">
               <div className="h-9 w-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
@@ -618,7 +642,7 @@ ${coursesLatex}
               </div>
             </div>
 
-            <pre className="max-h-56 overflow-y-auto rounded-2xl border border-stone-200 bg-[#FAF8F5] p-3.5 font-mono text-[11px] text-stone-800 leading-relaxed">
+            <pre className="max-h-56 overflow-y-auto rounded-2xl border border-stone-200 dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-950/90 p-3.5 font-mono text-[11px] text-stone-800 dark:text-slate-200 leading-relaxed">
               {upgradedLatexSource}
             </pre>
           </div>

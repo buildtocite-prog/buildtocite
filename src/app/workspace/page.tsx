@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { WorkspaceHero3DCanvas, CardDeck3DUnfold, DeckCardItem } from '@/components/Workspace3DCanvas';
 import { HeroBannerSlideshow } from '@/components/HeroBannerSlideshow';
-import { PageAmbient3DBackground } from '@/components/TiltCard3D';
 import { Icon3D, Icon3DType } from '@/components/ThreeDUIComponents';
 import { STREAM_META, StreamCode, ALL_PROJECTS, normalizeStreamCode } from '@/data/projects';
 import { CAREER_ROADMAPS, CareerCategory } from '@/data/careers';
@@ -82,7 +81,6 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
-      <PageAmbient3DBackground />
       {/* Main Hero Banner Section */}
       <section className="animate-enter relative overflow-hidden rounded-3xl border border-slate-800/80 bg-[#08172E] shadow-xl mb-10">
         <HeroBannerSlideshow />
