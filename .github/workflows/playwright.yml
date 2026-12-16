@@ -12,24 +12,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  intensive-e2e-audit:
-    name: Build, Typecheck & Multi-Account Playwright E2E (Desktop + Mobile)
+  e2e-audit:
+    name: Next.js Build & Playwright Audit
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: web
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -68,6 +65,6 @@ jobs:
         with:
           name: buildtocite-intensive-e2e-report
           path: |
-            web/playwright-report/
-            web/test-results/
+            playwright-report/
+            test-results/
           retention-days: 14
